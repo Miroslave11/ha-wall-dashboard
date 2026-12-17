@@ -109,6 +109,20 @@ export function validateConfig(cfg: DashboardConfig): string[] {
     if (!okLat || !okLon) errors.push("Radar: lat musí být −90…90 a lon −180…180");
     if (rd.zoom !== undefined && !(rd.zoom >= 3 && rd.zoom <= 10)) errors.push("Radar: zoom musí být 3 až 10");
   }
+  const al = cfg.alerts;
+  if (al) {
+    const pct = (v: number | undefined) => v === undefined || (typeof v === "number" && v >= 0 && v <= 100);
+    if (!pct(al.batteryThreshold)) errors.push("Upozornění: batteryThreshold musí být 0 až 100");
+    if (!pct(al.nas?.volumeThreshold)) errors.push("Upozornění: nas.volumeThreshold musí být 0 až 100");
+    if (al.unavailableMinutes !== undefined && !(al.unavailableMinutes >= 0)) errors.push("Upozornění: unavailableMinutes musí být 0 nebo víc");
+    for (const a of al.appliances ?? []) {
+      if (!a.name?.trim() || !a.entity) errors.push("Upozornění: spotřebič potřebuje název a entitu");
+    }
+    if (al.internet && !al.internet.startsWith("binary_sensor.")) errors.push("Upozornění: internet musí být binary_sensor.*");
+    if ((al.calendars ?? []).some((c) => !c.startsWith("calendar."))) errors.push("Upozornění: calendars musí být calendar.*");
+    if ((al.todos ?? []).some((c) => !c.startsWith("todo."))) errors.push("Upozornění: todos musí být todo.*");
+    for (const r of al.reminders ?? []) if (!r.entity) errors.push("Upozornění: připomínka nemá vybranou entitu");
+  }
   errors.push(...validateWebcams(cfg.webcams));
   const every = cfg.photoFrame.webcamEvery;
   if (every !== undefined && !(Number.isInteger(every) && every >= 1)) errors.push("Fotorámeček: webcamEvery musí být celé číslo od 1");

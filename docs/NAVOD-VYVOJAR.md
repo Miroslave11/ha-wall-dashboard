@@ -4,7 +4,7 @@ Jak aplikace funguje uvnitř, jak ji spustit, rozšířit a vydat. Ovládání z
 [NAVOD-UZIVATEL.md](NAVOD-UZIVATEL.md), všechny konfigurační klíče v [KONFIGURACE.md](KONFIGURACE.md),
 nasazení na NAS v [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md).
 
-> Návod odpovídá verzi **1.3.0**.
+> Návod odpovídá verzi **1.4.0**.
 
 ## Obsah
 
@@ -38,7 +38,7 @@ NAS tedy neslouží jako backend, jen jako webový server. Výjimkou je proxy pr
 │                      │          │ /immich/* ──proxy+klíč──►│──► Immich
 │                      │          └──────────────────────────┘
 │                      │◄═══════════ WebSocket + OAuth ═══════════════► HA :8123
-│                      │──────────► internet: RainViewer, Esri, webkamery, YouTube, Open-Meteo
+│                      │──────────► internet: RainViewer, Esri, webkamery, YouTube, Open-Meteo, GitHub API (jen ruční kontrola verze)
 └──────────────────────┘
 ```
 
@@ -185,6 +185,9 @@ Demo je hlavní vývojový nástroj a ukázka pro nové uživatele.
 - **Čeština**: všechny texty i komentáře česky, čísla `formatNumber` (desetinná čárka), skloňování `czPlural`.
 - **Nečinnost**: `useIdle` spouští fotorámeček, v Nastavení je vypnutý.
 - **Kontrola verze**: `useAppUpdate` čte `/version.txt` á 10 min a při změně stránku obnoví (ne v Nastavení).
+  Ručně v Nastavení → Aplikace: verze v tabletu (`APP_VERSION`), na serveru (`/version.txt`) a poslední vydání
+  z GitHub API (veřejné, bez klíče, jen po klepnutí). Stáhnout novou verzi na NAS tablet neumí (nemá přístup
+  k Dockeru), to dělá `aktualizace.sh` z Plánovače úloh.
 
 ## Funkční moduly
 
@@ -194,15 +197,17 @@ Demo je hlavní vývojový nástroj a ukázka pro nové uživatele.
 | Detail světel | `LightDetailModal`, `LightSlider` | `utils/lightColor.ts` (`lightCaps` z `supported_color_modes`), `setLight*` v `actions.ts` | `fixtures`, `lights` |
 | Vysavač v půdorysu | `VacuumDot` | `utils/vacuumMap.ts` (orientace ze spárovaných místností, poloha relativně v místnosti) | `vacuum` |
 | Horní lišta | `TopBar` | | `header` |
+| Upozornění | `TopBar` (čip a seznam), `SettingsAlerts` (Nastavení → Upozornění) | `utils/alerts.ts`: čisté funkce po zdrojích (`openingAlerts`, `applianceAlerts`, `vacuumAlerts`, `batteryAlerts` ze všech entit s `device_class: battery`, `unavailableAlerts` z entit dashboardu `dashboardEntityIds`, `heatingAlerts`, `nasAlerts`, `internetAlerts`, `weatherAlerts` z hodinové předpovědi, `reminderAlerts` z `calendar.*` / `todo.*`), `collectAlerts` řadí podle závažnosti, `applyDelays` odloží upozornění s `delayMin`; `hooks/useAlerts` (přepočet každou minutu) | `header.alerts`, `alerts` |
+| Okno Slunce | `SunModal` (klepnutí na čip východu/západu) | `utils/sun.ts`: poloha a časy slunce algoritmem NOAA (`sunPosition`, `sunDay`, `elevationCurve`, `splitByPhase`, `yearDayLengths`, `nextSolstice`), počítá se lokálně, bez internetu; poloha domova z `zone.home` (atributy `latitude`, `longitude`), jinak střed `radar` | `header.sun` |
 | Počasí | `WeatherCard`, `WeatherDetailModal` | `utils/weather.ts`, `hooks/useForecast` | `weather` |
 | Grafy | `TempCard`, `HistoryModal` | `utils/history.ts`, `utils/chart.ts`, `hooks/useHistory` | `temperatures`, `historyHours` |
 | Vysavač | `DevicesCard`, `VacuumRoomsModal` (výběr místností) | `vacuumToggle`, `vacuumCleanRooms` (`vacuum.send_command` + `app_segment_clean`, protože xiaomi_miio nemá `clean_area`), `vacuumLocate`; `utils/vacuumRooms.ts` (místnosti z `roomMap`), `VacuumMapPicker` (skutečná mapa z `vacuum.mapEntity`: image entita extractoru, `utils/vacuumMap.ts` → `parseVacuumImage`, `roomPixelRect`; záloha schematický půdorys; adresa obrázku z `HassClient.hassUrl`) | `vacuum` |
 | Topení | `HeatingPage`, `HeaterCard`, `HeaterDial`, `HeaterScheduleModal` | `utils/heating.ts`, `setHeater*` | `heating` |
-| Radar | `RadarPage` (líně načtená) | `utils/radar.ts`, `hooks/useRadarFrames` (RainViewer) | `radar` |
+| Radar | `RadarPage` (líně načtená), `RadarMap` (mapa + smyčka; i v záložce Radar v `WeatherDetailModal`, líně načtená) | `utils/radar.ts`, `hooks/useRadarFrames` (RainViewer) | `radar` |
 | Kamery | `CamerasPage`, `WebcamTile`, `WebcamViewer` | `utils/webcams.ts`, `hooks/useWebcamSnapshot`, `utils/placeWeather.ts` (teplota na místě kamery z Open-Meteo, mezipaměť 15 min; hledání místa) | `webcams` |
 | Fotorámeček | `PhotoFrame`, `WebcamCaption` (nadpis kamery s teplotou) | `utils/photos.ts` (list, autoindex, Immich), `utils/photoLayout.ts` (noc a filtr evropských kamer: `isNightAfterSunset`, `frameWebcams` v `utils/webcams.ts`); přepínač Fotky + kamery / Jen kamery ukládá `photoFrame.webcamsOnly` přes `withWebcamsOnly` (`config/userSettings.ts`) a `saveUserSettings` | `photoFrame` |
-| Nastavení | `SettingsPage`, `SettingsRooms`, `SettingsOther`, `SettingsWebcams` (+ `WebcamPlaceEditor`), `SettingsPhotoFrame`, `ConnectForm`, `EntityPicker` | `config/userSettings.ts`, `utils/entityOptions.ts`, `utils/registry.ts` | `UserSettings` |
-| Aktualizace | (`App.tsx`) | `utils/appVersion.ts`, `hooks/useAppUpdate` | — |
+| Nastavení | `SettingsPage`, `SettingsRooms`, `SettingsOther`, `SettingsAlerts`, `SettingsWebcams` (+ `WebcamPlaceEditor`), `SettingsPhotoFrame`, `SettingsApp` (verze), `ConnectForm`, `EntityPicker` | `config/userSettings.ts`, `utils/entityOptions.ts`, `utils/registry.ts` | `UserSettings` |
+| Aktualizace | (`App.tsx`), `SettingsApp` (Nastavení → Aplikace) | `utils/appVersion.ts` (`APP_VERSION` z package.json přes `define` `__APP_VERSION__` ve `vite.config.ts`, `fetchServerVersion`, `fetchLatestRelease` z GitHub API `releases/latest`, `updateState`, `cleanNotes`), `hooks/useAppUpdate` | — |
 
 Stránky Vysavač, Zahrádka a Žaluzie jsou zatím `PlaceholderPage`.
 

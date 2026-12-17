@@ -112,6 +112,24 @@ const ICONS = {
   ),  touch: <path d="M9 11V5a2 2 0 0 1 4 0v5M13 10V8.5a2 2 0 0 1 4 0V12M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-6.5-3.4L3 15.5a2 2 0 0 1 3.2-2.4L9 16" />,
   wifiOff: <path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.8M17.6 11.2a10 10 0 0 1 1.4 1.7M12 20h.01" />,
   refresh: <path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" />,
+  download: <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />,
+  /** Okno s křížem (upozornění na otevřené okno či dveře). */
+  window: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <path d="M12 3v18M4 12h16" />
+    </>
+  ),
+  /** Server / NAS. */
+  server: (
+    <>
+      <rect x="3" y="3" width="18" height="8" rx="2" />
+      <rect x="3" y="13" width="18" height="8" rx="2" />
+      <path d="M7 7h.01M7 17h.01" />
+    </>
+  ),
+  /** Zvonek (připomínky). */
+  bell: <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />,
   logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
   /** Projektor: tělo s objektivem a nožičkami. */
   projector: (

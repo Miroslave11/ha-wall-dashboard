@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useConfig, useHass } from "../ha/HassContext";
-import { formatClock, formatDate, formatNumber, formatWeekday, relativeFuture } from "../utils/format";
+import { useAlerts } from "../hooks/useAlerts";
+import { topSeverity } from "../utils/alerts";
+import { czPlural, formatClock, formatDate, formatWeekday, relativeFuture } from "../utils/format";
+import { geoFromAttributes } from "../utils/sun";
 import { Icon, type IconName } from "./Icon";
+import { SunModal } from "./SunModal";
 
 function Chip({ icon, label, value, variant, onClick, expanded }: { icon: IconName; label: string; value: string; variant?: "warm" | "accent" | "warn" | "danger"; onClick?: () => void; expanded?: boolean }) {
   const cls = `chip${variant ? ` chip--${variant}` : ""}`;
@@ -27,29 +31,37 @@ function Chip({ icon, label, value, variant, onClick, expanded }: { icon: IconNa
 
 export function TopBar({ now }: { now: Date }) {
   const { entities, status } = useHass();
-  const { header } = useConfig();
+  const { header, radar } = useConfig();
   const [showAlerts, setShowAlerts] = useState(false);
+  const [showSun, setShowSun] = useState(false);
 
+  const chipsRef = useRef<HTMLDivElement>(null);
+
+  // seznam upozornění se zavře po 20 s, klepnutím mimo něj nebo klávesou Escape
   useEffect(() => {
     if (!showAlerts) return;
-    const id = window.setTimeout(() => setShowAlerts(false), 10_000);
-    return () => clearTimeout(id);
+    const id = window.setTimeout(() => setShowAlerts(false), 20_000);
+    const onDown = (e: PointerEvent) => {
+      if (!chipsRef.current?.contains(e.target as Node)) setShowAlerts(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowAlerts(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [showAlerts]);
 
   const sun = header.sun ? entities[header.sun] : undefined;
   const sunUp = sun?.state === "above_horizon";
-  const battery = header.blindsBattery ? entities[header.blindsBattery] : undefined;
-  const presence = header.presence ? entities[header.presence] : undefined;
-  const activeAlerts = (header.alerts ?? []).map((id) => entities[id]).filter((e) => e?.state === "on");
-
-  let presenceText = "–";
-  if (presence) {
-    const n = Number(presence.state);
-    if (Number.isFinite(n)) presenceText = n > 0 ? (n > 1 ? `Doma · ${n}` : "Doma") : "Nikdo doma";
-    else presenceText = presence.state === "home" || presence.state === "on" ? "Doma" : "Pryč";
-  }
-
-  const batteryValue = !battery || ["unknown", "unavailable"].includes(battery.state) ? "Neznámá" : `${formatNumber(battery.state, 0)} %`;
+  // poloha domova pro okno Slunce: zone.home z HA, jinak střed mapy radaru
+  const geo = geoFromAttributes(entities["zone.home"]?.attributes) ?? (radar ? { lat: radar.lat, lon: radar.lon } : null);
+  const alerts = useAlerts(now);
+  const top = topSeverity(alerts);
+  // seznam se zavře sám, když upozornění zmizí
+  const listOpen = showAlerts && alerts.length > 0;
 
   return (
     <header className="topbar">
@@ -60,42 +72,43 @@ export function TopBar({ now }: { now: Date }) {
           <span>{formatDate(now)}</span>
         </div>
       </div>
-      <div className="chips">
+      <div className="chips" ref={chipsRef}>
         {sun && (
           <Chip
             icon={sunUp ? "sunset" : "sunrise"}
             label={sunUp ? "Západ slunce" : "Východ slunce"}
             value={relativeFuture(String(sunUp ? sun.attributes.next_setting : sun.attributes.next_rising), now.getTime())}
             variant="warm"
+            onClick={() => setShowSun(true)}
+            expanded={showSun}
           />
         )}
-        {status !== "connected" ? (
+        {status !== "connected" && (
           <Chip icon="wifiOff" label="Home Assistant" value={status === "connecting" ? "Připojuji…" : "Odpojeno"} variant="danger" />
-        ) : (
-          header.blindsBattery && <Chip icon="battery" label="Baterie žaluzií" value={batteryValue} />
         )}
-        {header.alerts && header.alerts.length > 0 && (
-          <Chip
-            icon={activeAlerts.length ? "alert" : "check"}
-            label="Upozornění"
-            value={activeAlerts.length ? `${activeAlerts.length} aktivní` : "Vše v pořádku"}
-            variant={activeAlerts.length ? "warn" : undefined}
-            onClick={activeAlerts.length ? () => setShowAlerts((v) => !v) : undefined}
-            expanded={showAlerts}
-          />
-        )}
-        {header.presence && <Chip icon="home" label="Přítomnost" value={presenceText} variant="accent" />}
-        {showAlerts && activeAlerts.length > 0 && (
-          <div className="popover glass" role="dialog" aria-label="Aktivní upozornění">
-            {activeAlerts.map((e) => (
-              <div className="popover-item" key={e!.entity_id}>
-                <Icon name="alert" size={16} />
-                {String(e!.attributes.friendly_name ?? e!.entity_id)}
+        <Chip
+          icon={top === "info" ? "bell" : top ? "alert" : "check"}
+          label="Upozornění"
+          value={alerts.length ? `${alerts.length} ${czPlural(alerts.length, "aktivní", "aktivní", "aktivních")}` : "Vše v pořádku"}
+          variant={top === "danger" ? "danger" : top === "warn" ? "warn" : top === "info" ? "accent" : undefined}
+          onClick={alerts.length ? () => setShowAlerts((v) => !v) : undefined}
+          expanded={listOpen}
+        />
+        {listOpen && (
+          <div className="popover alerts-pop glass" role="dialog" aria-label="Aktivní upozornění">
+            {alerts.map((a) => (
+              <div className={`popover-item alert-item alert-item--${a.severity}`} key={a.id}>
+                <Icon name={a.icon} size={18} />
+                <span className="alert-item-text">
+                  <b>{a.title}</b>
+                  {a.detail && <small>{a.detail}</small>}
+                </span>
               </div>
             ))}
           </div>
         )}
       </div>
+      {showSun && <SunModal now={now} geo={geo} focus={sunUp ? "set" : "rise"} onClose={() => setShowSun(false)} />}
     </header>
   );
 }

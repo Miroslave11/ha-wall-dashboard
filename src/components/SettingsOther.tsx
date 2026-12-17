@@ -3,7 +3,7 @@ import { useHass } from "../ha/HassContext";
 import type { EntityFilter } from "../utils/entityOptions";
 import type { HaRegistry } from "../utils/registry";
 import { parseVacuumRooms, suggestVacuumSensors } from "../utils/vacuumMap";
-import { EntityField, EntityListField } from "./EntityPicker";
+import { EntityField } from "./EntityPicker";
 import { Icon } from "./Icon";
 
 const WEATHER: EntityFilter = { domains: ["weather"] };
@@ -14,9 +14,6 @@ const SENSOR: EntityFilter = { domains: ["sensor"] };
 const IMAGE: EntityFilter = { domains: ["image"] };
 const SCENE: EntityFilter = { domains: ["scene", "script"] };
 const SUN: EntityFilter = { domains: ["sun"] };
-const PRESENCE: EntityFilter = { domains: ["zone", "person", "group", "binary_sensor"], deviceClasses: ["presence", "occupancy"] };
-const BATTERY: EntityFilter = { domains: ["sensor"], deviceClasses: ["battery"] };
-const ALERTS: EntityFilter = { domains: ["binary_sensor"], deviceClasses: ["window", "door", "opening", "garage_door", "moisture", "smoke", "gas"] };
 
 interface Props {
   draft: UserSettings;
@@ -122,36 +119,14 @@ export function SettingsOther({ draft, update, registry }: Props) {
 
       <section className="form-section">
         <h2 className="form-section-title">Horní lišta</h2>
-        <div className="form-row">
-          <EntityField
-            label="Slunce (východ / západ)"
-            filter={SUN}
-            registry={registry}
-            value={draft.header.sun}
-            onChange={(v) => update((d) => void (v ? (d.header.sun = v) : delete d.header.sun))}
-          />
-          <EntityField
-            label="Přítomnost (doma / pryč)"
-            filter={PRESENCE}
-            registry={registry}
-            value={draft.header.presence}
-            onChange={(v) => update((d) => void (v ? (d.header.presence = v) : delete d.header.presence))}
-          />
-        </div>
         <EntityField
-          label="Baterie žaluzií"
-          filter={BATTERY}
+          label="Slunce (východ / západ)"
+          filter={SUN}
           registry={registry}
-          value={draft.header.blindsBattery}
-          onChange={(v) => update((d) => void (v ? (d.header.blindsBattery = v) : delete d.header.blindsBattery))}
+          value={draft.header.sun}
+          onChange={(v) => update((d) => void (v ? (d.header.sun = v) : delete d.header.sun))}
         />
-        <EntityListField
-          label="Upozornění (okna, dveře… stav „zapnuto“ = upozornění)"
-          filter={ALERTS}
-          registry={registry}
-          values={draft.header.alerts ?? []}
-          onChange={(v) => update((d) => void (d.header.alerts = v))}
-        />
+        <p className="hint">Co se hlásí v čipu Upozornění, se nastavuje v záložce Upozornění.</p>
       </section>
     </div>
   );
@@ -226,7 +201,7 @@ function VacuumMapSettings({ draft, update, registry }: Props) {
   );
 }
 
-function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="chip-add" onClick={onClick}>
       <Icon name="plus" size={16} /> {label}
@@ -234,7 +209,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="icon-btn icon-btn--field" onClick={onClick} aria-label={label}>
       <Icon name="trash" size={18} />

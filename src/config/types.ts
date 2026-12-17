@@ -278,6 +278,62 @@ export interface WebcamConfig {
   place?: WebcamPlace;
 }
 
+/** Spotřebič hlídaný v upozorněních (myčka, pračka…), viz `alerts.appliances`. */
+export interface ApplianceAlertConfig {
+  /** Název v upozornění, např. "Myčka". */
+  name: string;
+  /** Entita se stavem programu, např. Provozní stav z Home Connect (sensor.…_operation_state). */
+  entity: string;
+  /** Stavy znamenající „hotovo“ (výchozí ["finished"]). */
+  doneStates?: string[];
+  /** Dvířka (binary_sensor nebo sensor se stavem open/closed); otevřená déle než 5 min = upozornění. */
+  door?: string;
+}
+
+/**
+ * Upozornění v horní liště (čip Upozornění). Okna a dveře jsou v `header.alerts`; slabé baterie,
+ * nedostupná zařízení dashboardu a topení se hlídají samy, ostatní zdroje se zapínají vyplněním entit.
+ */
+export interface AlertsConfig {
+  /** Slabá baterie: hlásit pod tolik % (výchozí 20). Bere všechny senzory s device_class battery. */
+  batteryThreshold?: number;
+  /** Baterie, které se nehlásí (např. telefony). */
+  batteryExclude?: string[];
+  /** Hlásit entity dashboardu nedostupné déle než tolik minut (výchozí 30, 0 = vypnuto). */
+  unavailableMinutes?: number;
+  /** Spotřebiče: hotový program, chyba, otevřená dvířka. */
+  appliances?: ApplianceAlertConfig[];
+  /** Spotřební díly vysavače: senzory zbývajícího času (s, min, h, d) nebo %. */
+  vacuumConsumables?: string[];
+  /** Upozornit, když dílu zbývá méně hodin (výchozí 10). */
+  consumableHours?: number;
+  /** NAS (integrace Synology DSM). */
+  nas?: {
+    /** Senzory obsazení svazků v %, např. sensor.nas_volume_1_pouzity_objem. */
+    volumes?: string[];
+    /** Hlásit od tolika % obsazení (výchozí 90). */
+    volumeThreshold?: number;
+    /** Stavové entity: binary_sensor "on" = problém, sensor mimo normal/ok/safe = problém (stav svazku, disku, zabezpečení). */
+    problems?: string[];
+  };
+  /** Připojení k internetu: binary_sensor s device_class connectivity ("off" = výpadek), např. stav WAN routeru. */
+  internet?: string;
+  /** Výstrahy počasí (např. Meteoalarm): stav "on" = výstraha, text z atributů headline / event. */
+  weatherWarning?: string;
+  /** Upozornění z hodinové předpovědi (`weather`): déšť do 3 h, silný vítr, mráz (výchozí zapnuto). */
+  forecast?: boolean;
+  /** Mráz: hlásit, když v příštích 18 h klesne teplota na tuto hodnotu nebo níž (výchozí −3 °C). */
+  frostBelow?: number;
+  /** Silný vítr: hlásit od této rychlosti v km/h v příštích 12 h (výchozí 45). */
+  windKmh?: number;
+  /** Kalendáře (calendar.*): událost dnes nebo zítra (svoz odpadu, návštěva…). */
+  calendars?: string[];
+  /** Seznamy úkolů (todo.*): počet nesplněných položek. */
+  todos?: string[];
+  /** Vlastní připomínky: entita ve stavu "on" (input_boolean, binary_sensor…) s vlastním textem. */
+  reminders?: Array<{ entity: string; text?: string }>;
+}
+
 export interface DashboardConfig {
   hass: HassConnectionConfig;
   /** Vynutí demo režim se simulovanými entitami (vývoj bez HA). */
@@ -287,12 +343,11 @@ export interface DashboardConfig {
   theme: { accent: string; light: string };
   header: {
     sun?: string;
-    blindsBattery?: string;
-    /** zone.home (počet lidí doma), person.* nebo group – "Doma"/"Pryč". */
-    presence?: string;
-    /** Entity, jejichž stav "on" znamená upozornění (okna, dveře, úniky vody…). */
+    /** Okna a dveře: stav "on" = otevřeno (upozornění s dobou otevření). */
     alerts?: string[];
   };
+  /** Další zdroje upozornění v horní liště (spotřebiče, baterie, NAS, internet, počasí, připomínky). */
+  alerts?: AlertsConfig;
   floorplan: {
     title: string;
     width: number;
@@ -347,4 +402,6 @@ export interface UserSettings {
   blinds?: DashboardConfig["blinds"];
   /** Chybí-li (starší uložené nastavení), platí webkamery ze souboru. */
   webcams?: WebcamConfig[];
+  /** Chybí-li (starší uložené nastavení), platí upozornění ze souboru. */
+  alerts?: AlertsConfig;
 }

@@ -347,6 +347,54 @@ h2 {
   flex: none;
 }
 
+/* seznam upozornění: barva ikony podle závažnosti, při mnoha položkách posuvný */
+.alerts-pop {
+  width: 380px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.alert-item {
+  align-items: flex-start;
+  border-left: 3px solid transparent;
+}
+
+.alert-item svg {
+  margin-top: 1px;
+}
+
+.alert-item--danger {
+  border-left-color: #ff8a8a;
+}
+.alert-item--danger svg {
+  color: #ff9d9d;
+}
+.alert-item--warn {
+  border-left-color: rgba(255, 194, 122, 0.8);
+}
+.alert-item--info {
+  border-left-color: rgba(var(--accent-rgb), 0.6);
+}
+.alert-item--info svg {
+  color: var(--accent);
+}
+
+.alert-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alert-item-text b {
+  font-weight: 600;
+}
+
+.alert-item-text small {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
 /* ---------- Půdorys ---------- */
 
 .plan-card {
@@ -4015,4 +4063,192 @@ p.form-error {
 
 .pf-caption-sub svg {
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+}
+
+/* ---------- Okno Slunce (SunModal) ---------- */
+
+.sun-modal {
+  width: min(980px, 100%);
+}
+
+.sun-modal-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5c46b;
+  background: radial-gradient(circle, rgba(255, 226, 150, 0.24), rgba(255, 226, 150, 0) 70%);
+}
+
+.sun-arc,
+.sun-year {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sun-grid {
+  stroke: rgba(255, 255, 255, 0.05);
+}
+
+.sun-axis {
+  fill: var(--text-3);
+  font-size: 12px;
+}
+
+.sun-below {
+  fill: rgba(0, 0, 0, 0.22);
+}
+
+.sun-horizon {
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+.sun-area {
+  fill: rgba(245, 196, 107, 0.13);
+}
+
+.sun-seg {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sun-seg--day { stroke: #f3d98a; }
+.sun-seg--golden { stroke: #e0a24a; }
+.sun-seg--civil { stroke: #5b8fd0; }
+.sun-seg--nautical { stroke: #34548a; }
+.sun-seg--night { stroke: #26324d; }
+
+.sun-event circle {
+  fill: #e0a24a;
+}
+
+.sun-event text {
+  fill: var(--text-2);
+  font-size: 13px;
+}
+
+.sun-event--focus text {
+  fill: #f5c46b;
+  font-weight: 600;
+}
+
+.sun-now-halo {
+  fill: rgba(245, 196, 107, 0.22);
+  animation: sun-pulse 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sun-now-dot {
+  fill: #f5c46b;
+}
+
+.sun-now text {
+  fill: #f5c46b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sun-now--night .sun-now-halo {
+  fill: rgba(143, 182, 230, 0.16);
+}
+
+.sun-now--night .sun-now-dot {
+  fill: #8fb6e6;
+}
+
+.sun-now--night text {
+  fill: #8fb6e6;
+}
+
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+.sun-stats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.sun-stats--year {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sun-stats .sun-stat--focus {
+  box-shadow: inset 0 0 0 1px rgba(245, 196, 107, 0.5);
+}
+
+.sun-stats .sun-stat--focus dd {
+  color: #f5c46b;
+}
+
+.sun-year-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.sun-year-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.sun-year-head span {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.sun-year-line {
+  fill: none;
+  stroke: #8fb6e6;
+  stroke-width: 2.5;
+}
+
+.sun-solstice {
+  stroke: #f5c46b;
+  stroke-dasharray: 3 4;
+}
+
+.sun-today {
+  fill: #f5c46b;
+  font-size: 13px;
+}
+
+/* ---------- Záložka Radar v detailu počasí ---------- */
+
+.wx-radar {
+  flex: none;
+  height: 560px;
+}
+
+/* ---------- Nastavení → Aplikace (verze a aktualizace) ---------- */
+
+.update-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8ee6b0;
+}
+
+.release-notes {
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--text-2);
 }

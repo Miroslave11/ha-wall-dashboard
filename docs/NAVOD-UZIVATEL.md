@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.3.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.4.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -67,11 +67,22 @@ a dole Nastavení. Stránky Vysavač, Zahrádka a Žaluzie se teprve připravuj�
 | údaj | význam |
 |---|---|
 | Hodiny a datum | |
-| Východ / západ slunce | ukazuje nejbližší z nich |
-| Baterie žaluzií | stav baterie ovladače žaluzií |
-| Upozornění | počet otevřených oken a dveří. Klepnutím se ukáže seznam. „Vše v pořádku“ = nic otevřeného |
-| Přítomnost | Doma / Pryč, případně počet lidí doma |
+| Východ / západ slunce | ukazuje nejbližší z nich. Klepnutím se otevře okno **Slunce**: dráha slunce po obloze dnes (svítící tečka = kde je slunce právě teď, barvy = den, zlatá hodinka, soumraky, noc), časy svítání, východu, poledne, západu a soumraku a pod tím délka dne během roku (dnešek, změna proti včerejšku, kdy bude slunovrat). Zavírá se křížkem, klepnutím vedle okna nebo klávesou Esc |
+| Upozornění | počet věcí, které chtějí pozornost (viz níže). Barva podle nejvážnějšího: červená = výpadek internetu, porucha; oranžová = otevřené okno, slabá baterie, nedostupné zařízení; modrá = informace (hotová myčka, připomínky, počasí). Klepnutím se ukáže seznam s podrobnostmi, zavře se klepnutím vedle nebo sám po 20 s. „Vše v pořádku“ = nic se neděje |
 | Home Assistant – Odpojeno | spojení s HA vypadlo. Dashboard se připojí sám, jakmile je HA zase dostupný |
+
+**Co se v Upozorněních hlásí** (co z toho se hlídá, se nastavuje v Nastavení → Upozornění):
+
+- **Otevřená okna a dveře**, i s tím, jak dlouho jsou otevřené.
+- **Spotřebiče**: myčka (pračka…) dokončila program, hlásí chybu, nebo má dvířka otevřená déle než 5 minut.
+- **Vysavač**: porucha, filtr nebo kartáče je potřeba vyměnit či vyčistit.
+- **Slabé baterie** všech čidel v Home Assistantu (pod 20 %, nastavitelné). Víc baterií najednou se ukáže jako jedna položka se seznamem.
+- **Nedostupná zařízení**, která dashboard používá a která nejsou dostupná déle než 30 minut.
+- **Topení**: slabá baterie v hlavici, nebo místnost nejde vytopit (hodinu je o 3 °C a víc chladněji, než je nastaveno).
+- **NAS**: dochází místo na disku, problém se svazkem, disky nebo zabezpečením.
+- **Výpadek internetu** (od kdy).
+- **Počasí**: výstraha, déšť nebo sníh do 3 hodin, silný vítr, mráz.
+- **Připomínky**: dnešní a zítřejší události z kalendáře (např. svoz odpadu), počet položek v nákupním seznamu, vlastní připomínky.
 
 ## Stránka Domů
 
@@ -105,7 +116,8 @@ Panel zavřete křížkem nebo klepnutím mimo něj.
 ### Pravý sloupec
 
 - **Počasí**: teplota a předpověď na 5 dní. Klepnutím se otevře podrobná předpověď **po dnech** (rozpětí teplot,
-  srážky, vítr) nebo **po hodinách**. Hodinovou předpověď neumí každá služba počasí.
+  srážky, vítr) nebo **po hodinách**. Hodinovou předpověď neumí každá služba počasí. Třetí záložka **Radar**
+  ukáže srážkový radar se smyčkou za poslední ~2 hodiny (stejný jako stránka Radar, potřebuje internet).
 - **Teploty** (např. Obývák a Venku): aktuální hodnota a křivka za posledních 24 hodin. Klepnutím se otevře
   graf s výběrem **6 h / 24 h / 7 dní** a s minimem, maximem a průměrem.
 - **Vysavač**: stav (Uklízí, V doku, …) a tlačítko **Uklidit** / **Do doku**. Klepnutím na název vysavače se otevře okno s
@@ -190,8 +202,16 @@ Entity se vybírají ze seznamu s vyhledáváním. Entity z vybrané oblasti jso
 
 ### Ostatní entity
 
-Horní lišta (baterie žaluzií, upozornění, přítomnost), předpověď počasí, grafy teplot (na hlavní stránce
+Slunce v horní liště, předpověď počasí, grafy teplot (na hlavní stránce
 jsou první dva), vysavač včetně polohy v půdorysu a scény.
+
+### Upozornění
+
+Co se hlásí v čipu Upozornění: okna a dveře, spotřebiče (název, stav programu, dvířka), hranice slabé
+baterie a baterie, které nehlásit (např. telefony), po kolika minutách hlásit nedostupná zařízení, spotřební
+díly vysavače, obsazení disků a stav NAS, připojení k internetu, upozornění z předpovědi (mráz, vítr) a výstrahy
+počasí, kalendáře, seznamy úkolů a vlastní připomínky (entita ve stavu „zapnuto“ s vlastním textem).
+Prázdné číselné pole = výchozí hodnota.
 
 ### Webkamery
 
@@ -211,10 +231,21 @@ Zapnutí po nečinnosti (sekundy), doba zobrazení fotky, náhodné pořadí, zo
 (rozostřené pozadí, dvě vedle sebe, černé pozadí, ořez), pohyb fotek (vypnutý, jemný, plný), webkamery
 ve fotorámečku (volitelně bez evropských kamer po západu slunce, aby se nezobrazovala tma; kamery označené „Mimo EU“ zůstávají), režim jen webkamery bez fotek (totéž jako přepínač na rámečku) a noční režim.
 
+### Aplikace
+
+- **Verze v tabletu** (která běží), **Verze na serveru** (nasazená na NASu) a **Nejnovější vydání** na GitHubu.
+- **Zkontrolovat aktualizace**: zjistí verzi na NASu i nejnovější vydání (potřebuje internet). Ukáže, co je nového.
+- Když je na NASu novější verze, než běží v tabletu, objeví se tlačítko **Aktualizovat na …**: stránka se načte
+  znovu v nové verzi.
+- Když je na GitHubu novější vydání, než má NAS, stáhne ho NAS při příští automatické aktualizaci. Hned to jde
+  v DSM: Ovládací panel → Plánovač úloh → úloha aktualizace → **Spustit**. Pak v tabletu znovu Zkontrolovat
+  aktualizace a Aktualizovat. Samotný tablet novou verzi na NAS stáhnout neumí.
+
 ## Aktualizace
 
 Nic dělat nemusíte. NAS si nové vydání stáhne sám (obvykle v noci) a tablet se do 10 minut sám obnoví.
-Pokud jste zrovna v Nastavení, počká, až z něj odejdete. Nastavení i přihlášení zůstávají.
+Pokud jste zrovna v Nastavení, počká, až z něj odejdete. Nastavení i přihlášení zůstávají. Ručně jde
+verzi zkontrolovat v **Nastavení → Aplikace**.
 
 ## Řešení potíží
 

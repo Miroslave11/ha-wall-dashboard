@@ -16,8 +16,6 @@
   },
   "header": {
     "sun": "sun.sun",
-    "blindsBattery": "sensor.zaluzie_baterie",
-    "presence": "zone.home",
     "alerts": [
       "binary_sensor.okno_pokoj",
       "binary_sensor.okno_kuchyn",
@@ -25,6 +23,24 @@
       "binary_sensor.dvere_koupelna",
       "binary_sensor.vchodove_dvere"
     ]
+  },
+  "alerts": {
+    "batteryThreshold": 20,
+    "batteryExclude": ["sensor.telefon_baterie"],
+    "unavailableMinutes": 30,
+    "appliances": [{ "name": "Myčka", "entity": "sensor.mycka_provozni_stav", "door": "sensor.mycka_dvere" }],
+    "vacuumConsumables": ["sensor.vysavac_filtr_zbyva", "sensor.vysavac_hlavni_kartac_zbyva", "sensor.vysavac_bocni_kartac_zbyva", "sensor.vysavac_senzory_zbyva"],
+    "nas": {
+      "volumes": ["sensor.nas_volume_1_obsazeno"],
+      "volumeThreshold": 90,
+      "problems": ["sensor.nas_volume_1_stav", "binary_sensor.nas_zabezpeceni"]
+    },
+    "internet": "binary_sensor.router_wan",
+    "weatherWarning": "binary_sensor.meteoalarm",
+    "forecast": true,
+    "calendars": ["calendar.svoz_odpadu"],
+    "todos": ["todo.nakupni_seznam"],
+    "reminders": [{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }]
   },
   "floorplan": {
     "title": "Domov",

@@ -1,14 +1,5 @@
 import { useEffect, useRef } from "react";
-import { isNewVersion, parseVersion, VERSION_CHECK_MS, VERSION_URL } from "../utils/appVersion";
-
-async function fetchVersion(): Promise<string | null> {
-  try {
-    const res = await fetch(VERSION_URL, { cache: "no-store" });
-    return res.ok ? parseVersion(await res.text()) : null;
-  } catch {
-    return null; // NAS chvíli nedostupný (aktualizace kontejneru) → zkusí se příště
-  }
-}
+import { fetchServerVersion, isNewVersion, VERSION_CHECK_MS } from "../utils/appVersion";
 
 /**
  * Po nasazení nové verze (automatická aktualizace na NASu) stránku obnoví.
@@ -22,11 +13,11 @@ export function useAppUpdate(canReload: boolean): void {
 
   useEffect(() => {
     let alive = true;
-    void fetchVersion().then((v) => {
+    void fetchServerVersion().then((v) => {
       if (alive) loaded.current = v;
     });
     const id = window.setInterval(async () => {
-      const latest = await fetchVersion();
+      const latest = await fetchServerVersion();
       if (!alive) return;
       if (loaded.current === null) loaded.current = latest;
       else if (isNewVersion(loaded.current, latest)) pending.current = true;

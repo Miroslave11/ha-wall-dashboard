@@ -10,7 +10,7 @@ Nástěnný dashboard pro Home Assistant ve skleněném (glassmorphism) stylu. J
 - Scény jsou v configu a v Nastavení, na úvodní stránce se zatím nezobrazují.
 - Počasí s 5denní předpovědí, teploty s 24h grafem z historie HA.
 - Robotický vysavač (úklid / do doku, úklid vybraných místností z mapy). Stránka Žaluzie se teprve připravuje.
-- Horní lišta: hodiny, východ/západ slunce, baterie žaluzií, upozornění (otevřená okna…), přítomnost.
+- Horní lišta: hodiny, východ/západ slunce (okno Slunce s dráhou slunce a délkou dne), upozornění (otevřená okna, slabé baterie, hotová myčka, vysavač, NAS, výpadek internetu, počasí, kalendář a nákupní seznam).
 - **Fotorámeček**: po nastavené době nečinnosti se spustí prezentace fotek z NASu (Immich nebo složka) s hodinami a počasím. Listování šipkami, volitelně prokládání webkamerami nebo jen webkamery (přepínač přímo na rámečku), u kamery nadpis místa s aktuální teplotou (Open-Meteo). V noci může být černá obrazovka.
 - **Demo režim** se simulovanými entitami, takže vývoj jde i bez Home Assistantu.
 - Plocha 1280×800 se automaticky škáluje na libovolné rozlišení tabletu.

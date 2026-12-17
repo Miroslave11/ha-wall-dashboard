@@ -26,10 +26,36 @@ Kde najdeš entity ID: Home Assistant → Nastavení → Zařízení a služby �
 
 | klíč | příklad | zobrazí |
 |---|---|---|
-| `sun` | `sun.sun` | čas do dalšího východu/západu slunce |
-| `blindsBattery` | `sensor.zaluzie_baterie` | baterie žaluzií (`unknown` → „Neznámá“) |
-| `presence` | `zone.home` / `person.petr` | Doma / Pryč (u `zone.home` počet osob) |
-| `alerts` | `["binary_sensor.okno_kuchyn", …]` | počet entit ve stavu `on`, po klepnutí jejich seznam |
+| `sun` | `sun.sun` | čas do dalšího východu/západu slunce; klepnutím okno Slunce (dráha slunce a délka dne). Poloha domova pro výpočet se bere z `zone.home` v HA, bez ní ze středu mapy `radar` |
+| `alerts` | `["binary_sensor.okno_kuchyn", …]` | okna a dveře pro čip **Upozornění**: entita ve stavu `on` = otevřeno (v seznamu i s dobou otevření). Další zdroje upozornění jsou v sekci [`alerts`](#alerts-upozornění) |
+
+## `alerts` (upozornění)
+
+Čip **Upozornění** v horní liště ukazuje počet aktivních upozornění a je obarvený podle nejvážnějšího: červená (výpadek internetu, chyba vysavače, plný disk NAS nad 98 %), oranžová (otevřená okna, slabé baterie, nedostupná zařízení, NAS…), modrá (informace: hotová myčka, připomínky, počasí). Klepnutím se rozbalí seznam s podrobnostmi; zavře se klepnutím mimo, nebo sám po 20 s. Bez upozornění čip ukazuje „Vše v pořádku“.
+
+Okna a dveře jsou v `header.alerts`. Slabé baterie, nedostupná zařízení a topení se hlídají samy (i bez sekce `alerts`), ostatní zdroje se zapnou vyplněním entit. Všechno jde nastavit i v aplikaci (Nastavení → Upozornění).
+
+| klíč | výchozí | význam |
+|---|---|---|
+| `batteryThreshold` | `20` | slabá baterie pod tolik %. Bere **všechny** `sensor.*` s `device_class: battery` a jednotkou % a `binary_sensor.*` s `device_class: battery` ve stavu `on`. Víc než 3 se sloučí do jednoho upozornění |
+| `batteryExclude` | `[]` | baterie, které se nehlásí (např. telefony). Baterie hlavic z `heating[].battery` se hlásí u topení |
+| `unavailableMinutes` | `30` | hlásit entity, které dashboard používá (půdorys, karty, topení, upozornění), nedostupné (`unavailable`) déle než tolik minut; `0` = vypnuto |
+| `appliances` | `[]` | spotřebiče: `{ "name": "Myčka", "entity": "sensor.…_operation_state", "doneStates": ["finished"], "door": "sensor.…_door" }`. Hlásí dokončený program (stav z `doneStates`, výchozí `finished` jako u Home Connect), chybu (`error`, `actionrequired`) a dvířka otevřená déle než 5 min (`door` ve stavu `on`/`open`) |
+| `vacuumConsumables` | `[]` | spotřební díly vysavače: senzory zbývajícího času (jednotka `s`, `min`, `h`, `d`, např. Roborock *Zbývající filtr*) nebo zbývající % |
+| `consumableHours` | `10` | upozornit, když dílu zbývá méně hodin; záporná hodnota = po termínu (oranžově). U % se hlásí pod 10 % |
+| `nas.volumes` | `[]` | obsazení svazků v % (Synology DSM: *Použitý objem*) |
+| `nas.volumeThreshold` | `90` | hlásit od tolika % obsazení |
+| `nas.problems` | `[]` | stavové entity NAS: `binary_sensor` ve stavu `on` = problém (např. *Stav zabezpečení*, *Životnost disku pod minimem*), `sensor` se stavem jiným než `normal` / `ok` / `safe` (např. *Stav svazku* = `attention`). U stavu zabezpečení Synology se vypíše, co není v pořádku (síť, aktualizace…) |
+| `internet` | – | `binary_sensor` s `device_class: connectivity` (např. *Stav WAN* routeru); `off` = výpadek internetu s časem od kdy |
+| `weatherWarning` | – | výstrahy počasí (např. Meteoalarm): stav `on` = výstraha, text z atributu `headline` nebo `event` |
+| `forecast` | `true` | upozornění z hodinové předpovědi `weather.entity`: déšť nebo sníh do 3 h (pravděpodobnost ≥ 60 % nebo ≥ 0,5 mm; ne když už prší), silný vítr do 12 h, mráz do 18 h |
+| `frostBelow` | `-3` | mráz: hlásit, když teplota v příštích 18 h klesne na tuto hodnotu (°C) nebo níž |
+| `windKmh` | `45` | silný vítr od této rychlosti (km/h, převádí se z jednotky entity počasí) |
+| `calendars` | `[]` | kalendáře (`calendar.*`): nejbližší událost dnes nebo zítra (např. svoz odpadu), probíhající událost |
+| `todos` | `[]` | seznamy úkolů (`todo.*`, např. nákupní seznam): počet nesplněných položek |
+| `reminders` | `[]` | vlastní připomínky: `{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }`, entita ve stavu `on` = připomínka (bez `text` se ukáže název entity) |
+
+Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlásí, až trvá hodinu. Upozornění se počítají v tabletu ze stavů entit a hodinové předpovědi, nic se nikam neposílá.
 
 ## `floorplan` (půdorys)
 
@@ -250,18 +276,20 @@ Na stránce lze mapu posouvat a přibližovat, smyčku zastavit tlačítkem a sn
 
 ## Nastavení v aplikaci
 
-V levém menu **Nastavení** má pět záložek:
+V levém menu **Nastavení** má sedm záložek:
 
 - **Připojení** – adresa Home Assistantu. Po zadání se ověří, že na ní HA odpovídá, a tablet se přesměruje na přihlášení (vždy OAuth, token se v aplikaci nezadává). Adresa se uloží v prohlížeči tabletu (localStorage) a má přednost před `hass.url` ze souboru. Tlačítko *Použít adresu ze souboru* ji zase smaže.
 - **Místnosti** – název, oblast v HA, světla, svítidla a LED pásky v půdorysu (poloha, u pásku délka a svislý/vodorovný), teploměr, vlhkoměr, pohybové čidlo; přidání a smazání místnosti. Poloha v půdorysu je v části *Pokročilé*.
-- **Ostatní entity** – počasí, grafy teplot, vysavač, žaluzie, scény (i `script.*`) a horní lišta (slunce, přítomnost, baterie, upozornění).
+- **Ostatní entity** – počasí, grafy teplot, vysavač, žaluzie, scény (i `script.*`) a slunce v horní liště.
+- **Upozornění** – co se hlásí v čipu Upozornění: okna a dveře (`header.alerts`) a sekce `alerts` (spotřebiče, baterie, nedostupná zařízení, vysavač, NAS, internet, počasí, připomínky).
 - **Webkamery** – seznam kamer pro stránku Kamery (název, skupina, snímek nebo YouTube, obnova, zdroj, zda je dát do fotorámečku, zda jsou mimo Evropu, místo kamery pro teplotu ve fotorámečku), řazení a odebrání.
 - **Fotorámeček** – zapnutí, po jaké nečinnosti se spustí, doba zobrazení jedné fotky, náhodné pořadí, zobrazení fotek na výšku a na šířku, pohyb fotek, webkamery ve fotorámečku (po kolika fotkách, vynechání evropských kamer v noci, jen webkamery bez fotek) a noční černá obrazovka (od–do, volitelně vypnutí displeje). Zdroj fotek (`photoFrame.source`) se mění jen v souboru.
+- **Aplikace** – verze v tabletu a na serveru, nejnovější vydání na GitHubu, ruční kontrola a obnovení na novou verzi (nic se tu neukládá).
 
 Entity se vybírají ze seznamu s hledáním (bez diakritiky – „prac“ najde „Pracovna“). Nahoře jsou entity z oblasti místnosti a se správným typem čidla. Skryté a konfigurační entity se ukážou jen při hledání.
 
 **Kam se ukládá:** po *Uložit* do Home Assistantu k přihlášenému uživateli (WS `frontend/set_user_data`, klíč `ha-wall-dashboard`). Nastavení tedy nezmizí při smazání dat prohlížeče a dá se upravit i z počítače – stačí se přihlásit jako stejný uživatel (např. „Tablet“). Víc tabletů pod stejným uživatelem sdílí stejné nastavení. V demo režimu se ukládá do prohlížeče.
 
-**Přednost:** uložené nastavení přepíše v konfiguraci ze souboru `floorplan.rooms` (bez polohy a velikosti místností), `header`, `scenes`, `weather`, `temperatures`, `vacuum`, `blinds`, `webcams` a v `photoFrame` volby `enabled`, `idleSeconds`, `slideSeconds`, `shuffle`, `portrait`, `landscape`, `kenBurns`, `webcams`, `webcamEvery`, `webcamsSkipEuropeAtNight`, `webcamsOnly` a `blackout`. Ostatní (rozměry půdorysu, nábytek, motiv, zdroj fotek) zůstává ze souboru. Tlačítko *Smazat nastavení z aplikace* (záložka Připojení) vrátí vše na soubor.
+**Přednost:** uložené nastavení přepíše v konfiguraci ze souboru `floorplan.rooms` (bez polohy a velikosti místností), `header`, `alerts`, `scenes`, `weather`, `temperatures`, `vacuum`, `blinds`, `webcams` a v `photoFrame` volby `enabled`, `idleSeconds`, `slideSeconds`, `shuffle`, `portrait`, `landscape`, `kenBurns`, `webcams`, `webcamEvery`, `webcamsSkipEuropeAtNight`, `webcamsOnly` a `blackout`. Ostatní (rozměry půdorysu, nábytek, motiv, zdroj fotek) zůstává ze souboru. Tlačítko *Smazat nastavení z aplikace* (záložka Připojení) vrátí vše na soubor.
 
 Před uložením proběhne stejná kontrola jako u souboru (`validateConfig`), chyby se ukážou dole na stránce.

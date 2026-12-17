@@ -6,6 +6,8 @@ import { useHass } from "../ha/HassContext";
 import { EMPTY_REGISTRY, type HaRegistry } from "../utils/registry";
 import { ConnectForm } from "./ConnectForm";
 import { Icon } from "./Icon";
+import { SettingsApp } from "./SettingsApp";
+import { SettingsAlerts } from "./SettingsAlerts";
 import { SettingsOther } from "./SettingsOther";
 import { SettingsPhotoFrame } from "./SettingsPhotoFrame";
 import { SettingsRooms } from "./SettingsRooms";
@@ -18,14 +20,19 @@ const STATUS: Record<string, string> = {
   error: "Chyba připojení",
 };
 
-type Tab = "connection" | "rooms" | "other" | "webcams" | "photoframe";
+type Tab = "connection" | "rooms" | "other" | "alerts" | "webcams" | "photoframe" | "app";
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "connection", label: "Připojení" },
   { id: "rooms", label: "Místnosti" },
   { id: "other", label: "Ostatní entity" },
+  { id: "alerts", label: "Upozornění" },
   { id: "webcams", label: "Webkamery" },
   { id: "photoframe", label: "Fotorámeček" },
+  { id: "app", label: "Aplikace" },
 ];
+
+/** Záložky bez vlastního uložení (nezobrazují lištu Uložit / Zahodit). */
+const NO_SAVE: Tab[] = ["connection", "app"];
 
 export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
   const { client, config, fileConfig, userSettings, saveUserSettings } = useHass();
@@ -100,11 +107,13 @@ export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
         {tab === "connection" && <ConnectionTab onPhotoFrame={onPhotoFrame} onReset={userSettings ? onReset : undefined} busy={busy} />}
         {tab === "rooms" && <SettingsRooms draft={draft} update={update} registry={registry} />}
         {tab === "other" && <SettingsOther draft={draft} update={update} registry={registry} />}
+        {tab === "alerts" && <SettingsAlerts draft={draft} update={update} registry={registry} />}
         {tab === "webcams" && <SettingsWebcams draft={draft} update={update} />}
         {tab === "photoframe" && <SettingsPhotoFrame draft={draft} update={update} />}
+        {tab === "app" && <SettingsApp />}
       </div>
 
-      {(tab !== "connection" || errors.length > 0 || notice) && (
+      {(!NO_SAVE.includes(tab) || errors.length > 0 || notice) && (
         <div className="save-bar">
           <div className="save-msg" aria-live="polite">
             {errors.length > 0 ? (
@@ -126,7 +135,7 @@ export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
               </span>
             )}
           </div>
-          {tab !== "connection" && (
+          {!NO_SAVE.includes(tab) && (
             <div className="btn-row">
               <button
                 type="button"

@@ -1,15 +1,19 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useConfig, useEntity } from "../ha/HassContext";
 import { useForecast } from "../hooks/useForecast";
 import { formatNumber, shortWeekday } from "../utils/format";
 import { rangeBar, tempRange, weatherIconColor, weatherInfo } from "../utils/weather";
 import { Icon } from "./Icon";
 
-type Mode = "daily" | "hourly";
+/** Mapa radaru (Leaflet) se načte až po otevření záložky Radar. */
+const RadarMap = lazy(() => import("./RadarMap").then((m) => ({ default: m.RadarMap })));
+
+type Mode = "daily" | "hourly" | "radar";
 
 const MODES: Array<{ id: Mode; label: string }> = [
   { id: "daily", label: "Po dnech" },
   { id: "hourly", label: "Po hodinách" },
+  { id: "radar", label: "Radar" },
 ];
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -103,7 +107,7 @@ export function WeatherDetailModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        {facts.length > 0 && (
+        {facts.length > 0 && mode !== "radar" && (
           <dl
             className="chart-stats wx-facts"
             style={{
@@ -119,7 +123,11 @@ export function WeatherDetailModal({ onClose }: { onClose: () => void }) {
           </dl>
         )}
 
-        {mode === "daily" ? (
+        {mode === "radar" ? (
+          <Suspense fallback={<p className="chart-empty">Načítám radar…</p>}>
+            <RadarMap className="wx-radar" />
+          </Suspense>
+        ) : mode === "daily" ? (
           daily.length ? (
             <>
               <div className="wx-day wx-head" aria-hidden="true">

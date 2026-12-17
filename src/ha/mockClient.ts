@@ -2,6 +2,7 @@ import type { HassEntities, HassEntity } from "home-assistant-js-websocket";
 import type { DashboardConfig, HeaterConfig } from "../config/types";
 import { hsToRgb, isTunable, kelvinToRgb, rgbToHs } from "../utils/lightColor";
 import type { HaArea, HaRegistry } from "../utils/registry";
+import { SUN_ALT, sunDay, sunPosition } from "../utils/sun";
 import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint } from "./types";
 
 /** Prefix v localStorage pro „uživatelská data HA“ v demo režimu. */
@@ -21,6 +22,36 @@ function makeEntity(entity_id: string, state: string, attributes: Record<string,
     last_changed: now,
     last_updated: now,
     context: { id: Math.random().toString(36).slice(2), user_id: null, parent_id: null },
+  };
+}
+
+/** Posune poslední změnu stavu o `minutes` do minulosti (doba otevření okna, nedostupnost…). */
+function changedAgo(e: HassEntity, minutes: number): HassEntity {
+  const t = new Date(Date.now() - minutes * 60_000).toISOString();
+  return { ...e, last_changed: t, last_updated: t };
+}
+
+/** Poloha demo domova (zone.home) – Praha. */
+const DEMO_HOME = { lat: 50.0755, lon: 14.4378 };
+
+/** Stav entity sun.sun spočítaný z polohy demo domova (jako integrace Sun v HA). */
+function demoSun(now = new Date()): { state: string; attrs: Record<string, unknown> } {
+  const today = sunDay(now, DEMO_HOME);
+  const tomorrow = sunDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12), DEMO_HOME);
+  const next = (a: Date | null, b: Date | null) => (a && a > now ? a : b)?.toISOString();
+  const pos = sunPosition(now, DEMO_HOME);
+  return {
+    state: pos.elevation > SUN_ALT.rise ? "above_horizon" : "below_horizon",
+    attrs: {
+      next_rising: next(today.sunrise, tomorrow.sunrise),
+      next_setting: next(today.sunset, tomorrow.sunset),
+      next_dawn: next(today.dawn, tomorrow.dawn),
+      next_dusk: next(today.dusk, tomorrow.dusk),
+      next_noon: next(today.noon, tomorrow.noon),
+      elevation: Math.round(pos.elevation * 100) / 100,
+      azimuth: Math.round(pos.azimuth * 100) / 100,
+      rising: now < today.noon,
+    },
   };
 }
 
@@ -147,6 +178,16 @@ export class MockHassClient implements HassClient {
         }
       }, 6000),
     );
+    // slunce se v demu posouvá podle skutečného času
+    const sunId = cfg.header.sun;
+    if (sunId) {
+      this.timers.push(
+        window.setInterval(() => {
+          const s = demoSun();
+          this.set(sunId, s.state, s.attrs);
+        }, 60_000),
+      );
+    }
   }
 
   private seed() {
@@ -171,10 +212,15 @@ export class MockHassClient implements HassClient {
       if (!this.entities[t.entity]) add(makeEntity(t.entity, sensorValue(t.entity, 21), { unit_of_measurement: "°C" }));
     }
     const h = c.header;
-    if (h.sun) add(makeEntity(h.sun, "below_horizon", { next_setting: new Date(Date.now() + 21 * 3600_000).toISOString(), next_rising: new Date(Date.now() + 11.5 * 3600_000).toISOString() }));
-    if (h.blindsBattery) add(makeEntity(h.blindsBattery, "unknown", { unit_of_measurement: "%" }));
-    if (h.presence) add(makeEntity(h.presence, h.presence.startsWith("zone.") ? "1" : "home"));
-    (h.alerts ?? []).forEach((a, i) => add(makeEntity(a, i < 4 ? "on" : "off", { device_class: "window" })));
+    if (h.sun) {
+      const s = demoSun();
+      add(makeEntity(h.sun, s.state, s.attrs));
+    }
+    // zone.home nese polohu domova (okno Slunce)
+    add(makeEntity("zone.home", "1", { latitude: DEMO_HOME.lat, longitude: DEMO_HOME.lon, friendly_name: "Domov" }));
+    // první dvě okna jsou otevřená (25 min a 2 h), ať je v upozorněních vidět doba otevření
+    (h.alerts ?? []).forEach((a, i) => add(changedAgo(makeEntity(a, i < 2 ? "on" : "off", { device_class: "window" }), [25, 130][i] ?? 600)));
+    this.seedAlerts();
     if (c.weather) {
       add(
         makeEntity(c.weather.entity, "clear-night", {
@@ -194,6 +240,47 @@ export class MockHassClient implements HassClient {
     }
     if (c.blinds) add(makeEntity(c.blinds.entity, "open", { current_position: 100 }));
     for (const s of c.scenes) if (s.entity) add(makeEntity(s.entity, new Date().toISOString()));
+  }
+
+  /**
+   * Zdroje upozornění (`alerts`) v demu: hotová myčka, spotřební díly vysavače (jeden po termínu, jeden nedostupný),
+   * plný svazek NAS, svoz odpadu zítra, nákupní seznam a několik baterií (jedna slabá).
+   */
+  private seedAlerts() {
+    const a = this.cfg.alerts;
+    const add = (e: HassEntity) => (this.entities[e.entity_id] = e);
+    // baterie se hledají ve všech entitách, nejen v konfiguraci
+    add(makeEntity("sensor.pohyb_chodba_baterie", "12", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Pohyb chodba Baterie" }));
+    add(makeEntity("sensor.teplomer_balkon_baterie", "64", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Teploměr balkon Baterie" }));
+    add(makeEntity("sensor.telefon_baterie", "8", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Telefon Baterie" }));
+    if (!a) return;
+    for (const ap of a.appliances ?? []) {
+      add(changedAgo(makeEntity(ap.entity, "finished", { device_class: "enum", friendly_name: `${ap.name} Provozní stav` }), 18));
+      if (ap.door) add(makeEntity(ap.door, "closed", { friendly_name: `${ap.name} Dveře` }));
+    }
+    // zbývající čas dílů v sekundách jako u Roborocku: filtr 6 h, senzory po termínu, boční kartáč nedostupný 2 h
+    const left = [6 * 3600, 120 * 3600, null, -35 * 3600];
+    (a.vacuumConsumables ?? []).forEach((id, i) => {
+      const s = left[i % left.length];
+      const name = ["Filtr", "Hlavní kartáč", "Boční kartáč", "Senzory"][i % 4];
+      const e = makeEntity(id, s === null ? "unavailable" : String(s), { device_class: "duration", unit_of_measurement: "s", friendly_name: `Vysavač ${name}` });
+      add(s === null ? changedAgo(e, 125) : e);
+    });
+    (a.nas?.volumes ?? []).forEach((id) => add(makeEntity(id, "93.4", { unit_of_measurement: "%", friendly_name: "NAS Volume 1 obsazeno" })));
+    for (const id of a.nas?.problems ?? []) {
+      const bin = id.startsWith("binary_sensor.");
+      add(makeEntity(id, bin ? "off" : "normal", bin ? { device_class: "safety", friendly_name: "NAS Zabezpečení" } : { friendly_name: "NAS Volume 1 stav" }));
+    }
+    if (a.internet) add(makeEntity(a.internet, "on", { device_class: "connectivity", friendly_name: "Router WAN" }));
+    if (a.weatherWarning) add(makeEntity(a.weatherWarning, "off", { device_class: "safety", friendly_name: "Výstrahy počasí" }));
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const day = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    for (const id of a.calendars ?? []) {
+      add(makeEntity(id, "off", { message: "Odvoz plastu", all_day: true, start_time: `${day} 00:00:00`, end_time: `${day} 23:59:59`, friendly_name: "Svoz odpadu" }));
+    }
+    for (const id of a.todos ?? []) add(makeEntity(id, "3", { friendly_name: "Nákupní seznam" }));
+    for (const r of a.reminders ?? []) if (r.entity) add(makeEntity(r.entity, "off"));
   }
 
   /** Krok simulace úklidu (kolikátý bod trasy). */
