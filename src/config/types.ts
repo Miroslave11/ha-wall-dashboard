@@ -382,7 +382,11 @@ export interface MediaConfig {
   entity: string;
   /** Název v kartě a panelu, např. "Televize". */
   name?: string;
-  /** Přehrávač pro spouštění playlistů (Music Assistant, `media_player.*`); bez něj se playlisty pouští na `entity`. */
+  /**
+   * Přehrávač Music Assistantu pro tutéž televizi (`media_player.*`): playlisty, záložky Hledat, Knihovna a Fronta
+   * v panelu přehrávače. Hudbu spuštěnou přes něj panel i ovládá. Bez něj se playlisty pouští na `entity`
+   * a záložky nejsou.
+   */
   playlistEntity?: string;
   /** Oblíbené playlisty jako tlačítka v panelu. */
   playlists?: MediaPlaylist[];

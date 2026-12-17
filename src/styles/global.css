@@ -3388,6 +3388,22 @@ p.form-error {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
+.media-cover--xs {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.media-cover--md {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+}
+
+.media-cover--round {
+  border-radius: 50%;
+}
+
 .media-row-title {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3451,8 +3467,367 @@ p.form-error {
 }
 
 .media-modal {
-  width: min(680px, 100%);
+  position: relative;
+  width: min(720px, 100%);
   gap: 16px;
+}
+
+/* Záložky Přehrává / Hledat / Knihovna / Fronta */
+.media-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+/* Obsah záložek Hledat, Knihovna, Fronta: pevná výška, posouvá se uvnitř */
+.media-pane {
+  position: relative;
+  height: 470px;
+  margin: 0 -8px;
+}
+
+.media-pane-tab,
+.media-scroll {
+  position: absolute;
+  inset: 0;
+}
+
+.media-pane-tab[hidden],
+.media-scroll[hidden] {
+  display: none;
+}
+
+.media-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.media-note {
+  margin: 0;
+  padding: 18px 2px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.media-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 6px 0 16px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-3);
+}
+
+.media-search:focus-within {
+  border-color: rgba(var(--accent-rgb), 0.6);
+}
+
+.media-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-1, #e8ecff);
+  font: inherit;
+  font-size: 17px;
+}
+
+.media-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.media-search .icon-btn {
+  width: 40px;
+  height: 40px;
+}
+
+.media-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.media-group h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Tlačítka bez rámečku (dlaždice, řádky, nabídka) */
+.media-tile,
+.media-track-main,
+.media-mini-main,
+.media-sheet-btn {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* Dlaždice alb, playlistů, interpretů a oddílů knihovny */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 14px 12px;
+}
+
+.media-tile {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  text-align: left;
+  transition: background 0.2s ease, transform 0.12s ease;
+}
+
+.media-tile:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.media-tile-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.media-tile-sub {
+  margin-top: -4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* Řádky skladeb (výsledky, album, fronta) */
+.media-tracks {
+  display: flex;
+  flex-direction: column;
+}
+
+.media-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.media-track:last-child {
+  border-bottom: 0;
+}
+
+.media-track-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.media-track-main:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.media-track-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-track-title small {
+  font-size: 13px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-track .icon-btn {
+  border-color: transparent;
+  background: transparent;
+}
+
+.media-queue-row {
+  padding: 0 4px;
+  gap: 12px;
+}
+
+.media-queue-row--now .media-track-title {
+  color: var(--accent);
+}
+
+.media-queue-time {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* Otevřené album / playlist / interpret */
+.media-detail-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.media-detail-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.media-detail-title h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-detail-title span {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.media-detail-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Malý přehrávač pod záložkami Hledat / Knihovna / Fronta */
+.media-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.media-mini-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  text-align: left;
+}
+
+/* Nabídka akcí položky (dlouhý stisk / ⋯) */
+.media-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--radius-m);
+  background: rgba(4, 7, 15, 0.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+}
+
+.media-sheet {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: var(--radius-m);
+  background: #1a2238;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.media-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 4px 10px;
+}
+
+.media-sheet-head b {
+  min-width: 0;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-sheet-btn {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  text-align: left;
+}
+
+.media-sheet-btn:active {
+  background: rgba(var(--accent-rgb), 0.16);
+}
+
+.media-sheet-btn--cancel {
+  justify-content: center;
+  color: var(--text-3);
+}
+
+/* Hláška po přehrání / zařazení do fronty */
+.media-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 3;
+  max-width: 80%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: rgba(var(--accent-rgb), 0.92);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: media-toast 0.25s ease-out;
+  pointer-events: none;
+}
+
+@keyframes media-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
 }
 
 .media-app {

@@ -149,6 +149,28 @@ Přehrávač se otevře klepnutím na kartu Právě hraje nebo dlouhým stiskem 
 Panel nabízí jen to, co přehrávač televize umí. Když televize nic nehraje, napíše to a nabídne playlisty.
 Přehrávač a playlisty se nastavují v Nastavení → Ostatní entity → Televize a hudba.
 
+#### Hledat, Knihovna a Fronta (Music Assistant)
+
+Když je v Nastavení vybraný přehrávač Music Assistantu, má panel nahoře záložky **Přehrává**, **Hledat**, **Knihovna**
+a **Fronta**:
+
+- **Hledat**: napište aspoň dvě písmena názvu skladby, alba nebo interpreta. Výsledky naskakují během psaní,
+  rozdělené na Skladby, Alba, Interpreti a Playlisty.
+- **Knihovna**: vaše playlisty, alba, interpreti a skladby z Music Assistantu (u Spotify vaše knihovna ze Spotify).
+  Klepnutím na album, playlist nebo interpreta se otevře jeho obsah, šipkou vlevo se vrátíte.
+- **Co jde s hudbou udělat**:
+  - **klepnutí na skladbu** ji hned přehraje (po ní hraje dál to, co hrálo),
+  - u otevřeného alba či playlistu **Přehrát** (pustí celé místo současné fronty), **Jako další** a **Na konec fronty**,
+  - **dlouhý stisk** nebo tlačítko **⋯** u skladby (dlouhý stisk i na albu) nabídne **Přehrát hned**,
+    **Přehrát jako další** a **Přidat na konec fronty**.
+  Dole se na chvíli ukáže potvrzení, třeba „Jako další: …“.
+- **Fronta**: co hraje teď a co bude následovat. Je vidět jen u hudby spuštěné přes Music Assistant (z Hledat,
+  Knihovny nebo oblíbených playlistů), ne u Spotify spuštěného přímo na televizi.
+- Na záložkách Hledat, Knihovna a Fronta je dole malý přehrávač: tlačítko pauzy a klepnutím na skladbu návrat na Přehrává.
+
+Hudba spuštěná přes Music Assistant hraje na televizi z Music Assistantu, ne v aplikaci Spotify. Na obrazovce televize
+je proto jeho přehrávač, ovládání v dashboardu funguje stejně.
+
 ## Topení
 
 Ovladač termohlavice se otevře klepnutím na ikonu plamínku v místnosti na stránce Domů
@@ -257,8 +279,8 @@ Entity se vybírají ze seznamu s vyhledáváním. Entity z vybrané oblasti jso
 ### Ostatní entity
 
 Slunce v horní liště, předpověď počasí, grafy teplot (na hlavní stránce
-jsou první dva), vysavač včetně polohy v půdorysu, **Televize a hudba** (přehrávač televize, přehrávač pro playlisty
-z Music Assistantu a oblíbené playlisty s odkazem ze Spotify), scény a **Zahrádka**: truhlíky a záhony (název, druh,
+jsou první dva), vysavač včetně polohy v půdorysu, **Televize a hudba** (přehrávač televize, přehrávač Music Assistantu pro playlisty, hledání a knihovnu
+a oblíbené playlisty s odkazem ze Spotify), scény a **Zahrádka**: truhlíky a záhony (název, druh,
 ventil, spínač automatiky), hlavní vypínač automatického zalévání, postupné zalévání a popisek stavby.
 
 ### Upozornění
@@ -316,6 +338,9 @@ verzi zkontrolovat v **Nastavení → Aplikace**.
 | Radar nebo kamery nejdou | Potřebují internet. |
 | Karta Právě hraje se neukazuje | Ukazuje se, jen když na televizi něco hraje nebo je pozastavené. Zkontrolujte přehrávač v Nastavení → Ostatní entity → Televize a hudba. |
 | Playlist se nespustí | Playlisty jdou přes Music Assistant se Spotify (obvykle potřebuje Spotify Premium). Zkontrolujte odkaz na playlist a přehrávač pro playlisty. |
+| V panelu přehrávače nejsou záložky Hledat a Knihovna | Vyberte v Nastavení → Ostatní entity → Televize a hudba přehrávač Music Assistantu. |
+| Knihovna je prázdná nebo hledání nic nenajde | V Music Assistantu chybí hudební zdroj. Přidejte ho tam (Nastavení → Hudební zdroje, např. Spotify). |
+| Fronta je prázdná | Fronta je jen u hudby spuštěné přes Music Assistant, ne u Spotify puštěného přímo na televizi. |
 
 ### Doporučené nastavení Fully Kiosk Browseru
 

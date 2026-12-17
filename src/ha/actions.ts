@@ -1,7 +1,8 @@
 import type { HassEntities } from "home-assistant-js-websocket";
 import type { RoomConfig, SceneConfig } from "../config/types";
-import type { HassClient } from "./types";
+import type { HassClient, MediaNode } from "./types";
 import { triggerService } from "../utils/garden";
+import { parseQueue, queueItems, type EnqueueMode, type MediaQueue } from "../utils/mediaBrowse";
 
 /** Jas místnosti 0–1: nejvyšší jas ze všech jejích světel (switch = 1). */
 /** Jas jednoho světla 0–1 (0 = nesvítí; switch bez jasu = 1). */
@@ -159,4 +160,38 @@ export function mediaSeek(client: HassClient, entityId: string, seconds: number)
 /** Spustí playlist (odkaz Spotify nebo název v Music Assistantu) na přehrávači `entityId`. */
 export function mediaPlayPlaylist(client: HassClient, entityId: string, uri: string) {
   return client.callService("media_player", "play_media", { media_content_id: uri.trim(), media_content_type: "playlist" }, { entity_id: entityId });
+}
+
+/**
+ * Přehraje položku z knihovny nebo hledání (skladbu, album, playlist, interpreta) na přehrávači Music Assistantu;
+ * `enqueue`: play = hned, replace = hned a místo fronty, next = jako další, add = na konec fronty.
+ */
+export function mediaPlayItem(client: HassClient, entityId: string, item: Pick<MediaNode, "contentId" | "contentType">, enqueue: EnqueueMode) {
+  return client.callService(
+    "media_player",
+    "play_media",
+    { media_content_id: item.contentId, media_content_type: item.contentType, enqueue },
+    { entity_id: entityId },
+  );
+}
+
+/** Kolik skladeb fronty dopředu načíst. */
+const QUEUE_AHEAD = 30;
+
+/**
+ * Fronta Music Assistantu: co hraje a co bude dál. Nejdřív stav fronty, pak seznam dalších skladeb
+ * (`limit`/`offset`; starší HA ho neumí → zůstane jen další skladba). Bez fronty (nehraje přes MA) chyba.
+ */
+export async function mediaQueue(client: HassClient, entityId: string): Promise<MediaQueue | undefined> {
+  const target = { entity_id: entityId };
+  const q = parseQueue(await client.callServiceResponse("music_assistant", "get_queue", {}, target), entityId);
+  if (!q || q.currentIndex === undefined || q.count <= q.currentIndex + 1) return q;
+  try {
+    const raw = await client.callServiceResponse("music_assistant", "get_queue", { limit: QUEUE_AHEAD, offset: q.currentIndex + 1 }, target);
+    const items = queueItems(raw, entityId);
+    if (items) q.upcoming = items;
+  } catch {
+    // starší Music Assistant bez seznamu fronty: zůstane další skladba
+  }
+  return q;
 }

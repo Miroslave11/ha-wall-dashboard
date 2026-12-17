@@ -3,7 +3,7 @@ import { mediaPlayPause, vacuumToggle } from "../ha/actions";
 import { mediaInfo, mediaSubtitle } from "../utils/media";
 import { VACUUM_STATES } from "../utils/vacuumRooms";
 import { Icon } from "./Icon";
-import { MediaCover, usePending } from "./MediaModal";
+import { MediaCover, useMediaPlayer, usePending } from "./MediaModal";
 
 /**
  * Karta zařízení: vysavač (klepnutí na název a stav otevře okno s místnostmi, `onOpen`)
@@ -58,11 +58,11 @@ function VacuumRow({ onOpen }: { onOpen: () => void }) {
 /** Právě hraje: obal, skladba a interpret, tlačítko pauzy. Bez hrající skladby se neukazuje. */
 function MediaRow({ onOpen }: { onOpen: () => void }) {
   const { client } = useHass();
-  const { media, vacuum } = useConfig();
-  const entity = useEntity(media?.entity);
+  const { vacuum } = useConfig();
+  const { entityId, entity } = useMediaPlayer();
   const m = mediaInfo(entity, client?.hassUrl ?? "");
   const [pending, markPending] = usePending(m.state);
-  if (!media || !m.active) return null;
+  if (!entityId || !m.active) return null;
 
   return (
     <>
@@ -85,7 +85,7 @@ function MediaRow({ onOpen }: { onOpen: () => void }) {
             aria-label={m.playing ? "Pozastavit" : "Přehrát"}
             onClick={() => {
               markPending();
-              if (client) mediaPlayPause(client, media.entity, m.playing).catch((err) => console.warn("Přehrávač: služba selhala", err));
+              if (client) mediaPlayPause(client, entityId, m.playing).catch((err) => console.warn("Přehrávač: služba selhala", err));
             }}
           >
             <Icon name={m.playing ? "pause" : "play"} size={20} strokeWidth={2} />

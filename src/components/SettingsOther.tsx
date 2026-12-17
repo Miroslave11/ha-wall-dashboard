@@ -164,7 +164,7 @@ function MediaSettings({ draft, update, registry }: Props) {
         />
         {m && (
           <EntityField
-            label="Přehrávač pro playlisty (nepovinné)"
+            label="Music Assistant: playlisty, hledání a knihovna (nepovinné)"
             filter={MEDIA}
             registry={registry}
             value={m.playlistEntity}

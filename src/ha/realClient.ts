@@ -12,7 +12,8 @@ import {
   type HassEntities,
 } from "home-assistant-js-websocket";
 import type { HassConnectionConfig } from "../config/types";
-import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint } from "./types";
+import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint, MediaNode } from "./types";
+import { parseMediaNode } from "../utils/mediaBrowse";
 import { parseHistoryResponse, type RawHistoryResponse } from "../utils/history";
 import { buildRegistry, EMPTY_REGISTRY, type HaRegistry, type RawArea, type RawDevice, type RawEntityEntry } from "../utils/registry";
 
@@ -151,6 +152,32 @@ class RealHassClient implements HassClient {
 
   async saveUserData(key: string, value: unknown): Promise<void> {
     await this.conn.sendMessagePromise({ type: "frontend/set_user_data", key, value });
+  }
+
+  async browseMedia(entityId: string, contentId?: string, contentType?: string): Promise<MediaNode> {
+    const raw = await this.conn.sendMessagePromise<unknown>({
+      type: "media_player/browse_media",
+      entity_id: entityId,
+      ...(contentId !== undefined && contentType ? { media_content_id: contentId, media_content_type: contentType } : {}),
+    });
+    return parseMediaNode(raw);
+  }
+
+  async searchMedia(entityId: string, query: string): Promise<MediaNode[]> {
+    const raw = await this.conn.sendMessagePromise<{ result?: unknown[] }>({ type: "media_player/search_media", entity_id: entityId, search_query: query });
+    return (raw?.result ?? []).map(parseMediaNode);
+  }
+
+  async callServiceResponse<T>(domain: string, service: string, data?: object, target?: { entity_id?: string | string[] }): Promise<T> {
+    const res = await this.conn.sendMessagePromise<{ response: T }>({
+      type: "call_service",
+      domain,
+      service,
+      service_data: data ?? {},
+      ...(target ? { target } : {}),
+      return_response: true,
+    });
+    return res.response;
   }
 
   subscribeUserData<T>(key: string, cb: (value: T | null) => void): () => void {

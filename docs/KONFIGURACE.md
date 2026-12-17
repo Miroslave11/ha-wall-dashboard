@@ -192,7 +192,7 @@ Tečka se ukazuje mimo dok (úklid, návrat, pauza, chyba) a plynule se posouvá
 
 ## `media` (televize a hudba)
 
-Ovládání toho, co hraje na televizi (Spotify, YouTube…): karta **Právě hraje** v pravém sloupci (jen když něco hraje nebo je pozastavené) a panel přehrávače po dlouhém stisku na ikonu televize v půdorysu nebo klepnutím na kartu. Nastavuje se i v aplikaci (Nastavení → Ostatní entity → Televize a hudba).
+Ovládání toho, co hraje na televizi (Spotify, YouTube…): karta **Právě hraje** v pravém sloupci (jen když něco hraje nebo je pozastavené) a panel přehrávače po dlouhém stisku na ikonu televize v půdorysu nebo klepnutím na kartu. S Music Assistantem (`playlistEntity`) má panel navíc záložky **Hledat**, **Knihovna** a **Fronta**. Nastavuje se i v aplikaci (Nastavení → Ostatní entity → Televize a hudba).
 
 ```json
 "media": {
@@ -207,10 +207,12 @@ Ovládání toho, co hraje na televizi (Spotify, YouTube…): karta **Právě hr
 |---|---|
 | `entity` | přehrávač, který se ovládá: přehrát / pozastavit, předchozí a další skladba, posun ve skladbě, hlasitost, ztlumení. Nejlépe přehrávač z integrace **Google Cast** (vidí i Spotify spuštěné přímo na televizi, obal alba a reaguje nejrychleji) |
 | `name` | název v panelu, např. „Televize“ |
-| `playlistEntity` | nepovinný přehrávač pro spouštění playlistů, typicky **Music Assistant** (`media_player.*` z integrace Music Assistant). Bez něj se playlisty posílají na `entity` |
+| `playlistEntity` | nepovinný přehrávač **Music Assistantu** pro tutéž televizi (`media_player.*` z integrace Music Assistant): spouští playlisty a zapíná záložky Hledat, Knihovna a Fronta. Hudbu spuštěnou přes Music Assistant panel ovládá tímto přehrávačem, jinak přehrávačem `entity`. Bez něj se playlisty posílají na `entity` a záložky nejsou |
 | `playlists` | tlačítka oblíbených playlistů v panelu: `name` = text tlačítka, `uri` = odkaz ze Spotify (`https://open.spotify.com/playlist/…` nebo `spotify:playlist:…`) nebo název playlistu v Music Assistantu |
 
 - Volané služby: `media_player.media_play` / `media_pause`, `media_next_track`, `media_previous_track`, `media_seek`, `volume_set`, `volume_mute`; playlist `media_player.play_media` (`media_content_type: "playlist"`).
+- Hledání a knihovna: WebSocket `media_player/search_media` a `media_player/browse_media` na `playlistEntity` (záložky se ukážou, jen když to přehrávač umí podle `supported_features`). Přehrání položky `media_player.play_media` s `enqueue`: `replace` (album, playlist, interpret místo fronty), `play` (skladba hned), `next` (jako další), `add` (na konec fronty). Fronta: služba `music_assistant.get_queue` (jen když hraje hudba spuštěná přes Music Assistant).
+- Obrázky v knihovně posílá Music Assistant jako adresu na svém serveru (port 8095) nebo u Spotify z internetu; tablet je načítá přímo.
 - Playlisty potřebují Music Assistant se Spotify jako zdrojem (to obvykle vyžaduje Spotify Premium). Přehrávač Google Cast sám odkaz na Spotify přehrát neumí.
 - Ovládání ukazuje jen to, co přehrávač umí (`supported_features`). Stav (ikona pauzy, skladba) je vždy skutečný stav z HA, tlačítko po klepnutí jen krátce pulzuje, než ho televize potvrdí. Průběh skladby a posuvník hlasitosti se počítají v tabletu, takže se nezasekávají.
 - Obal alba se stahuje přímo z tabletu (u Spotify z jeho serverů, potřebuje internet). Když se nenačte, ukáže se ikona hudby.

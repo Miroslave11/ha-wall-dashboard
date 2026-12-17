@@ -171,6 +171,43 @@ const ICONS = {
       <path d="M4 21a8 8 0 0 1 16 0" />
     </>
   ),
+  /** Album (deska). */
+  disc: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+  /** Playlist: řádky s notou. */
+  playlist: (
+    <>
+      <path d="M3 6h12M3 11h12M3 16h7" />
+      <path d="M17 18V9l4-1" />
+      <circle cx="15" cy="18" r="2" />
+    </>
+  ),
+  /** Fronta skladeb. */
+  queue: (
+    <>
+      <path d="M4 6h16M4 12h16M4 18h10" />
+      <path d="M17 15l4 3-4 3z" />
+    </>
+  ),
+  /** Knihovna: hřbety knih / desek. */
+  library: (
+    <>
+      <path d="M5 4v16M10 4v16" />
+      <path d="M14.5 5.2l4.6 14.4" />
+    </>
+  ),
+  /** Další možnosti (tři tečky). */
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="19" cy="12" r="1.2" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICONS;

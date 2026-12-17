@@ -12,7 +12,27 @@ export const MEDIA_FEATURE = {
   TURN_OFF: 256,
   PLAY_MEDIA: 512,
   PLAY: 16384,
+  BROWSE_MEDIA: 131072,
+  MEDIA_ENQUEUE: 2097152,
+  SEARCH_MEDIA: 4194304,
 } as const;
+
+/** Umí přehrávač funkci `bit` (`supported_features`)? */
+export function mediaHas(e: HassEntity | undefined, bit: number): boolean {
+  const f = e?.attributes.supported_features;
+  return typeof f === "number" && (f & bit) !== 0;
+}
+
+/**
+ * Který přehrávač ukazovat a ovládat: hudbu spuštěnou přes Music Assistant (hraje nebo je pozastavená)
+ * ovládá jeho přehrávač, jinak hlavní přehrávač televize (Spotify spuštěné přímo na televizi).
+ */
+export function pickMediaEntity(mainId: string, main: HassEntity | undefined, musicId: string | undefined, music: HassEntity | undefined): string {
+  if (!musicId || musicId === mainId || !music) return mainId;
+  const musicActive = ["playing", "paused", "buffering"].includes(music.state) && !!music.attributes.media_title;
+  const mainPlaying = main?.state === "playing" || main?.state === "buffering";
+  return musicActive && !(mainPlaying && music.state !== "playing") ? musicId : mainId;
+}
 
 /** Stavy přehrávače česky. */
 export const MEDIA_STATES: Record<string, string> = {

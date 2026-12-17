@@ -6,8 +6,10 @@ import {
   activateScene,
   mediaMute,
   mediaNext,
+  mediaPlayItem,
   mediaPlayPause,
   mediaPlayPlaylist,
+  mediaQueue,
   mediaSeek,
   mediaVolume,
   roomBrightness,
@@ -121,6 +123,44 @@ describe("MockHassClient – přehrávač na televizi", () => {
     await mediaPlayPlaylist(client, "media_player.tv_ma", "spotify:playlist:rano");
     await flush();
     expect(tv().attributes.media_playlist).toBe("Ráno");
+    client.close();
+  });
+
+  it("knihovna, hledání a fronta jako Music Assistant", async () => {
+    const client = new MockHassClient(mediaCfg);
+    let ents: HassEntities = {};
+    client.subscribeEntities((e) => (ents = e));
+    const tv = () => ents["media_player.tv"];
+
+    const root = await client.browseMedia("media_player.tv_ma");
+    expect(root.children?.map((c) => c.contentId)).toContain("albums");
+    const albums = await client.browseMedia("media_player.tv_ma", "albums", "music_assistant");
+    expect(albums.children?.length).toBeGreaterThan(2);
+    const album = await client.browseMedia("media_player.tv_ma", albums.children![0].contentId, "music");
+    expect(album.children?.every((c) => c.mediaClass === "track")).toBe(true);
+    expect((await client.searchMedia("media_player.tv_ma", "petrin")).map((n) => n.title)).toContain("Jarní vítr - Pod Petřínem");
+
+    // album místo fronty, pak skladba jako další a na konec
+    await mediaPlayItem(client, "media_player.tv_ma", albums.children![0], "replace");
+    await flush();
+    expect(tv().attributes.media_title).toBe(album.children![0].title);
+    const track = (await client.searchMedia("media_player.tv_ma", "Peron"))[0];
+    await mediaPlayItem(client, "media_player.tv_ma", track, "next");
+    let q = await mediaQueue(client, "media_player.tv_ma");
+    expect(q?.current?.title).toBe(album.children![0].title);
+    expect(q?.upcoming[0].title).toBe("Peron 3");
+    expect(q?.count).toBe(album.children!.length + 1);
+
+    await mediaNext(client, "media_player.tv");
+    await flush();
+    expect(tv().attributes.media_title).toBe("Peron 3");
+    await mediaPlayItem(client, "media_player.tv_ma", track, "add");
+    q = await mediaQueue(client, "media_player.tv_ma");
+    expect(q?.upcoming.at(-1)?.title).toBe("Peron 3");
+
+    await mediaPlayPause(client, "media_player.tv", true);
+    await flush();
+    await expect(client.callServiceResponse("light", "turn_on")).rejects.toThrow();
     client.close();
   });
 });

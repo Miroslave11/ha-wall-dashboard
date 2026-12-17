@@ -21,6 +21,22 @@ export interface ForecastItem {
   wind_speed?: number;
 }
 
+/**
+ * Položka při procházení a hledání médií (BrowseMedia z HA, `media_player/browse_media`, `search_media`):
+ * interpret, album, playlist, skladba nebo složka. `children` jen u procházené složky.
+ */
+export interface MediaNode {
+  title: string;
+  /** artist, album, playlist, track, directory, music… */
+  mediaClass: string;
+  contentId: string;
+  contentType: string;
+  canPlay: boolean;
+  canExpand: boolean;
+  thumbnail?: string;
+  children?: MediaNode[];
+}
+
 /** Druh předpovědi: po dnech nebo po hodinách (hodinovou nemusí každá weather entita umět). */
 export type ForecastType = "daily" | "hourly";
 
@@ -48,6 +64,12 @@ export interface HassClient {
    * i uloženou z jiného zařízení přihlášeného stejným uživatelem. Starší HA bez odběru → kontrola á 1 min.
    */
   subscribeUserData<T>(key: string, cb: (value: T | null) => void): () => void;
+  /** Procházení médií přehrávače (`media_player/browse_media`); bez `contentId` kořen. */
+  browseMedia(entityId: string, contentId?: string, contentType?: string): Promise<MediaNode>;
+  /** Hledání v médiích přehrávače (`media_player/search_media`, např. knihovna Music Assistantu). */
+  searchMedia(entityId: string, query: string): Promise<MediaNode[]>;
+  /** Služba, která vrací data (WS `call_service` s `return_response`), např. `music_assistant.get_queue`. */
+  callServiceResponse<T>(domain: string, service: string, data?: object, target?: HassServiceTarget): Promise<T>;
   close(): void;
   /** Odhlášení (smaže uložené tokeny). V demo režimu nic nedělá. */
   logout(): Promise<void>;
