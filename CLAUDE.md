@@ -77,6 +77,7 @@ src/components/Settings*   Nastavení: Připojení (ConnectForm), Místnosti, Os
 
 - Adresa HA z aplikace (`connection.ts`) má přednost před `hass.url` ze souboru a vynutí OAuth. Před přesměrováním na přihlášení se ověří dostupnost (jinak by kiosk uvízl na chybové stránce).
 - Entity z Nastavení = `UserSettings`, uložené v HA přes `frontend/set_user_data` (klíč `ha-wall-dashboard`) k přihlášenému uživateli. `HassProvider` je načte hned po připojení (dashboard se do té doby nevykreslí) a `useConfig()` vrací výslednou konfiguraci. Nová volba upravitelná v aplikaci = přidat do `UserSettings`, `extract/applyUserSettings` a formuláře.
+- Záloha: Nastavení → Připojení → Záloha nastavení (`SettingsBackup` v `SettingsPage`, formát v `config/settingsFile.ts`): stažení `UserSettings` do JSON, nahrání (uloží přes `saveUserSettings`) a smazání, obojí s potvrzením.
 - V Nastavení se fotorámeček sám nespouští (rozpracované změny).
 
 ### Tok dat

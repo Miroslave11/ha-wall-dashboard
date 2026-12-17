@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getStoredHassUrl } from "../config/connection";
 import type { UserSettings } from "../config/types";
+import { parseSettingsFile, serializeSettingsFile, settingsFileName } from "../config/settingsFile";
 import { extractUserSettings, sameSettings } from "../config/userSettings";
+import { APP_VERSION } from "../utils/appVersion";
 import { useHass } from "../ha/HassContext";
 import { EMPTY_REGISTRY, type HaRegistry } from "../utils/registry";
 import { ConnectForm } from "./ConnectForm";
@@ -82,6 +84,18 @@ export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
     }
   };
 
+  /** Nahrání zálohy ze souboru: rovnou uloží (stejná kontrola jako tlačítko Uložit). */
+  const onImport = async (s: UserSettings): Promise<boolean> => {
+    setBusy(true);
+    const errs = await saveUserSettings(s);
+    setBusy(false);
+    setErrors(errs);
+    if (errs.length) return false;
+    setDraft(s);
+    setNotice(client?.isDemo ? "Záloha nahrána (v demu do tohoto prohlížeče)." : "Záloha nahrána a uložena do Home Assistantu.");
+    return true;
+  };
+
   return (
     <section className="page glass settings" aria-label="Nastavení">
       <nav className="settings-nav" aria-label="Sekce nastavení">
@@ -104,7 +118,15 @@ export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
 
       <div className="settings-main">
       <div className="settings-body">
-        {tab === "connection" && <ConnectionTab onPhotoFrame={onPhotoFrame} onReset={userSettings ? onReset : undefined} busy={busy} />}
+        {tab === "connection" && (
+          <ConnectionTab
+            onPhotoFrame={onPhotoFrame}
+            onReset={userSettings ? onReset : undefined}
+            onImport={onImport}
+            saved={saved}
+            busy={busy}
+          />
+        )}
         {tab === "rooms" && <SettingsRooms draft={draft} update={update} registry={registry} />}
         {tab === "other" && <SettingsOther draft={draft} update={update} registry={registry} />}
         {tab === "alerts" && <SettingsAlerts draft={draft} update={update} registry={registry} />}
@@ -160,7 +182,19 @@ export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
   );
 }
 
-function ConnectionTab({ onPhotoFrame, onReset, busy }: { onPhotoFrame: () => void; onReset?: () => void; busy: boolean }) {
+function ConnectionTab({
+  onPhotoFrame,
+  onReset,
+  onImport,
+  saved,
+  busy,
+}: {
+  onPhotoFrame: () => void;
+  onReset?: () => void;
+  onImport: (s: UserSettings) => Promise<boolean>;
+  saved: UserSettings;
+  busy: boolean;
+}) {
   const { client, status, entities, config, userSettings, userSettingsWarning } = useHass();
   const storedUrl = getStoredHassUrl();
 
@@ -222,12 +256,138 @@ function ConnectionTab({ onPhotoFrame, onReset, busy }: { onPhotoFrame: () => vo
             <Icon name="logout" size={18} /> Odhlásit tablet
           </button>
         )}
+      </div>
+
+      <SettingsBackup onReset={onReset} onImport={onImport} saved={saved} busy={busy} />
+    </div>
+  );
+}
+
+type Pending = { kind: "reset" } | { kind: "import"; settings: UserSettings; exported: string | null; file: string };
+
+/** Záloha nastavení do souboru, nahrání ze zálohy a smazání nastavení z aplikace (obojí s potvrzením). */
+function SettingsBackup({
+  onReset,
+  onImport,
+  saved,
+  busy,
+}: {
+  onReset?: () => void;
+  onImport: (s: UserSettings) => Promise<boolean>;
+  saved: UserSettings;
+  busy: boolean;
+}) {
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const download = () => {
+    const now = new Date();
+    const blob = new Blob([serializeSettingsFile(saved, APP_VERSION, now)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = settingsFileName(now);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const pick = async (file: File | undefined) => {
+    if (input.current) input.current.value = ""; // stejný soubor půjde vybrat znovu
+    if (!file) return;
+    const parsed = parseSettingsFile(await file.text());
+    if (!parsed.ok) {
+      setFileError(parsed.error);
+      setPending(null);
+      return;
+    }
+    setFileError(null);
+    setPending({ kind: "import", settings: parsed.settings, exported: parsed.exported, file: file.name });
+  };
+
+  const confirm = async () => {
+    if (!pending) return;
+    if (pending.kind === "reset") {
+      setPending(null);
+      onReset?.();
+    } else if (await onImport(pending.settings)) {
+      setPending(null);
+    }
+  };
+
+  const exportedText = (iso: string | null) => {
+    const d = iso ? new Date(iso) : null;
+    return d && !Number.isNaN(d.getTime())
+      ? ` ze dne ${d.toLocaleDateString("cs-CZ")} ${d.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })}`
+      : "";
+  };
+
+  return (
+    <section className="form-section">
+      <h2 className="form-section-title">Záloha nastavení</h2>
+      <p className="hint">
+        Místnosti, entity, upozornění, webkamery, zahrádka a fotorámeček z tohoto Nastavení. Záloha se stáhne jako soubor
+        JSON; nahráním se obnoví (např. na novém tabletu nebo pod jiným uživatelem HA).
+      </p>
+      <div className="btn-row">
+        <button className="btn-pill" type="button" onClick={download}>
+          <Icon name="download" size={18} /> Stáhnout zálohu
+        </button>
+        <button className="btn-pill" type="button" disabled={busy} onClick={() => input.current?.click()}>
+          <Icon name="upload" size={18} /> Nahrát ze zálohy
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          aria-label="Soubor se zálohou nastavení"
+          onChange={(e) => void pick(e.target.files?.[0])}
+        />
         {onReset && (
-          <button className="btn-pill" type="button" disabled={busy} onClick={onReset}>
+          <button
+            className="btn-pill"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setFileError(null);
+              setPending({ kind: "reset" });
+            }}
+          >
             <Icon name="trash" size={18} /> Smazat nastavení z aplikace
           </button>
         )}
       </div>
-    </div>
+      {fileError && <p className="form-error">{fileError}</p>}
+
+      {pending && (
+        <div className="confirm-box" role="alertdialog" aria-labelledby="confirm-box-title">
+          <p id="confirm-box-title" className="confirm-box-title">
+            {pending.kind === "reset" ? "Opravdu smazat nastavení z aplikace?" : "Nahradit nastavení obsahem zálohy?"}
+          </p>
+          <p className="hint">
+            {pending.kind === "reset"
+              ? "Smažou se místnosti, entity a ostatní volby uložené v aplikaci a bude platit konfigurace ze souboru. Vrátit to půjde jen ze zálohy – nejdřív si ji můžete stáhnout."
+              : `Soubor ${pending.file}${exportedText(pending.exported)}. Současné nastavení se přepíše; chcete-li ho mít, stáhněte si nejdřív zálohu.`}
+          </p>
+          <div className="btn-row">
+            <button className="btn-pill" type="button" disabled={busy} onClick={() => setPending(null)}>
+              Zrušit
+            </button>
+            <button
+              className={`btn-pill ${pending.kind === "reset" ? "btn-pill--danger" : "btn-pill--primary"}`}
+              type="button"
+              disabled={busy}
+              onClick={() => void confirm()}
+            >
+              <Icon name={pending.kind === "reset" ? "trash" : "check"} size={18} />{" "}
+              {pending.kind === "reset" ? "Smazat" : busy ? "Nahrávám…" : "Nahrát a uložit"}
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

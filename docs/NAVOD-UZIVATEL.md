@@ -202,13 +202,26 @@ až po klepnutí na **Uložit** (dokud nejsou uložené, svítí „Neuložené 
 Assistantu k přihlášenému uživateli, takže je po přeinstalaci tabletu nenastavujete znovu. V demu se ukládají
 jen do prohlížeče.
 
+**Kde jsou data a jak o ně nepřijít:**
+- Nastavení z aplikace je v Home Assistantu u uživatele, pod kterým je tablet přihlášený, a je i v zálohách HA.
+  Nový nebo vymazaný tablet se po přihlášení stejným uživatelem nastaví sám.
+- V tabletu (v prohlížeči) zůstává jen adresa HA, přihlášení a zavřená upozornění.
+- Půdorys (rozměry místností), stránka Topení, radar a zdroj fotek jsou v souboru `config.local.json` na serveru.
+- Pro jistotu si stáhněte **zálohu nastavení** do souboru (Nastavení → Připojení), hlavně před většími změnami.
+
 ### Připojení
 
 - Stav spojení, adresa HA, rozlišení displeje.
 - **Připojit a přihlásit**: zadání nebo změna adresy HA.
 - **Použít adresu ze souboru**: zapomene adresu zadanou v aplikaci.
 - **Odhlásit tablet**: smaže přihlášení. Tablet se pak musí znovu přihlásit do HA.
-- **Smazat nastavení z aplikace**: vrátí entity na hodnoty z konfiguračního souboru.
+- **Záloha nastavení**:
+  - **Stáhnout zálohu** uloží celé nastavení z aplikace do souboru `ha-wall-dashboard-nastaveni-RRRR-MM-DD.json`.
+    Pohodlnější je to z počítače: otevřete dashboard v prohlížeči, přihlaste se stejným uživatelem HA a stáhněte.
+  - **Nahrát ze zálohy** nastavení ze souboru obnoví a hned uloží do HA (po potvrzení). Hodí se pro nový tablet
+    nebo jiného uživatele HA.
+  - **Smazat nastavení z aplikace** vrátí entity na hodnoty z konfiguračního souboru. Před smazáním se aplikace
+    zeptá; vrátit to jde jen nahráním zálohy.
 
 ### Místnosti
 

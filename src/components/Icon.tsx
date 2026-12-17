@@ -113,6 +113,7 @@ const ICONS = {
   wifiOff: <path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.8M17.6 11.2a10 10 0 0 1 1.4 1.7M12 20h.01" />,
   refresh: <path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" />,
   download: <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />,
+  upload: <path d="M12 15V3M7 8l5-5 5 5M5 21h14" />,
   /** Okno s křížem (upozornění na otevřené okno či dveře). */
   window: (
     <>

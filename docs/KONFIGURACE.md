@@ -305,7 +305,7 @@ Na stránce lze mapu posouvat a přibližovat, smyčku zastavit tlačítkem a sn
 
 V levém menu **Nastavení** má sedm záložek:
 
-- **Připojení** – adresa Home Assistantu. Po zadání se ověří, že na ní HA odpovídá, a tablet se přesměruje na přihlášení (vždy OAuth, token se v aplikaci nezadává). Adresa se uloží v prohlížeči tabletu (localStorage) a má přednost před `hass.url` ze souboru. Tlačítko *Použít adresu ze souboru* ji zase smaže.
+- **Připojení** – adresa Home Assistantu. Po zadání se ověří, že na ní HA odpovídá, a tablet se přesměruje na přihlášení (vždy OAuth, token se v aplikaci nezadává). Adresa se uloží v prohlížeči tabletu (localStorage) a má přednost před `hass.url` ze souboru. Tlačítko *Použít adresu ze souboru* ji zase smaže. Dále *Záloha nastavení*: stažení nastavení z aplikace do souboru JSON (`{ app, appVersion, exported, settings }`), jeho nahrání (přijme i holý obsah klíče `ha-wall-dashboard` z HA) a smazání nastavení z aplikace; nahrání i smazání se potvrzuje.
 - **Místnosti** – název, oblast v HA, světla, svítidla a LED pásky v půdorysu (poloha, u pásku délka a svislý/vodorovný), teploměr, vlhkoměr, pohybové čidlo; přidání a smazání místnosti. Poloha v půdorysu je v části *Pokročilé*.
 - **Ostatní entity** – počasí, grafy teplot, vysavač, žaluzie, zahrádka (`garden`), scény (i `script.*`) a slunce v horní liště.
 - **Upozornění** – co se hlásí v čipu Upozornění: okna a dveře (`header.alerts`) a sekce `alerts` (spotřebiče, baterie, nedostupná zařízení, vysavač, NAS, internet, počasí, připomínky).
