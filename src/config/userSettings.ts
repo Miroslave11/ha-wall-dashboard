@@ -19,6 +19,7 @@ export function extractUserSettings(cfg: DashboardConfig): UserSettings {
     temperatures: cfg.temperatures,
     vacuum: cfg.vacuum,
     blinds: cfg.blinds,
+    garden: cfg.garden,
     webcams: cfg.webcams ?? [],
     alerts: cfg.alerts,
     photoFrame: {
@@ -73,6 +74,8 @@ export function applyUserSettings(cfg: DashboardConfig, s: UserSettings | null):
     temperatures: s.temperatures,
     vacuum: mergeVacuum(cfg.vacuum, s.vacuum),
     blinds: s.blinds,
+    // chybí-li zahrádka v (starším) uloženém nastavení, platí ta ze souboru
+    garden: s.garden ?? cfg.garden,
     // chybí-li webkamery v (starším) uloženém nastavení, platí ty ze souboru
     webcams: s.webcams ?? cfg.webcams,
     // chybí-li upozornění v (starším) uloženém nastavení, platí ta ze souboru
@@ -94,6 +97,7 @@ export function parseUserSettings(raw: unknown): UserSettings | null {
   if (!raw.rooms.every((r) => isObj(r) && typeof r.id === "string" && Array.isArray(r.lights))) return null;
   if (raw.webcams !== undefined && (!Array.isArray(raw.webcams) || !raw.webcams.every((w) => isObj(w) && typeof w.id === "string"))) return null;
   if (raw.alerts !== undefined && !isObj(raw.alerts)) return null;
+  if (raw.garden !== undefined && (!isObj(raw.garden) || !Array.isArray(raw.garden.zones))) return null;
   if (raw.photoFrame !== undefined) {
     const p = raw.photoFrame;
     if (!isObj(p) || typeof p.enabled !== "boolean" || typeof p.idleSeconds !== "number" || typeof p.slideSeconds !== "number") return null;

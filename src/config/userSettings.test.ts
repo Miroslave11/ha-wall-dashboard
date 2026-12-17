@@ -115,6 +115,17 @@ describe("userSettings", () => {
     expect(withWebcamsOnly(out, c, false).photoFrame?.webcamsOnly).toBe(false);
   });
 
+  it("zahrádka: uložená přepíše soubor, starší nastavení bez ní nechá soubor, poškozená se odmítne", () => {
+    const c = { ...cfg(), garden: { zones: [{ id: "t1", name: "Truhlík 1", entity: "switch.t1" }] } };
+    const s = extractUserSettings(c);
+    expect(s.garden?.zones).toHaveLength(1);
+    s.garden = { zones: [{ id: "z", name: "Záhon", entity: "switch.z", type: "bed" }], auto: "switch.auto" };
+    expect(applyUserSettings(c, s).garden?.auto).toBe("switch.auto");
+    const { garden: _g, ...older } = s;
+    expect(applyUserSettings(c, older).garden).toEqual(c.garden);
+    expect(parseUserSettings({ ...s, garden: { zones: "x" } })).toBeNull();
+  });
+
   it("parseUserSettings odmítne neznámý formát", () => {
     const s = extractUserSettings(cfg());
     expect(parseUserSettings(s)).toEqual(s);

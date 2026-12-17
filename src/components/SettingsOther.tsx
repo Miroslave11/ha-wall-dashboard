@@ -2,6 +2,7 @@ import type { UserSettings } from "../config/types";
 import { useHass } from "../ha/HassContext";
 import type { EntityFilter } from "../utils/entityOptions";
 import type { HaRegistry } from "../utils/registry";
+import { newZoneId } from "../utils/garden";
 import { parseVacuumRooms, suggestVacuumSensors } from "../utils/vacuumMap";
 import { EntityField } from "./EntityPicker";
 import { Icon } from "./Icon";
@@ -14,6 +15,8 @@ const SENSOR: EntityFilter = { domains: ["sensor"] };
 const IMAGE: EntityFilter = { domains: ["image"] };
 const SCENE: EntityFilter = { domains: ["scene", "script"] };
 const SUN: EntityFilter = { domains: ["sun"] };
+const SWITCH: EntityFilter = { domains: ["switch", "input_boolean"] };
+const TRIGGER: EntityFilter = { domains: ["switch", "input_boolean", "button", "input_button", "script"] };
 
 interface Props {
   draft: UserSettings;
@@ -90,6 +93,8 @@ export function SettingsOther({ draft, update, registry }: Props) {
         {draft.vacuum && <VacuumMapSettings draft={draft} update={update} registry={registry} />}
       </section>
 
+      <GardenSettings draft={draft} update={update} registry={registry} />
+
       <section className="form-section">
         <h2 className="form-section-title">Scény</h2>
         <p className="hint">Tlačítka pod půdorysem. Funguje scéna (scene.*) i skript (script.*).</p>
@@ -129,6 +134,67 @@ export function SettingsOther({ draft, update, registry }: Props) {
         <p className="hint">Co se hlásí v čipu Upozornění, se nastavuje v záložce Upozornění.</p>
       </section>
     </div>
+  );
+}
+
+/** Nastavení → Ostatní → Zahrádka: zóny zalévání (truhlíky, záhony) a automatika. */
+function GardenSettings({ draft, update, registry }: Props) {
+  const g = draft.garden ?? { zones: [] };
+  const edit = (fn: (g: NonNullable<UserSettings["garden"]>) => void) =>
+    update((d) => {
+      d.garden ??= { zones: [] };
+      fn(d.garden);
+    });
+  return (
+    <section className="form-section">
+      <h2 className="form-section-title">Zahrádka</h2>
+      <p className="hint">
+        Stránka Zahrádka: nákres shora, klepnutím se zóna vybere a zalévání se zapne nebo vypne. Ventil zóny je spínač (switch / input_boolean):
+        zapnuto = zalévá se. Truhlíky se kreslí v řadě v tomto pořadí, záhony za nimi.
+      </p>
+      {g.zones.map((z, i) => (
+        <div key={z.id} className="form-row form-row--item">
+          <label className="field">
+            <span className="field-label">Název</span>
+            <input className="input" type="text" value={z.name} onChange={(e) => edit((x) => void (x.zones[i].name = e.target.value))} />
+          </label>
+          <label className="field field--narrow">
+            <span className="field-label">Druh</span>
+            <select className="input" value={z.type ?? "box"} onChange={(e) => edit((x) => void (e.target.value === "bed" ? (x.zones[i].type = "bed") : delete x.zones[i].type))}>
+              <option value="box">truhlík</option>
+              <option value="bed">záhon</option>
+            </select>
+          </label>
+          <EntityField label="Ventil (zalévání)" filter={SWITCH} registry={registry} value={z.entity || undefined} onChange={(v) => edit((x) => void (x.zones[i].entity = v ?? ""))} />
+          <EntityField
+            label="V automatice (nepovinné)"
+            filter={SWITCH}
+            registry={registry}
+            value={z.auto}
+            onChange={(v) => edit((x) => void (v ? (x.zones[i].auto = v) : delete x.zones[i].auto))}
+          />
+          <RemoveButton label={`Odebrat zónu ${z.name}`} onClick={() => edit((x) => void x.zones.splice(i, 1))} />
+        </div>
+      ))}
+      <AddButton
+        label="Přidat truhlík nebo záhon"
+        onClick={() => edit((x) => void x.zones.push({ id: newZoneId(x.zones.map((z) => z.id)), name: `Truhlík ${x.zones.length + 1}`, entity: "" }))}
+      />
+      <div className="form-row">
+        <EntityField label="Automatické zalévání (hlavní vypínač)" filter={SWITCH} registry={registry} value={g.auto} onChange={(v) => edit((x) => void (v ? (x.auto = v) : delete x.auto))} />
+        <EntityField
+          label="Zalít vše postupně (spínač, tlačítko nebo skript)"
+          filter={TRIGGER}
+          registry={registry}
+          value={g.sequence}
+          onChange={(v) => edit((x) => void (v ? (x.sequence = v) : delete x.sequence))}
+        />
+      </div>
+      <label className="field">
+        <span className="field-label">Stavba na konci řady (prázdné = nekreslit)</span>
+        <input className="input" type="text" value={g.shed ?? "Budka"} onChange={(e) => edit((x) => void (x.shed = e.target.value))} />
+      </label>
+    </section>
   );
 }
 

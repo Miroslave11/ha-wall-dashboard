@@ -102,6 +102,12 @@ export function validateConfig(cfg: DashboardConfig): string[] {
     if (!h.entity?.startsWith("climate.")) errors.push(`Topení ${h.name || ""}: "entity" musí být climate.*`);
     if (h.schedule && !h.schedule.startsWith("text.")) errors.push(`Topení ${h.name || ""}: "schedule" musí být text.*`);
   }
+  const gz = cfg.garden?.zones ?? [];
+  for (const z of gz) {
+    if (!z.name?.trim()) errors.push("Zahrádka: zóna bez názvu");
+    if (!z.entity) errors.push(`Zahrádka ${z.name || ""}: chybí spínač zalévání ("entity")`);
+  }
+  if (new Set(gz.map((z) => z.id)).size !== gz.length) errors.push("Zahrádka: zóny musí mít různá id");
   const rd = cfg.radar;
   if (rd) {
     const okLat = typeof rd.lat === "number" && rd.lat >= -90 && rd.lat <= 90;

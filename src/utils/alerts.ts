@@ -506,3 +506,55 @@ export function applyDelays(alerts: Alert[], firstSeen: Map<string, number>, now
 export function topSeverity(alerts: Alert[]): AlertSeverity | null {
   return alerts[0]?.severity ?? null;
 }
+
+// ---------------------------------------------------------------- zavřená upozornění
+
+/** Zavřená upozornění: klíč (`alertKey`) → kdy bylo upozornění naposledy aktivní (ms). */
+export type DismissedAlerts = Record<string, number>;
+
+/**
+ * Jak dlouho si pamatovat zavřené upozornění, které už není aktivní. Krátký výpadek
+ * (načítání po startu, přechodný stav entity) ho tedy znovu neukáže, skutečný nový výskyt ano.
+ */
+export const DISMISS_FORGET_MS = 30 * 60_000;
+
+/** Klíč pro zavření: id + nadpis, takže změněné upozornění (např. jiný počet baterií) se ukáže znovu. */
+export function alertKey(a: Pick<Alert, "id" | "title">): string {
+  return `${a.id}|${a.title}`;
+}
+
+/**
+ * Rozdělí upozornění na viditelná a zavřená. `next` = zavřená s obnoveným časem posledního výskytu,
+ * bez těch, která nejsou aktivní déle než `DISMISS_FORGET_MS`.
+ */
+export function splitDismissed(
+  alerts: Alert[],
+  dismissed: DismissedAlerts,
+  now: number,
+): { visible: Alert[]; hidden: Alert[]; next: DismissedAlerts } {
+  const visible: Alert[] = [];
+  const hidden: Alert[] = [];
+  const next: DismissedAlerts = {};
+  for (const a of alerts) {
+    const k = alertKey(a);
+    if (k in dismissed) {
+      hidden.push(a);
+      next[k] = now;
+    } else visible.push(a);
+  }
+  for (const [k, t] of Object.entries(dismissed)) {
+    if (!(k in next) && now - t < DISMISS_FORGET_MS) next[k] = t;
+  }
+  return { visible, hidden, next };
+}
+
+/** Načte zavřená upozornění z uloženého JSON (poškozená data → prázdné). */
+export function parseDismissed(raw: string | null): DismissedAlerts {
+  try {
+    const v: unknown = JSON.parse(raw ?? "{}");
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    return Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === "number" && Number.isFinite(t))) as DismissedAlerts;
+  } catch {
+    return {};
+  }
+}

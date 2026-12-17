@@ -1,4 +1,5 @@
 /** Logika stránky Topení bez závislosti na DOM: týdenní plán hlavice, geometrie ciferníku, české názvy. */
+import type { HeaterConfig, RoomConfig } from "../config/types";
 
 // ---------- Týdenní plán ("06:00/22°C 08:00/22°C …") ----------
 
@@ -161,4 +162,13 @@ export function heaterStatus(state: string | undefined, action: unknown): string
   if (!state || state === "unavailable" || state === "unknown") return "Nedostupné";
   if (state === "off") return "Vypnuto";
   return action === "heating" ? "Topí" : "Netopí";
+}
+
+/**
+ * Hlavice pro ikonu topení v místnosti: z `heating` podle entity (s ventilem, plánem, baterií…),
+ * jinak jen entita s názvem místnosti. Místnost bez `heater` → null.
+ */
+export function heaterForRoom(room: Pick<RoomConfig, "name" | "heater">, heating: HeaterConfig[] | undefined): HeaterConfig | null {
+  if (!room.heater) return null;
+  return heating?.find((h) => h.entity === room.heater) ?? { name: room.name, entity: room.heater };
 }

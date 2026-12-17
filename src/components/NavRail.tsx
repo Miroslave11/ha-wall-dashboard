@@ -2,11 +2,10 @@ import { Icon, type IconName } from "./Icon";
 
 export type PageId = "home" | "vacuum" | "garden" | "radar" | "heating" | "blinds" | "cameras" | "settings";
 
+/** Položky menu. Stránky Vysavač a Radar v menu nejsou (radar je v detailu počasí). */
 const ITEMS: Array<{ id: PageId; label: string; icon: IconName }> = [
   { id: "home", label: "Domů", icon: "home" },
-  { id: "vacuum", label: "Vysavač", icon: "vacuum" },
   { id: "garden", label: "Zahrádka", icon: "leaf" },
-  { id: "radar", label: "Radar", icon: "radar" },
   { id: "heating", label: "Topení", icon: "flame" },
   { id: "blinds", label: "Žaluzie", icon: "blinds" },
   { id: "cameras", label: "Kamery", icon: "camera" },

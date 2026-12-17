@@ -52,6 +52,7 @@
         "id": "loznice",
         "name": "Ložnice",
         "area": "loznice",
+        "heater": "climate.topeni_ventil_loznice",
         "x": 0,
         "y": 0,
         "w": 300,
@@ -90,6 +91,7 @@
       {
         "id": "pokoj",
         "name": "Pracovna",
+        "heater": "climate.topeni_ventil_pracovna",
         "x": 0,
         "y": 300,
         "w": 210,
@@ -200,6 +202,18 @@
     "roomEntity": "sensor.robot_vacuum_room_id",
     "mapEntity": "image.robot_live_map",
     "roomMap": { "1": "koupelna", "2": "obyvak", "3": "chodba", "4": "loznice", "5": "wc", "6": "pokoj", "7": "pokoj" }
+  },
+  "garden": {
+    "auto": "switch.zalevani_automaticky",
+    "sequence": "switch.zalevani_postupne",
+    "shed": "Budka",
+    "zones": [
+      { "id": "truhlik_1", "name": "Truhlík 1", "entity": "switch.zalevani_truhlik_1", "auto": "switch.zalevani_auto_truhlik_1" },
+      { "id": "truhlik_2", "name": "Truhlík 2", "entity": "switch.zalevani_truhlik_2", "auto": "switch.zalevani_auto_truhlik_2" },
+      { "id": "truhlik_3", "name": "Truhlík 3", "entity": "switch.zalevani_truhlik_3", "auto": "switch.zalevani_auto_truhlik_3" },
+      { "id": "truhlik_4", "name": "Truhlík 4", "entity": "switch.zalevani_truhlik_4", "auto": "switch.zalevani_auto_truhlik_4" },
+      { "id": "zahon", "name": "Záhon", "entity": "switch.zalevani_zahon", "type": "bed" }
+    ]
   },
   "blinds": {
     "entity": "cover.zaluzie_obyvak",

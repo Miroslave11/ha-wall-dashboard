@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
 /** Karta jedné hlavice: kruhový ovladač teploty, ventil, režim, předvolby a plán. */
-export function HeaterCard({ heater, onSchedule }: { heater: HeaterConfig; onSchedule: (h: HeaterConfig) => void }) {
+export function HeaterCard({ heater, onSchedule, onClose }: { heater: HeaterConfig; onSchedule: (h: HeaterConfig) => void; /** V okně (z půdorysu): křížek pro zavření. */ onClose?: () => void }) {
   const { client, entities } = useHass();
   const e = entities[heater.entity];
   const a = e?.attributes ?? {};
@@ -25,7 +25,7 @@ export function HeaterCard({ heater, onSchedule }: { heater: HeaterConfig; onSch
   const run = (p: Promise<unknown> | undefined) => p?.catch((err) => console.error("Ovládání topení selhalo", err));
 
   return (
-    <section className={`heater glass${heating ? " heater--heating" : ""}`} aria-label={`Topení ${heater.name}`}>
+    <section className={`heater${onClose ? " heater--modal" : " glass"}${heating ? " heater--heating" : ""}`} aria-label={`Topení ${heater.name}`} onClick={onClose ? (ev) => ev.stopPropagation() : undefined}>
       <div className="heater-head">
         <h2 className="heater-name">{heater.name}</h2>
         {windowOpen && <span className="heater-flag heater-flag--warn">Okno otevřeno</span>}
@@ -35,6 +35,11 @@ export function HeaterCard({ heater, onSchedule }: { heater: HeaterConfig; onSch
           </span>
         )}
         <span className={`heater-flag${heating ? " heater-flag--heat" : ""}`}>{heaterStatus(e?.state, a.hvac_action)}</span>
+        {onClose && (
+          <button className="icon-btn" type="button" onClick={onClose} aria-label="Zavřít">
+            <Icon name="close" size={20} />
+          </button>
+        )}
       </div>
 
       <HeaterDial

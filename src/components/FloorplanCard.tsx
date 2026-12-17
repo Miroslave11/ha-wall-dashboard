@@ -20,7 +20,16 @@ const LABEL_H = 22;
 /** Mezera mezi místnostmi (stěna) – stejná jako v RoomTile. */
 const WALL = 4;
 
-export function FloorplanCard({ onHistory, onLights }: { onHistory: (spec: HistorySpec) => void; onLights: (spec: LightDetailSpec) => void }) {
+export function FloorplanCard({
+  onHistory,
+  onLights,
+  onHeater,
+}: {
+  onHistory: (spec: HistorySpec) => void;
+  onLights: (spec: LightDetailSpec) => void;
+  /** Klepnutí na ikonu topení v místnosti. */
+  onHeater?: (room: RoomConfig) => void;
+}) {
   const { client, entities } = useHass();
   const cfg = useConfig();
   const { floorplan } = cfg;
@@ -113,7 +122,7 @@ export function FloorplanCard({ onHistory, onLights }: { onHistory: (spec: Histo
                 floorplan.furniture && <FloorplanFurniture width={floorplan.width} height={floorplan.height} />
               )}
               {floorplan.rooms.map((r) => (
-                <RoomTile key={r.id} room={r} passages={floorplan.passages} onToggle={onToggle} onDetail={(room, focus) => onLights({ room, focus })} onHistory={onHistory} />
+                <RoomTile key={r.id} room={r} passages={floorplan.passages} onToggle={onToggle} onDetail={(room, focus) => onLights({ room, focus })} onHistory={onHistory} onHeater={onHeater} />
               ))}
               {floorplan.passages && floorplan.passages.length > 0 && (
                 <PassageLines passages={floorplan.passages} width={floorplan.width} height={floorplan.height} />

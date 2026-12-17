@@ -4,6 +4,7 @@ import {
   DIAL_START,
   formatSchedule,
   fraction,
+  heaterForRoom,
   heaterStatus,
   minutesToTime,
   parseSchedule,
@@ -125,4 +126,12 @@ describe("texty", () => {
     expect(heaterStatus("off", "off")).toBe("Vypnuto");
     expect(heaterStatus("unavailable", undefined)).toBe("Nedostupné");
   });
+});
+
+describe("heaterForRoom", () => {
+  const heating = [{ name: "Ložnice – hlavice", entity: "climate.l", schedule: "text.l" }];
+  it("bez hlavice null", () => expect(heaterForRoom({ name: "Chodba" }, heating)).toBeNull());
+  it("převezme hlavici z heating", () => expect(heaterForRoom({ name: "Ložnice", heater: "climate.l" }, heating)).toBe(heating[0]));
+  it("jinak jen entita s názvem místnosti", () =>
+    expect(heaterForRoom({ name: "Pracovna", heater: "climate.p" }, heating)).toEqual({ name: "Pracovna", entity: "climate.p" }));
 });

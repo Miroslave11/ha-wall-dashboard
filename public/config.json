@@ -43,7 +43,7 @@
     "rooms": [
       { "id": "loznice", "name": "Ložnice", "area": "loznice", "x": 0, "y": 0, "w": 300, "h": 300,
         "lights": ["light.loznice_svetlo_1", "light.loznice_svetlo_2", "light.loznice_led"],
-        "temperature": "sensor.loznice_teplota", "humidity": "sensor.loznice_vlhkost",
+        "temperature": "sensor.loznice_teplota", "humidity": "sensor.loznice_vlhkost", "heater": "climate.topeni_ventil_loznice",
         "fixtures": [
           { "entity": "light.loznice_svetlo_1", "name": "Světlo u komody", "x": 130, "y": 112 },
           { "entity": "light.loznice_svetlo_2", "name": "Světlo u okna", "x": 130, "y": 222 },
@@ -55,7 +55,7 @@
           { "entity": "light.obyvak", "name": "Světlo v obýváku", "x": 375, "y": 185 },
           { "entity": "light.kuchyn", "name": "Světlo v kuchyni", "x": 570, "y": 252 }
         ] },
-      { "id": "pokoj", "name": "Pracovna", "x": 0, "y": 300, "w": 210, "h": 160, "lights": ["light.pokoj", "light.pokoj_led"], "temperature": "sensor.pokoj_teplota", "humidity": "sensor.pokoj_vlhkost", "glow": "45% 40%",
+      { "id": "pokoj", "name": "Pracovna", "x": 0, "y": 300, "w": 210, "h": 160, "lights": ["light.pokoj", "light.pokoj_led"], "temperature": "sensor.pokoj_teplota", "humidity": "sensor.pokoj_vlhkost", "heater": "climate.topeni_ventil_pracovna", "glow": "45% 40%",
         "fixtures": [
           { "entity": "light.pokoj", "name": "Světlo v pracovně", "x": 105, "y": 380 },
           { "entity": "light.pokoj_led", "type": "strip", "name": "LED pásek za postelí", "x": 15, "y": 456, "length": 100 }
@@ -102,6 +102,18 @@
     "roomMap": { "1": "obyvak", "2": "loznice", "3": "pokoj", "4": "wc", "5": "chodba", "6": "koupelna" }
   },
   "blinds": { "entity": "cover.zaluzie_obyvak", "name": "Žaluzie" },
+  "garden": {
+    "auto": "switch.zalevani_automaticky",
+    "sequence": "switch.zalevani_postupne",
+    "shed": "Budka",
+    "zones": [
+      { "id": "truhlik_1", "name": "Truhlík 1", "entity": "switch.zalevani_truhlik_1", "auto": "switch.zalevani_auto_truhlik_1" },
+      { "id": "truhlik_2", "name": "Truhlík 2", "entity": "switch.zalevani_truhlik_2", "auto": "switch.zalevani_auto_truhlik_2" },
+      { "id": "truhlik_3", "name": "Truhlík 3", "entity": "switch.zalevani_truhlik_3", "auto": "switch.zalevani_auto_truhlik_3" },
+      { "id": "truhlik_4", "name": "Truhlík 4", "entity": "switch.zalevani_truhlik_4", "auto": "switch.zalevani_auto_truhlik_4" },
+      { "id": "zahon", "name": "Záhon", "entity": "switch.zalevani_zahon", "type": "bed" }
+    ]
+  },
   "webcams": [
     { "id": "demo-hory", "name": "Demo: hory", "group": "Demo", "type": "image", "url": "/photos/demo-hory.jpg", "refreshSec": 60, "source": "ukázkový snímek", "place": { "name": "Sněžka", "country": "Česko", "lat": 50.7361, "lon": 15.7398, "elevation": 1603 } },
     { "id": "demo-jezero", "name": "Demo: jezero", "group": "Demo", "type": "image", "url": "/photos/demo-jezero.jpg", "refreshSec": 60, "source": "ukázkový snímek", "place": { "name": "Lipno nad Vltavou", "country": "Česko", "lat": 48.6321, "lon": 14.2208, "elevation": 730 } },

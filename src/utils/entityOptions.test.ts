@@ -14,6 +14,7 @@ const entities: HassEntities = {
   "sensor.venku": ent("1.7", { friendly_name: "Venku", device_class: "temperature" }),
   "binary_sensor.pir_pracovna_occupancy": ent("off", { friendly_name: "PIR", device_class: "occupancy" }),
   "select.vypinac_pracovna_switch_type": ent("toggle", { friendly_name: "Typ spínače" }),
+  "climate.hlavice_pracovna": ent("auto", { friendly_name: "Hlavice" }),
 };
 
 const registry: HaRegistry = {
@@ -25,6 +26,7 @@ const registry: HaRegistry = {
     "sensor.teplomer_pracovna_humidity": "pracovna",
     "binary_sensor.pir_pracovna_occupancy": "pracovna",
     "select.vypinac_pracovna_switch_type": "pracovna",
+    "climate.hlavice_pracovna": "pracovna",
   },
   excluded: ["select.vypinac_pracovna_switch_type"],
 };
@@ -51,12 +53,13 @@ describe("listEntityOptions", () => {
 });
 
 describe("suggestRoomFromArea", () => {
-  it("najde vypínač světla (bez zásuvky), teploměr, vlhkoměr a pohyb", () => {
+  it("najde vypínač světla (bez zásuvky), teploměr, vlhkoměr, pohyb a hlavici", () => {
     expect(suggestRoomFromArea("pracovna", entities, registry)).toEqual({
       lights: ["switch.vypinac_pracovna"],
       temperature: "sensor.teplomer_pracovna_temperature",
       humidity: "sensor.teplomer_pracovna_humidity",
       motion: "binary_sensor.pir_pracovna_occupancy",
+      heater: "climate.hlavice_pracovna",
     });
   });
   it("prázdná oblast nic nevymyslí", () => {

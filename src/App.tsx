@@ -8,6 +8,7 @@ import { useIdle } from "./hooks/useIdle";
 import { hexToRgbTriplet } from "./utils/color";
 import { CamerasPage } from "./components/CamerasPage";
 import { ConnectForm } from "./components/ConnectForm";
+import { GardenPage } from "./components/GardenPage";
 import { HeatingPage } from "./components/HeatingPage";
 import { HomePage } from "./components/HomePage";
 import { Icon } from "./components/Icon";
@@ -93,8 +94,9 @@ function Dashboard() {
             </Suspense>
           )}
           {page === "heating" && <HeatingPage />}
+          {page === "garden" && <GardenPage />}
           {page === "cameras" && <CamerasPage />}
-          {page !== "home" && page !== "settings" && page !== "radar" && page !== "heating" && page !== "cameras" && <PlaceholderPage page={page} />}
+          {page !== "home" && page !== "settings" && page !== "radar" && page !== "heating" && page !== "garden" && page !== "cameras" && <PlaceholderPage page={page} />}
         </main>
         {cfg.photoFrame.enabled && <PhotoFrame active={idle} onWake={onWake} now={now} />}
       </div>

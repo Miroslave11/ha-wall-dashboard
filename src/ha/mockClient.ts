@@ -208,6 +208,13 @@ export class MockHassClient implements HassClient {
     const pj = c.floorplan.projector;
     if (pj && !this.entities[pj.entity]) add(makeEntity(pj.entity, "off", { friendly_name: pj.name ?? "Domácí kino" }));
     for (const h of c.heating ?? []) this.seedHeater(h);
+    // zahrádka: druhá zóna právě zalévá (3 min), ostatní ne; automatika zapnutá
+    (c.garden?.zones ?? []).forEach((z, i) => {
+      add(changedAgo(makeEntity(z.entity, i === 1 ? "on" : "off", { friendly_name: z.name }), i === 1 ? 3 : 60 * 20));
+      if (z.auto) add(makeEntity(z.auto, i === 2 ? "off" : "on", { friendly_name: `${z.name} automaticky` }));
+    });
+    if (c.garden?.auto) add(makeEntity(c.garden.auto, "on", { friendly_name: "Automatické zalévání" }));
+    if (c.garden?.sequence) add(makeEntity(c.garden.sequence, c.garden.sequence.startsWith("button.") ? "unknown" : "off", { friendly_name: "Postupné zalévání" }));
     for (const t of c.temperatures) {
       if (!this.entities[t.entity]) add(makeEntity(t.entity, sensorValue(t.entity, 21), { unit_of_measurement: "°C" }));
     }
@@ -482,6 +489,10 @@ export class MockHassClient implements HassClient {
             this.vacStep = 0;
             this.set(id, "cleaning");
           }
+          break;
+        case "button.press":
+        case "script.turn_on":
+          this.set(id, id.startsWith("button.") ? new Date().toISOString() : "off");
           break;
         case "vacuum.locate":
           break;

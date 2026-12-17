@@ -4,6 +4,7 @@ import type { DashboardConfig } from "../config/types";
 import type { ForecastItem } from "../ha/types";
 import {
   applianceAlerts,
+  alertKey,
   applyDelays,
   batteryAlerts,
   collectAlerts,
@@ -13,7 +14,9 @@ import {
   internetAlerts,
   nasAlerts,
   openingAlerts,
+  parseDismissed,
   reminderAlerts,
+  splitDismissed,
   unavailableAlerts,
   vacuumAlerts,
   weatherAlerts,
@@ -225,5 +228,30 @@ describe("collectAlerts a zpoždění", () => {
     expect(applyDelays(a, seen, NOW + 61 * 60_000)).toHaveLength(1);
     applyDelays([], seen, NOW);
     expect(seen.size).toBe(0);
+  });
+});
+
+describe("zavřená upozornění", () => {
+  const a = (id: string, title = id) => ({ id, severity: "warn" as const, icon: "power" as const, title });
+  it("skryje zavřené a obnoví čas jeho posledního výskytu", () => {
+    const d = { [alertKey(a("x"))]: NOW - 5 * 60_000 };
+    const r = splitDismissed([a("x"), a("y")], d, NOW);
+    expect(r.visible.map((v) => v.id)).toEqual(["y"]);
+    expect(r.hidden.map((v) => v.id)).toEqual(["x"]);
+    expect(r.next).toEqual({ "x|x": NOW });
+  });
+  it("změněný nadpis = nové upozornění", () => {
+    const r = splitDismissed([a("battery", "Slabé baterie: 5")], { [alertKey(a("battery", "Slabé baterie: 4"))]: NOW }, NOW);
+    expect(r.visible).toHaveLength(1);
+  });
+  it("neaktivní zavřené si pamatuje 30 min, pak zapomene", () => {
+    const d = { "x|x": NOW - 10 * 60_000, "z|z": NOW - 31 * 60_000 };
+    expect(splitDismissed([], d, NOW).next).toEqual({ "x|x": NOW - 10 * 60_000 });
+  });
+  it("parseDismissed snese poškozená data", () => {
+    expect(parseDismissed(null)).toEqual({});
+    expect(parseDismissed("nesmysl")).toEqual({});
+    expect(parseDismissed("[1]")).toEqual({});
+    expect(parseDismissed('{"a|a":5,"b":"x"}')).toEqual({ "a|a": 5 });
   });
 });

@@ -1,6 +1,7 @@
 import type { HassEntities } from "home-assistant-js-websocket";
 import type { RoomConfig, SceneConfig } from "../config/types";
 import type { HassClient } from "./types";
+import { triggerService } from "../utils/garden";
 
 /** Jas místnosti 0–1: nejvyšší jas ze všech jejích světel (switch = 1). */
 /** Jas jednoho světla 0–1 (0 = nesvítí; switch bez jasu = 1). */
@@ -113,4 +114,15 @@ export function setHeaterPreset(client: HassClient, entityId: string, preset: st
 /** Zapíše týdenní plán hlavice do její entity `text.*` ("06:00/22°C 08:00/22°C …"). */
 export function setHeaterSchedule(client: HassClient, entityId: string, schedule: string) {
   return client.callService("text", "set_value", { value: schedule }, { entity_id: entityId });
+}
+
+/** Zalévání: zapne nebo vypne ventil zóny (switch.* / input_boolean.*). */
+export function setGardenZone(client: HassClient, entityId: string, on: boolean) {
+  return client.callService("homeassistant", on ? "turn_on" : "turn_off", {}, { entity_id: entityId });
+}
+
+/** Spustí entitu sekvence zalévání: button stiskne, script spustí, spínač přepne. */
+export function triggerEntity(client: HassClient, entityId: string, state: string | undefined) {
+  const { domain, service } = triggerService(entityId, state);
+  return client.callService(domain, service, {}, { entity_id: entityId });
 }

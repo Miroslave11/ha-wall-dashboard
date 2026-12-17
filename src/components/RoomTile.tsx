@@ -10,6 +10,7 @@ import type { HistorySpec } from "./HistoryModal";
 import { Icon } from "./Icon";
 import { RoomClimate } from "./RoomClimate";
 import { isOutsideLabel } from "../utils/labels";
+import { formatNumber } from "../utils/format";
 
 /** Mezera mezi místnostmi (stěna) v px. */
 const WALL = 4;
@@ -20,6 +21,7 @@ export function RoomTile({
   onToggle,
   onDetail,
   onHistory,
+  onHeater,
 }: {
   room: RoomConfig;
   /** Průchody v půdorysu: dlaždici se v nich vystřihne okraj zdi. */
@@ -29,6 +31,8 @@ export function RoomTile({
   onDetail: (room: RoomConfig, focus?: string) => void;
   /** Klepnutí na teplotu / vlhkost otevře graf historie. */
   onHistory: (spec: HistorySpec) => void;
+  /** Klepnutí na ikonu topení (místnost s `heater`) otevře ovladač hlavice. */
+  onHeater?: (room: RoomConfig) => void;
 }) {
   const { entities } = useHass();
   const lp = useLongPress(() => onDetail(room));
@@ -47,6 +51,12 @@ export function RoomTile({
   }, null);
   const ledGlow = led ? lightGlowRgb(entities[led.entity]) : null;
   const motion = room.motion ? entities[room.motion]?.state === "on" : false;
+  /** Hlavice topení: ikona s cílovou teplotou, při topení oranžová. */
+  const heater = room.heater ? entities[room.heater] : undefined;
+  const heaterOff = !heater || heater.state === "off" || heater.state === "unavailable" || heater.state === "unknown";
+  const heaterTarget = typeof heater?.attributes.temperature === "number" ? heater.attributes.temperature : undefined;
+  const heatingNow = !heaterOff && heater?.attributes.hvac_action === "heating";
+  const heaterText = !heater || heater.state === "unavailable" || heater.state === "unknown" ? "–" : heater.state === "off" ? "Vyp." : heaterTarget !== undefined ? `${formatNumber(heaterTarget)}°` : "";
   const hasLights = room.lights.length > 0;
   /** Poloha názvu a teploty; "above" / "below" je kreslí FloorplanCard mimo dlaždici. */
   const pos = room.labelPos ?? "top-left";
@@ -134,6 +144,17 @@ export function RoomTile({
             aria-label={`${room.name}: LED pásek svítí ${Math.round(led.b * 100)} %, otevřít jas a barvu`}
           >
             {Math.round(led.b * 100)} %
+          </button>
+        )}
+        {room.heater && (
+          <button
+            type="button"
+            className={`room-heat${heatingNow ? " room-heat--on" : ""}${heaterOff ? " room-heat--off" : ""}`}
+            onClick={() => onHeater?.(room)}
+            aria-label={`${room.name}: topení${heaterTarget !== undefined && !heaterOff ? ` nastaveno na ${formatNumber(heaterTarget)} °C` : heater?.state === "off" ? " vypnuto" : ""}${heatingNow ? ", topí" : ""}, otevřít ovládání`}
+          >
+            <Icon name="flame" size={14} strokeWidth={1.8} />
+            {heaterText}
           </button>
         )}
         {motion && (

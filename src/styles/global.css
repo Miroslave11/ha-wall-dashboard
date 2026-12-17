@@ -395,6 +395,58 @@ h2 {
   color: var(--text-3);
 }
 
+/* křížek: zavře jedno upozornění (dotyková plocha 44 px, vizuálně menší) */
+.alert-item-text {
+  flex: 1;
+}
+
+.alert-item-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.alert-item-close:active {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.popover-item .alert-item-close svg {
+  color: inherit;
+  margin: 0;
+}
+
+.alerts-empty {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.alerts-restore {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alerts-restore:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
 /* ---------- Půdorys ---------- */
 
 .plan-card {
@@ -4251,4 +4303,342 @@ p.form-error {
   line-height: 1.5;
   white-space: pre-wrap;
   color: var(--text-2);
+}
+
+/* Ikona topení v místnosti (hlavice `room.heater`): plamínek s cílovou teplotou, klepnutí otevře ovladač */
+.room-heat {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: auto;
+  transition: background 0.6s ease, color 0.6s ease;
+}
+
+/* Dotykový cíl ≥ 44 px */
+.room-heat::after {
+  content: "";
+  position: absolute;
+  inset: -9px -6px;
+}
+
+.room-heat--on {
+  background: rgba(255, 150, 70, 0.22);
+  color: #ffb784;
+}
+
+.room-heat--off {
+  color: var(--text-3);
+}
+
+/* Karta hlavice v okně (z půdorysu): bez skla, neprůhledné pozadí jako ostatní okna */
+.heater--modal {
+  width: 420px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #121829;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Zahrádka (nákres shora + ovládání zalévání) ---------- */
+
+.garden-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.garden-head .card-title {
+  margin-right: auto;
+}
+
+.garden-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.garden-flag--on {
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+}
+
+.garden-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 18px;
+}
+
+.garden-plan {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-m);
+  background: radial-gradient(120% 90% at 50% 40%, rgba(80, 140, 70, 0.16), rgba(80, 140, 70, 0.04)), rgba(255, 255, 255, 0.03);
+}
+
+.garden-canvas {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+}
+
+.garden-caption {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.garden-gravel {
+  position: absolute;
+  border-radius: 10px;
+  background: rgba(214, 204, 186, 0.16);
+  border: 1px dashed rgba(214, 204, 186, 0.3);
+}
+
+/* Truhlík: dřevěný okraj, hlína uvnitř; záhon: pruhy zryté hlíny */
+.garden-zone {
+  position: absolute;
+  padding: 0;
+  border: 7px solid #7c3f2c;
+  border-radius: 6px;
+  background: #3a2a20;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: box-shadow 0.4s ease, opacity 0.4s ease;
+}
+
+.garden-zone--bed {
+  border: 0;
+  border-radius: 10px;
+  background: repeating-linear-gradient(0deg, #3b2b20 0 10px, #33251c 10px 20px);
+}
+
+.garden-zone--selected {
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 5px;
+}
+
+.garden-zone--on {
+  box-shadow: 0 0 0 3px var(--accent), 0 0 34px rgba(var(--accent-rgb), 0.55);
+}
+
+.garden-zone--na {
+  opacity: 0.5;
+}
+
+.garden-plants span {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #7fd18b;
+  opacity: 0.8;
+}
+
+/* Kapky při zalévání: jemně pulzující modrá plocha */
+.garden-drops {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.35), rgba(var(--accent-rgb), 0) 70%);
+  animation: garden-water 2.4s ease-in-out infinite;
+}
+
+@keyframes garden-water {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-drops {
+    animation: none;
+  }
+}
+
+.garden-shed {
+  position: absolute;
+  border-radius: 6px;
+  background: #d8d2c8;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.18) 1px, transparent 1px);
+  background-size: 100% 14px, 23px 100%;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.garden-shed::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border-radius: 3px;
+  background: #2f3136;
+}
+
+.garden-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.garden-label b {
+  font-weight: 600;
+}
+
+.garden-label small {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.garden-label--on small {
+  color: var(--accent);
+}
+
+.garden-label--shed {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.garden-hint {
+  font-size: 13px !important;
+  color: var(--text-3) !important;
+}
+
+.garden-panel {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.garden-zone-panel,
+.garden-all {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.garden-all {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.garden-sub {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.garden-name {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.garden-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.garden-status--on {
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.3);
+}
+
+.garden-status--on b {
+  color: var(--accent);
+}
+
+.garden-time {
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.garden-main-btn,
+.garden-panel .btn-pill {
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Přepínač automatiky (role="switch") */
+.garden-switch {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.garden-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.garden-switch-track {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex: none;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.25s ease;
+}
+
+.garden-switch-track span {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #eef2ff;
+  transition: transform 0.25s ease;
+}
+
+.garden-switch-track--on {
+  background: var(--accent);
+}
+
+.garden-switch-track--on span {
+  transform: translateX(20px);
+  background: #04212b;
 }

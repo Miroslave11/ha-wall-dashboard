@@ -64,13 +64,13 @@ const MOTION = ["motion", "occupancy", "presence"];
 
 /**
  * Návrh entit místnosti podle oblasti v HA: světla (light.*, když žádná nejsou, tak switch.*),
- * teploměr, vlhkoměr a pohybové čidlo. Vrací jen to, co v oblasti našel.
+ * teploměr, vlhkoměr, pohybové čidlo a hlavici topení (climate.*). Vrací jen to, co v oblasti našel.
  */
 export function suggestRoomFromArea(
   areaId: string,
   entities: HassEntities,
   registry: HaRegistry,
-): Pick<RoomConfig, "lights"> & Partial<Pick<RoomConfig, "temperature" | "humidity" | "motion">> {
+): Pick<RoomConfig, "lights"> & Partial<Pick<RoomConfig, "temperature" | "humidity" | "motion" | "heater">> {
   const excluded = new Set(registry.excluded);
   const inArea = Object.keys(entities)
     .filter((id) => registry.entityArea[id] === areaId && !excluded.has(id))
@@ -88,6 +88,8 @@ export function suggestRoomFromArea(
   if (temperature) out.temperature = temperature;
   if (humidity) out.humidity = humidity;
   if (motion) out.motion = motion;
+  const heater = inArea.find((id) => domainOf(id) === "climate");
+  if (heater) out.heater = heater;
   return out;
 }
 

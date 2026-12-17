@@ -128,13 +128,14 @@ function RoomEditor({
   const fillFromArea = () => {
     if (!areaId) return;
     const s = suggestRoomFromArea(areaId, entities, registry);
-    const found = s.lights.length + (s.temperature ? 1 : 0) + (s.humidity ? 1 : 0) + (s.motion ? 1 : 0);
+    const found = s.lights.length + (s.temperature ? 1 : 0) + (s.humidity ? 1 : 0) + (s.motion ? 1 : 0) + (s.heater ? 1 : 0);
     onChange((r) => {
       const keep = r.lights.filter((id) => fixtureIds.includes(id));
       if (s.lights.length) r.lights = [...keep, ...s.lights.filter((id) => !keep.includes(id))];
       if (s.temperature) r.temperature = s.temperature;
       if (s.humidity) r.humidity = s.humidity;
       if (s.motion) r.motion = s.motion;
+      if (s.heater) r.heater = s.heater;
     });
     setFillMsg(found ? `Doplněno ${found} entit z oblasti.` : "V této oblasti jsem nenašel světla ani čidla.");
   };
@@ -330,6 +331,14 @@ function RoomEditor({
         registry={registry}
         value={room.motion}
         onChange={(v) => onChange((r) => void (v ? (r.motion = v) : delete r.motion))}
+      />
+
+      <EntityField
+        label="Topení (hlavice, ikona v místnosti otevře její ovládání)"
+        filter={f(["climate"])}
+        registry={registry}
+        value={room.heater}
+        onChange={(v) => onChange((r) => void (v ? (r.heater = v) : delete r.heater))}
       />
 
       <details className="advanced">

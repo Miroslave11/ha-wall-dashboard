@@ -58,10 +58,10 @@ export function TopBar({ now }: { now: Date }) {
   const sunUp = sun?.state === "above_horizon";
   // poloha domova pro okno Slunce: zone.home z HA, jinak střed mapy radaru
   const geo = geoFromAttributes(entities["zone.home"]?.attributes) ?? (radar ? { lat: radar.lat, lon: radar.lon } : null);
-  const alerts = useAlerts(now);
+  const { alerts, hidden, dismiss, restoreAll } = useAlerts(now);
   const top = topSeverity(alerts);
-  // seznam se zavře sám, když upozornění zmizí
-  const listOpen = showAlerts && alerts.length > 0;
+  // seznam se zavře sám, když upozornění zmizí (i zavřená, ta jde z něj obnovit)
+  const listOpen = showAlerts && alerts.length + hidden.length > 0;
 
   return (
     <header className="topbar">
@@ -91,7 +91,7 @@ export function TopBar({ now }: { now: Date }) {
           label="Upozornění"
           value={alerts.length ? `${alerts.length} ${czPlural(alerts.length, "aktivní", "aktivní", "aktivních")}` : "Vše v pořádku"}
           variant={top === "danger" ? "danger" : top === "warn" ? "warn" : top === "info" ? "accent" : undefined}
-          onClick={alerts.length ? () => setShowAlerts((v) => !v) : undefined}
+          onClick={alerts.length || hidden.length ? () => setShowAlerts((v) => !v) : undefined}
           expanded={listOpen}
         />
         {listOpen && (
@@ -103,8 +103,17 @@ export function TopBar({ now }: { now: Date }) {
                   <b>{a.title}</b>
                   {a.detail && <small>{a.detail}</small>}
                 </span>
+                <button className="alert-item-close" onClick={() => dismiss(a)} aria-label={`Zavřít upozornění: ${a.title}`}>
+                  <Icon name="close" size={16} strokeWidth={2} />
+                </button>
               </div>
             ))}
+            {alerts.length === 0 && <div className="alerts-empty">Všechna upozornění jsou zavřená</div>}
+            {hidden.length > 0 && (
+              <button className="alerts-restore" onClick={restoreAll}>
+                Znovu zobrazit zavřená ({hidden.length})
+              </button>
+            )}
           </div>
         )}
       </div>

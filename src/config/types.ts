@@ -36,6 +36,12 @@ export interface RoomConfig {
   /** binary_sensor pohybu – "on" = pulzující indikátor. */
   motion?: string;
   /**
+   * Hlavice topení v místnosti (`climate.*`). V dlaždici se ukáže ikona topení s cílovou teplotou,
+   * klepnutím se otevře ovladač hlavice (stejný jako na stránce Topení). Je-li hlavice i v `heating`,
+   * převezme se odtud ventil, plán, baterie a okno.
+   */
+  heater?: string;
+  /**
    * ID oblasti (area) v Home Assistantu, např. "pracovna". Nepovinné – v Nastavení podle ní
    * aplikace nabízí entity této místnosti jako první a umí je doplnit automaticky.
    */
@@ -111,6 +117,31 @@ export interface HeaterConfig {
   window?: string;
   /** Předvolby, které se na kartě nabízejí (z těch, které hlavice umí). Výchozí: schedule, manual, boost, eco, away. */
   presets?: string[];
+}
+
+/** Zóna zalévání na stránce Zahrádka (truhlík nebo záhon), viz `garden`. */
+export interface GardenZoneConfig {
+  /** Unikátní ID zóny (jen pro aplikaci). */
+  id: string;
+  /** Název, např. "Truhlík 1". */
+  name: string;
+  /** Spínač ventilu (switch.* nebo input_boolean.*): zapnuto = zalévá se. */
+  entity: string;
+  /** "box" = truhlík (výchozí), "bed" = záhon. Truhlíky se kreslí v řadě na štěrku, záhony za nimi. */
+  type?: "box" | "bed";
+  /** Spínač „zahrnout zónu do automatického zalévání“ (switch.* / input_boolean.*). Nepovinné. */
+  auto?: string;
+}
+
+/** Stránka Zahrádka: zalévání truhlíků a záhonu, nákres shora. */
+export interface GardenConfig {
+  zones: GardenZoneConfig[];
+  /** Hlavní vypínač automatického zalévání (switch.* / input_boolean.*). */
+  auto?: string;
+  /** Postupné zalévání všech zón: switch / input_boolean (přepne se), button (stiskne se) nebo script (spustí se). */
+  sequence?: string;
+  /** Popisek stavby na konci řady (např. "Udírna"). Prázdný řetězec = nekreslit. Výchozí "Budka". */
+  shed?: string;
 }
 
 /** Poloha a přiblížení mapy na stránce Radar, viz `radar`. */
@@ -374,6 +405,8 @@ export interface DashboardConfig {
   radar?: RadarConfig;
   /** Stránka Topení: hlavice (jedna karta na hlavici). */
   heating?: HeaterConfig[];
+  /** Stránka Zahrádka: zóny zalévání (truhlíky, záhony) a automatika. */
+  garden?: GardenConfig;
   /** Stránka Kamery: webkamery z internetu (hory, města, svět). */
   webcams?: WebcamConfig[];
   photoFrame: PhotoFrameConfig;
@@ -400,6 +433,8 @@ export interface UserSettings {
   temperatures: TemperatureCardConfig[];
   vacuum?: DashboardConfig["vacuum"];
   blinds?: DashboardConfig["blinds"];
+  /** Chybí-li (starší uložené nastavení), platí zahrádka ze souboru. */
+  garden?: GardenConfig;
   /** Chybí-li (starší uložené nastavení), platí webkamery ze souboru. */
   webcams?: WebcamConfig[];
   /** Chybí-li (starší uložené nastavení), platí upozornění ze souboru. */

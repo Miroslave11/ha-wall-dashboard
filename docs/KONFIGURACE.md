@@ -72,6 +72,7 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
       "temperature": "sensor.obyvak_teplota",
       "humidity": "sensor.obyvak_vlhkost",
       "motion": "binary_sensor.obyvak_pohyb",
+      "heater": "climate.topeni_ventil_obyvak",
       "glow": "50% 45%" }
   ]
 }
@@ -80,7 +81,8 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
 - Souřadnice jsou v soustavě `width × height` (výchozí 640×460) a půdorys se vejde do karty automaticky. Místnosti se mají dotýkat, mezera 4 px (stěna) se kreslí sama.
 - `lights` – `light.*` i `switch.*`. **Klepnutí na samotnou místnost nic nedělá.** Světla se ovládají klepnutím na jejich svítidla v půdorysu (`fixtures`); u místnosti bez zakreslených svítidel je „svítidlem“ ikona žárovky v rohu, která přepne všechna světla místnosti (když cokoli svítí, zhasne se vše, jinak se vše rozsvítí). Jas místnosti = nejvyšší jas jejích světel.
   - **Panel světel (jas a barva):** otevře se dlouhým stiskem na zakreslené svítidlo, např. na LED pásek (rovnou se vybere ono), u místnosti bez svítidel dlouhým stiskem na ikonu žárovky. Pro každé `light.*` nabídne jen to, co umí podle `supported_color_modes` z HA: jas, rychlé barvy, posuvníky odstínu a sytosti, teplotu bílé a efekty (`effect_list`). Barevné světlo září v půdorysu svou skutečnou barvou. Nic se nenastavuje, vše plyne z entity. V demu umí barvu světla s „led“ v názvu.
-- `area` – nepovinné ID oblasti v HA (např. `"pracovna"`). V Nastavení se pak entity této oblasti nabízejí jako první a tlačítko *Doplnit z oblasti* vyplní světla, teploměr, vlhkoměr a pohyb samo.
+- `area` – nepovinné ID oblasti v HA (např. `"pracovna"`). V Nastavení se pak entity této oblasti nabízejí jako první a tlačítko *Doplnit z oblasti* vyplní světla, teploměr, vlhkoměr, pohyb a hlavici topení samo.
+- `heater` – nepovinná hlavice topení (`climate.*`). V místnosti se ukáže ikona plamínku s cílovou teplotou (oranžová, když hlavice právě topí; „Vyp.“ = vypnuto). Klepnutím se otevře okno s ovladačem hlavice, stejným jako na stránce Topení. Je-li stejná hlavice i v `heating`, převezme se odtud ventil, plán, baterie a okno; jinak se ukáže jen teplota, režim a předvolby. Nastavuje se i v Nastavení → Místnosti → Topení.
 - `glow` – odkud v místnosti světlo září (CSS pozice). Nepoužije se, když má místnost `fixtures`.
 - `labelPos` – poloha názvu místnosti spolu s teplotou a vlhkostí: `"top-left"` (výchozí), `"top-right"`, `"bottom-left"`, `"bottom-right"`, `"center"` (uvnitř dlaždice; ikona žárovky přejde do protilehlého rohu, u `"center"` se nekreslí) nebo `"above"` / `"below"` (mimo dlaždici nad / pod místností, takže se v ní uvolní místo). Nastavuje se i v Nastavení → Místnosti → Poloha názvu a teploty.
 - `hideName` – `true` skryje název místnosti na půdorysu (teplota a vlhkost zůstanou, čtečka obrazovky název dál čte). Nastavuje se v Nastavení → Místnosti → *Skrýt název místnosti na půdorysu*.
@@ -211,6 +213,31 @@ Jedna karta na radiátorovou hlavici (termostatický ventil): kruhový ovladač 
 
 Cílová teplota se po klepnutí na −/+ odešle s prodlevou 0,7 s (hlavice na baterii nedostane příkaz při každém klepnutí), při tažení po oblouku až po puštění. Karty a plán se upravují jen v souboru, v Nastavení v aplikaci nejsou.
 
+## `garden` (stránka Zahrádka)
+
+Nákres zahrádky shora a ovládání zalévání. Každá zóna (truhlík nebo záhon) má spínač ventilu: zapnuto = zalévá se.
+
+```json
+"garden": {
+  "auto": "switch.zalevani_automaticky",
+  "sequence": "switch.zalevani_postupne",
+  "shed": "Budka",
+  "zones": [
+    { "id": "truhlik_1", "name": "Truhlík 1", "entity": "switch.zalevani_truhlik_1", "auto": "switch.zalevani_auto_truhlik_1" },
+    { "id": "zahon", "name": "Záhon", "entity": "switch.zalevani_zahon", "type": "bed" }
+  ]
+}
+```
+
+- `zones[].entity` – spínač ventilu (`switch.*` nebo `input_boolean.*`). Tlačítko v panelu ho zapne / vypne (`homeassistant.turn_on/turn_off`). Doba zalévání se ukazuje z `last_changed`; jak dlouho ventil zůstane otevřený, řídí HA (automatizace, Node-RED), dashboard ho sám nevypíná.
+- `zones[].type` – `"box"` truhlík (výchozí) nebo `"bed"` záhon. Truhlíky se kreslí v řadě na štěrku v pořadí z configu, záhony za nimi.
+- `zones[].auto` – nepovinný spínač „zóna je v automatickém zalévání“ (přepínač *Zalévat automaticky*).
+- `auto` – hlavní vypínač automatického zalévání (přepínač *Automatické zalévání*).
+- `sequence` – postupné zalévání všech zón: `switch` / `input_boolean` se přepne, `button` stiskne, `script` spustí.
+- `shed` – popisek stavby na konci řady (např. `"Udírna"`), prázdný řetězec = nekreslit; výchozí „Budka“.
+
+Klepnutí na zónu ji jen vybere, zalévání se zapíná tlačítkem v panelu. Upravuje se i v Nastavení → Ostatní entity → Zahrádka.
+
 ## `radar` (stránka Radar)
 
 Meteorologický radar srážek na mapě, animovaná smyčka posledních ~2 hodin ([RainViewer](https://www.rainviewer.com/api.html), bez klíče, jen pro osobní použití; dashboard ukazuje požadovanou atribuci). Podkladová mapa je Esri World Dark Gray (tmavá, bez klíče, s atribucí Esri, HERE, Garmin, © OpenStreetMap). Potřebuje internet; bez něj stránka ukáže hlášku a zbytek dashboardu funguje.
@@ -280,7 +307,7 @@ V levém menu **Nastavení** má sedm záložek:
 
 - **Připojení** – adresa Home Assistantu. Po zadání se ověří, že na ní HA odpovídá, a tablet se přesměruje na přihlášení (vždy OAuth, token se v aplikaci nezadává). Adresa se uloží v prohlížeči tabletu (localStorage) a má přednost před `hass.url` ze souboru. Tlačítko *Použít adresu ze souboru* ji zase smaže.
 - **Místnosti** – název, oblast v HA, světla, svítidla a LED pásky v půdorysu (poloha, u pásku délka a svislý/vodorovný), teploměr, vlhkoměr, pohybové čidlo; přidání a smazání místnosti. Poloha v půdorysu je v části *Pokročilé*.
-- **Ostatní entity** – počasí, grafy teplot, vysavač, žaluzie, scény (i `script.*`) a slunce v horní liště.
+- **Ostatní entity** – počasí, grafy teplot, vysavač, žaluzie, zahrádka (`garden`), scény (i `script.*`) a slunce v horní liště.
 - **Upozornění** – co se hlásí v čipu Upozornění: okna a dveře (`header.alerts`) a sekce `alerts` (spotřebiče, baterie, nedostupná zařízení, vysavač, NAS, internet, počasí, připomínky).
 - **Webkamery** – seznam kamer pro stránku Kamery (název, skupina, snímek nebo YouTube, obnova, zdroj, zda je dát do fotorámečku, zda jsou mimo Evropu, místo kamery pro teplotu ve fotorámečku), řazení a odebrání.
 - **Fotorámeček** – zapnutí, po jaké nečinnosti se spustí, doba zobrazení jedné fotky, náhodné pořadí, zobrazení fotek na výšku a na šířku, pohyb fotek, webkamery ve fotorámečku (po kolika fotkách, vynechání evropských kamer v noci, jen webkamery bez fotek) a noční černá obrazovka (od–do, volitelně vypnutí displeje). Zdroj fotek (`photoFrame.source`) se mění jen v souboru.

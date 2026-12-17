@@ -13,12 +13,13 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 3. [Rozložení obrazovky](#rozložení-obrazovky)
 4. [Stránka Domů](#stránka-domů)
 5. [Topení](#topení)
-6. [Radar](#radar)
-7. [Kamery](#kamery)
-8. [Fotorámeček](#fotorámeček)
-9. [Nastavení](#nastavení)
-10. [Aktualizace](#aktualizace)
-11. [Řešení potíží](#řešení-potíží)
+6. [Zahrádka](#zahrádka)
+7. [Radar](#radar)
+8. [Kamery](#kamery)
+9. [Fotorámeček](#fotorámeček)
+10. [Nastavení](#nastavení)
+11. [Aktualizace](#aktualizace)
+12. [Řešení potíží](#řešení-potíží)
 
 ## Co dashboard umí
 
@@ -29,7 +30,7 @@ Všechno, co na dashboardu vidíte, je aktuální stav z HA. Když něco přepne
 - Půdorys bytu se světly, teplotou, vlhkostí a pohybem v místnostech.
 - Ovládání světel včetně jasu, barvy a efektů.
 - Počasí, předpověď a grafy teplot.
-- Vysavač, topení, srážkový radar a webkamery (stránka Žaluzie se připravuje).
+- Vysavač, topení, zalévání zahrádky, srážkový radar a webkamery (stránka Žaluzie se připravuje).
 - Fotorámeček: když na tablet nikdo nesahá, ukazuje fotky (a webkamery s aktuální teplotou) s hodinami a počasím.
 
 ## První spuštění
@@ -59,8 +60,9 @@ Připojení ke skutečnému Home Assistantu:
 └──────┴──────────────────────────────┴────────────────┘
 ```
 
-**Menu vlevo:** Domů, Vysavač, Zahrádka, Radar, Topení, Žaluzie, Kamery, Rámeček (spustí fotorámeček hned)
-a dole Nastavení. Stránky Vysavač, Zahrádka a Žaluzie se teprve připravují.
+**Menu vlevo:** Domů, Zahrádka, Topení, Žaluzie, Kamery, Rámeček (spustí fotorámeček hned)
+a dole Nastavení. Stránka Žaluzie se teprve připravuje. Vysavač se ovládá z karty na stránce Domů,
+radar je v detailu počasí.
 
 **Horní lišta:**
 
@@ -68,7 +70,7 @@ a dole Nastavení. Stránky Vysavač, Zahrádka a Žaluzie se teprve připravuj�
 |---|---|
 | Hodiny a datum | |
 | Východ / západ slunce | ukazuje nejbližší z nich. Klepnutím se otevře okno **Slunce**: dráha slunce po obloze dnes (svítící tečka = kde je slunce právě teď, barvy = den, zlatá hodinka, soumraky, noc), časy svítání, východu, poledne, západu a soumraku a pod tím délka dne během roku (dnešek, změna proti včerejšku, kdy bude slunovrat). Zavírá se křížkem, klepnutím vedle okna nebo klávesou Esc |
-| Upozornění | počet věcí, které chtějí pozornost (viz níže). Barva podle nejvážnějšího: červená = výpadek internetu, porucha; oranžová = otevřené okno, slabá baterie, nedostupné zařízení; modrá = informace (hotová myčka, připomínky, počasí). Klepnutím se ukáže seznam s podrobnostmi, zavře se klepnutím vedle nebo sám po 20 s. „Vše v pořádku“ = nic se neděje |
+| Upozornění | počet věcí, které chtějí pozornost (viz níže). Barva podle nejvážnějšího: červená = výpadek internetu, porucha; oranžová = otevřené okno, slabá baterie, nedostupné zařízení; modrá = informace (hotová myčka, připomínky, počasí). Klepnutím se ukáže seznam s podrobnostmi, zavře se klepnutím vedle nebo sám po 20 s. Křížkem u položky se jednotlivé upozornění zavře (skryje): zmizí ze seznamu i z počtu, dokud trvá. Když pomine a později nastane znovu, ukáže se zase. Zavřená jdou vrátit tlačítkem **Znovu zobrazit zavřená** dole v seznamu. „Vše v pořádku“ = nic se neděje (nebo je vše zavřené) |
 | Home Assistant – Odpojeno | spojení s HA vypadlo. Dashboard se připojí sám, jakmile je HA zase dostupný |
 
 **Co se v Upozorněních hlásí** (co z toho se hlídá, se nastavuje v Nastavení → Upozornění):
@@ -96,6 +98,9 @@ a dole Nastavení. Stránky Vysavač, Zahrádka a Žaluzie se teprve připravuj�
 - Místnost, ve které svítí světla, se rozzáří. Čím víc světel svítí, tím teplejší je pozadí celé obrazovky.
 - **Pohyb**: v místnosti s pohybovým čidlem se při pohybu ukáže značka „Pohyb“.
 - **Teplota a vlhkost** v místnosti: klepnutím se otevře graf historie.
+- **Topení**: místnost s hlavicí má dole ikonu plamínku s nastavenou teplotou (oranžová = právě topí,
+  „Vyp.“ = hlavice vypnutá). Klepnutím se otevře ovladač hlavice, stejný jako na stránce Topení. Hlavice se
+  místnosti přiřazuje v Nastavení → Místnosti → Topení.
 - **Domácí kino**: klepnutím na projektor se zapne nebo vypne.
 - **Vysavač**: při úklidu se po půdorysu pohybuje tečka. Se senzory polohy ukazuje, ve které části
   místnosti vysavač je. Bez nich je to jen animace.
@@ -117,7 +122,7 @@ Panel zavřete křížkem nebo klepnutím mimo něj.
 
 - **Počasí**: teplota a předpověď na 5 dní. Klepnutím se otevře podrobná předpověď **po dnech** (rozpětí teplot,
   srážky, vítr) nebo **po hodinách**. Hodinovou předpověď neumí každá služba počasí. Třetí záložka **Radar**
-  ukáže srážkový radar se smyčkou za poslední ~2 hodiny (stejný jako stránka Radar, potřebuje internet).
+  ukáže srážkový radar se smyčkou za poslední ~2 hodiny (potřebuje internet).
 - **Teploty** (např. Obývák a Venku): aktuální hodnota a křivka za posledních 24 hodin. Klepnutím se otevře
   graf s výběrem **6 h / 24 h / 7 dní** a s minimem, maximem a průměrem.
 - **Vysavač**: stav (Uklízí, V doku, …) a tlačítko **Uklidit** / **Do doku**. Klepnutím na název vysavače se otevře okno s
@@ -128,6 +133,7 @@ Panel zavřete křížkem nebo klepnutím mimo něj.
 
 ## Topení
 
+Stejný ovladač jako tady se otevře i klepnutím na ikonu plamínku v místnosti na stránce Domů.
 Pro každou termohlavici je jedna karta:
 
 - **Kruhový ovladač**: velké číslo je nastavená (cílová) teplota, menší údaj aktuální teplota v místnosti.
@@ -140,8 +146,25 @@ Pro každou termohlavici je jedna karta:
   Čas se posouvá po 15 minutách, teplota po krocích hlavice. Graf nahoře ukazuje teploty během dne.
   **Uložit plán** ho pošle do hlavice, **Zrušit** změny zahodí.
 
+## Zahrádka
+
+Nákres zahrádky shora: truhlíky v řadě na štěrku, za nimi záhon a stavba (budka). Pod každým truhlíkem je
+název a stav (**zalévá · 3 min**, **nezalévá**, **nedostupné**).
+
+- **Klepnutím** na truhlík nebo záhon ho vyberete (bílý rámeček). Nic se tím nezapne, aby se zalévání
+  nespustilo omylem.
+- Vpravo je ovládání vybrané zóny: jak dlouho se zalévá a tlačítko **Začít zalévat** / **Zastavit zalévání**.
+  Přepínač **Zalévat automaticky** říká, jestli se zóna zalévá v automatickém zalévání.
+- Dole v panelu **Celá zahrádka**: hlavní vypínač **Automatické zalévání** a tlačítko **Zalít vše postupně**.
+- Zóna, která se právě zalévá, svítí modře. Nahoře je přehled, co se zalévá a jestli běží automatika.
+- Když je zalévání mimo sezónu vypnuté a ventily neodpovídají, ukáže se **nedostupné** a tlačítko nejde stisknout.
+
+Jak dlouho se zalévá a kdy se ventil sám vypne, řídí Home Assistant (dashboard jen zapíná a vypíná).
+Zóny se nastavují v Nastavení → Ostatní entity → Zahrádka.
+
 ## Radar
 
+Radar se otevírá klepnutím na kartu počasí, záložka **Radar** (v menu vlevo už není).
 Mapa se srážkovým radarem (smyčka posledních snímků). Tlačítkem **Přehrát / Zastavit smyčku** se animace
 spouští a zastavuje, posuvníkem se vybírá čas snímku. Mapou jde posouvat a přibližovat. Radar potřebuje
 internet. Bez něj se ukáže hláška.
@@ -193,7 +216,7 @@ Vlevo seznam místností, vpravo podrobnosti vybrané místnosti:
 
 - **Název**, **Oblast v Home Assistantu**. Tlačítko **Doplnit z oblasti** samo najde světla a čidla z oblasti HA.
 - **Světla** (ikona žárovky přepne všechna), **Další světla** (jen se započítají do jasu místnosti).
-- **Teplota**, **Vlhkost**, **Pohybové čidlo**.
+- **Teplota**, **Vlhkost**, **Pohybové čidlo**, **Topení** (hlavice: v místnosti se ukáže ikona plamínku, která otevře její ovladač).
 - Svítidla a LED pásky v půdorysu (u pásku poloha, délka a jestli je svislý), poloha názvu a teploty, skrytí názvu.
 - **Poloha v půdorysu (pokročilé)**: souřadnice a velikost místnosti.
 - **Nová místnost**, **Smazat místnost**.
@@ -203,7 +226,8 @@ Entity se vybírají ze seznamu s vyhledáváním. Entity z vybrané oblasti jso
 ### Ostatní entity
 
 Slunce v horní liště, předpověď počasí, grafy teplot (na hlavní stránce
-jsou první dva), vysavač včetně polohy v půdorysu a scény.
+jsou první dva), vysavač včetně polohy v půdorysu, scény a **Zahrádka**: truhlíky a záhony (název, druh,
+ventil, spínač automatiky), hlavní vypínač automatického zalévání, postupné zalévání a popisek stavby.
 
 ### Upozornění
 
