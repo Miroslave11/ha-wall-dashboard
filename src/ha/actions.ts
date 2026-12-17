@@ -126,3 +126,37 @@ export function triggerEntity(client: HassClient, entityId: string, state: strin
   const { domain, service } = triggerService(entityId, state);
   return client.callService(domain, service, {}, { entity_id: entityId });
 }
+
+// ---------------------------------------------------------------- přehrávač (Spotify na televizi)
+
+/** Přehrát / pozastavit podle toho, co přehrávač právě dělá. */
+export function mediaPlayPause(client: HassClient, entityId: string, playing: boolean) {
+  return client.callService("media_player", playing ? "media_pause" : "media_play", {}, { entity_id: entityId });
+}
+
+export function mediaNext(client: HassClient, entityId: string) {
+  return client.callService("media_player", "media_next_track", {}, { entity_id: entityId });
+}
+
+export function mediaPrevious(client: HassClient, entityId: string) {
+  return client.callService("media_player", "media_previous_track", {}, { entity_id: entityId });
+}
+
+/** Hlasitost 0–100 %. */
+export function mediaVolume(client: HassClient, entityId: string, pct: number) {
+  return client.callService("media_player", "volume_set", { volume_level: Math.min(100, Math.max(0, pct)) / 100 }, { entity_id: entityId });
+}
+
+export function mediaMute(client: HassClient, entityId: string, muted: boolean) {
+  return client.callService("media_player", "volume_mute", { is_volume_muted: muted }, { entity_id: entityId });
+}
+
+/** Posun ve skladbě na `seconds`. */
+export function mediaSeek(client: HassClient, entityId: string, seconds: number) {
+  return client.callService("media_player", "media_seek", { seek_position: Math.max(0, Math.round(seconds)) }, { entity_id: entityId });
+}
+
+/** Spustí playlist (odkaz Spotify nebo název v Music Assistantu) na přehrávači `entityId`. */
+export function mediaPlayPlaylist(client: HassClient, entityId: string, uri: string) {
+  return client.callService("media_player", "play_media", { media_content_id: uri.trim(), media_content_type: "playlist" }, { entity_id: entityId });
+}

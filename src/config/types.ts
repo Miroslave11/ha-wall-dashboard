@@ -185,16 +185,19 @@ export interface VacuumConfig {
   roomMap?: Record<string, string>;
 }
 
-/** Projektor domácího kina v půdorysu, viz `floorplan.projector`. */
+/**
+ * Domácí kino v půdorysu, viz `floorplan.projector`. Klíč zůstal z doby projektoru,
+ * dnes se kreslí televize (obrazovka `screen`, ikona televize na `x`, `y`).
+ */
 export interface ProjectorConfig {
-  /** Entita, která kino zapíná (switch.*, input_boolean.*…), např. "switch.zapni_kino". Stav "on" = promítá se. */
+  /** Entita, která kino zapíná (switch.*, input_boolean.*…), např. "switch.zapni_kino". Stav "on" = televize běží. */
   entity: string;
   /** Název pro čtečku obrazovky, např. "Domácí kino". */
   name?: string;
-  /** Poloha projektoru (střed ikony) v souřadnicích půdorysu. */
+  /** Poloha tlačítka (střed ikony televize) v souřadnicích půdorysu; na tuto stranu obrazovky míří záře. */
   x: number;
   y: number;
-  /** Promítací plocha jako úsečka od (x1, y1) do (x2, y2) v souřadnicích půdorysu. */
+  /** Obrazovka televize (pohled shora) jako úsečka od (x1, y1) do (x2, y2) v souřadnicích půdorysu. */
   screen: { x1: number; y1: number; x2: number; y2: number };
 }
 
@@ -365,6 +368,26 @@ export interface AlertsConfig {
   reminders?: Array<{ entity: string; text?: string }>;
 }
 
+/** Oblíbený playlist: tlačítko v panelu Právě hraje. */
+export interface MediaPlaylist {
+  /** Text tlačítka, např. "Ranní pohoda". */
+  name: string;
+  /** Co přehrát: odkaz Spotify ("spotify:playlist:…" nebo https://open.spotify.com/playlist/…) nebo název playlistu v Music Assistantu. */
+  uri: string;
+}
+
+/** Hudba a video na televizi (Spotify): karta Právě hraje a panel s ovládáním, viz `media`. */
+export interface MediaConfig {
+  /** Přehrávač, který se ovládá (pauza, skladby, hlasitost), např. "media_player.televize" (Google Cast televize). */
+  entity: string;
+  /** Název v kartě a panelu, např. "Televize". */
+  name?: string;
+  /** Přehrávač pro spouštění playlistů (Music Assistant, `media_player.*`); bez něj se playlisty pouští na `entity`. */
+  playlistEntity?: string;
+  /** Oblíbené playlisty jako tlačítka v panelu. */
+  playlists?: MediaPlaylist[];
+}
+
 export interface DashboardConfig {
   hass: HassConnectionConfig;
   /** Vynutí demo režim se simulovanými entitami (vývoj bez HA). */
@@ -409,6 +432,8 @@ export interface DashboardConfig {
   garden?: GardenConfig;
   /** Stránka Kamery: webkamery z internetu (hory, města, svět). */
   webcams?: WebcamConfig[];
+  /** Přehrávač na televizi (Spotify): karta Právě hraje a panel (dlouhý stisk na ikonu televize). */
+  media?: MediaConfig;
   photoFrame: PhotoFrameConfig;
 }
 
@@ -439,4 +464,6 @@ export interface UserSettings {
   webcams?: WebcamConfig[];
   /** Chybí-li (starší uložené nastavení), platí upozornění ze souboru. */
   alerts?: AlertsConfig;
+  /** Chybí-li (starší uložené nastavení), platí přehrávač ze souboru; null = v aplikaci vypnutý. */
+  media?: MediaConfig | null;
 }

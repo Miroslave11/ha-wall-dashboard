@@ -68,6 +68,13 @@ describe("validateConfig", () => {
     expect(pj({ entity: "", x: 1, y: 1, screen: { x1: 0, y1: 0, x2: 1, y2: 1 } }).some((e) => e.includes("entita"))).toBe(true);
     expect(pj({ entity: "switch.a", x: 1, y: 1 }).some((e) => e.includes("screen"))).toBe(true);
   });
+  it("hlídá přehrávač: media_player.* a playlisty s názvem i odkazem", () => {
+    const md = (media: unknown) => validateConfig(deepMerge(base(), { media }));
+    expect(md({ entity: "media_player.tv", playlistEntity: "media_player.ma", playlists: [{ name: "Ráno", uri: "spotify:playlist:x" }] })).toEqual([]);
+    expect(md({ entity: "switch.tv" }).some((e) => e.includes("media_player"))).toBe(true);
+    expect(md({ entity: "media_player.tv", playlistEntity: "light.x" }).some((e) => e.includes("playlistEntity"))).toBe(true);
+    expect(md({ entity: "media_player.tv", playlists: [{ name: "Ráno", uri: " " }] }).some((e) => e.includes("playlist"))).toBe(true);
+  });
   it("hlídá polohu vysavače: senzor místností a spárování s existujícími místnostmi", () => {
     const rooms = [{ id: "obyvak", name: "Obývák", x: 0, y: 0, w: 100, h: 100, lights: [] }];
     const vac = (vacuum: unknown) => validateConfig(deepMerge(base(), { floorplan: { rooms }, vacuum }));

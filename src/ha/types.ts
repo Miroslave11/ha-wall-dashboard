@@ -43,6 +43,11 @@ export interface HassClient {
   loadUserData<T>(key: string): Promise<T | null>;
   /** Uloží data k přihlášenému uživateli HA (frontend/set_user_data); null = smazat. */
   saveUserData(key: string, value: unknown): Promise<void>;
+  /**
+   * Odběr dat uživatele (frontend/subscribe_user_data): hned pošle aktuální hodnotu a pak každou změnu,
+   * i uloženou z jiného zařízení přihlášeného stejným uživatelem. Starší HA bez odběru → kontrola á 1 min.
+   */
+  subscribeUserData<T>(key: string, cb: (value: T | null) => void): () => void;
   close(): void;
   /** Odhlášení (smaže uložené tokeny). V demo režimu nic nedělá. */
   logout(): Promise<void>;

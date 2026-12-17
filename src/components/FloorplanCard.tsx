@@ -7,7 +7,7 @@ import { FloorplanFurniture } from "./FloorplanFurniture";
 import type { HistorySpec } from "./HistoryModal";
 import type { LightDetailSpec } from "./LightDetailModal";
 import { PassageLines } from "./PassageLines";
-import { ProjectorBeam, ProjectorControl } from "./Projector";
+import { TvControl, TvGlow } from "./Projector";
 import { RoomClimate } from "./RoomClimate";
 import { RoomTile } from "./RoomTile";
 import { VacuumDot } from "./VacuumDot";
@@ -24,11 +24,14 @@ export function FloorplanCard({
   onHistory,
   onLights,
   onHeater,
+  onMedia,
 }: {
   onHistory: (spec: HistorySpec) => void;
   onLights: (spec: LightDetailSpec) => void;
   /** Klepnutí na ikonu topení v místnosti. */
   onHeater?: (room: RoomConfig) => void;
+  /** Dlouhý stisk na ikonu televize: panel Právě hraje (jen s `media` v configu). */
+  onMedia?: () => void;
 }) {
   const { client, entities } = useHass();
   const cfg = useConfig();
@@ -127,13 +130,13 @@ export function FloorplanCard({
               {floorplan.passages && floorplan.passages.length > 0 && (
                 <PassageLines passages={floorplan.passages} width={floorplan.width} height={floorplan.height} />
               )}
-              {floorplan.projector && <ProjectorBeam projector={floorplan.projector} width={floorplan.width} height={floorplan.height} />}
+              {floorplan.projector && <TvGlow projector={floorplan.projector} width={floorplan.width} height={floorplan.height} />}
               {floorplan.rooms.flatMap((r) =>
                 (r.fixtures ?? []).map((f) => (
                   <FixtureControl key={`${r.id}:${f.entity}`} fixture={f} onToggle={onFixture} onDetail={(fx) => onLights({ room: r, focus: fx.entity })} />
                 )),
               )}
-              {floorplan.projector && <ProjectorControl projector={floorplan.projector} onToggle={onProjector} />}
+              {floorplan.projector && <TvControl projector={floorplan.projector} onToggle={onProjector} onDetail={cfg.media ? onMedia : undefined} />}
               <VacuumDot cfg={cfg} />
             </div>
           </div>

@@ -8,6 +8,34 @@ import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryP
 /** Prefix v localStorage pro „uživatelská data HA“ v demo režimu. */
 const DEMO_USER_DATA = "ha-wall-dashboard:demo-user-data:";
 
+/** Přehrávač v demu umí totéž co Google Cast televize (pauza, skladby, hlasitost, posun, play_media). */
+const DEMO_MEDIA_FEATURES = 152511;
+
+/** Vymyšlené skladby pro demo: název, interpret, album, délka (s) a barvy obalu. */
+const DEMO_TRACKS: Array<[string, string, string, number, string, string]> = [
+  ["Noční tramvaj", "Modrá hodina", "Město po půlnoci", 214, "#3b5bdb", "#a855f7"],
+  ["Pod Petřínem", "Jarní vítr", "Pražské ulice", 187, "#0ca678", "#fab005"],
+  ["Ranní káva", "Trio Lucerna", "Neděle doma", 241, "#e8590c", "#f783ac"],
+  ["Poslední vlak", "Severní nádraží", "Koleje", 198, "#1098ad", "#364fc7"],
+];
+
+/** Atributy skladby `i` v demu: začíná hrát teď; obal je SVG čtverec (funguje i bez internetu). */
+function demoTrack(i: number) {
+  const [title, artist, album, duration, c1, c2] = DEMO_TRACKS[i];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><circle cx="60" cy="60" r="26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><circle cx="60" cy="60" r="5" fill="#fff" fill-opacity=".7"/></svg>`;
+  return {
+    demo_track: i,
+    media_content_type: "music",
+    media_title: title,
+    media_artist: artist,
+    media_album_name: album,
+    media_duration: duration,
+    media_position: 0,
+    media_position_updated_at: new Date().toISOString(),
+    entity_picture: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+  };
+}
+
 /**
  * Demo klient – simuluje entity podle konfigurace, takže UI jde vyvíjet bez Home Assistantu.
  * Reaguje na stejná volání služeb jako skutečný HA (light.turn_on, vacuum.start, cover.set_cover_position…).
@@ -164,6 +192,7 @@ export class MockHassClient implements HassClient {
   readonly hassUrl = "";
   private entities: HassEntities = {};
   private listeners = new Set<(e: HassEntities) => void>();
+  private userDataListeners = new Map<string, Set<(v: unknown) => void>>();
   private timers: number[] = [];
   private cfg: DashboardConfig;
 
@@ -247,6 +276,48 @@ export class MockHassClient implements HassClient {
     }
     if (c.blinds) add(makeEntity(c.blinds.entity, "open", { current_position: 100 }));
     for (const s of c.scenes) if (s.entity) add(makeEntity(s.entity, new Date().toISOString()));
+    this.seedMedia();
+  }
+
+  /**
+   * Přehrávač v demu: televize hraje Spotify (vymyšlené skladby, obal jako barevný čtverec bez internetu),
+   * reaguje na pauzu, skladby, hlasitost, posun i playlisty; po konci skladby přejde na další.
+   */
+  private seedMedia() {
+    const m = this.cfg.media;
+    if (!m) return;
+    this.entities[m.entity] = makeEntity(m.entity, "playing", {
+      friendly_name: m.name ?? "Televize",
+      app_name: "Spotify",
+      supported_features: DEMO_MEDIA_FEATURES,
+      volume_level: 0.25,
+      is_volume_muted: false,
+      ...demoTrack(0),
+    });
+    if (m.playlistEntity && m.playlistEntity !== m.entity) {
+      this.entities[m.playlistEntity] = makeEntity(m.playlistEntity, "idle", { friendly_name: `${m.name ?? "Televize"} (Music Assistant)`, supported_features: DEMO_MEDIA_FEATURES });
+    }
+    this.timers.push(
+      window.setInterval(() => {
+        const e = this.entities[m.entity];
+        if (e?.state === "playing" && this.mediaPos(m.entity) >= Number(e.attributes.media_duration)) this.mediaTrack(m.entity, 1);
+      }, 2000),
+    );
+  }
+
+  /** Další / předchozí skladba v demu (`step` ±1), případně z playlistu `playlist`. */
+  private mediaTrack(id: string, step: number, playlist?: string) {
+    const e = this.entities[id];
+    const i = (Number(e?.attributes.demo_track ?? 0) + step + DEMO_TRACKS.length) % DEMO_TRACKS.length;
+    this.set(id, "playing", { ...demoTrack(i), ...(playlist ? { media_playlist: playlist } : {}) });
+  }
+
+  /** Pozice ve skladbě k teď (při pauze a posunu se uloží, ať ji karta dopočítává správně). */
+  private mediaPos(id: string): number {
+    const a = this.entities[id]?.attributes ?? {};
+    const pos = typeof a.media_position === "number" ? a.media_position : 0;
+    const at = Date.parse(String(a.media_position_updated_at));
+    return this.entities[id]?.state === "playing" && Number.isFinite(at) ? pos + (Date.now() - at) / 1000 : pos;
   }
 
   /**
@@ -513,6 +584,35 @@ export class MockHassClient implements HassClient {
         case "cover.set_cover_position":
           this.animateCover(id, Number(data.position ?? 0));
           break;
+        case "media_player.media_play":
+          this.set(id, "playing", { media_position: this.mediaPos(id), media_position_updated_at: new Date().toISOString() });
+          break;
+        case "media_player.media_pause":
+          this.set(id, "paused", { media_position: this.mediaPos(id), media_position_updated_at: new Date().toISOString() });
+          break;
+        case "media_player.media_next_track":
+          this.mediaTrack(id, 1);
+          break;
+        case "media_player.media_previous_track":
+          // jako na skutečném přehrávači: po pár sekundách skladby se vrací na její začátek
+          if (this.mediaPos(id) > 3) this.set(id, "playing", { media_position: 0, media_position_updated_at: new Date().toISOString() });
+          else this.mediaTrack(id, -1);
+          break;
+        case "media_player.volume_set":
+          this.set(id, this.entities[id]?.state ?? "playing", { volume_level: Number(data.volume_level), is_volume_muted: false });
+          break;
+        case "media_player.volume_mute":
+          this.set(id, this.entities[id]?.state ?? "playing", { is_volume_muted: data.is_volume_muted === true });
+          break;
+        case "media_player.media_seek":
+          this.set(id, this.entities[id]?.state ?? "playing", { media_position: Number(data.seek_position), media_position_updated_at: new Date().toISOString() });
+          break;
+        case "media_player.play_media": {
+          // playlist z Music Assistantu se v demu přehraje na televizi (hlavní přehrávač)
+          const name = this.cfg.media?.playlists?.find((p) => p.uri === data.media_content_id)?.name ?? String(data.media_content_id);
+          this.mediaTrack(this.cfg.media?.entity ?? id, 1, name);
+          break;
+        }
         default:
           console.info("[demo] neobsloužená služba", key, id, data);
       }
@@ -605,6 +705,24 @@ export class MockHassClient implements HassClient {
   async saveUserData(key: string, value: unknown): Promise<void> {
     if (value === null || value === undefined) localStorage.removeItem(DEMO_USER_DATA + key);
     else localStorage.setItem(DEMO_USER_DATA + key, JSON.stringify(value));
+    this.userDataListeners.get(key)?.forEach((cb) => cb(value ?? null));
+  }
+
+  /** V demu: změny z tohoto okna hned, z jiných oken (jako jiné zařízení) přes událost `storage`. */
+  subscribeUserData<T>(key: string, cb: (value: T | null) => void): () => void {
+    const listener = cb as (v: unknown) => void;
+    let set = this.userDataListeners.get(key);
+    if (!set) this.userDataListeners.set(key, (set = new Set()));
+    set.add(listener);
+    void this.loadUserData<T>(key).then(cb);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === DEMO_USER_DATA + key) void this.loadUserData<T>(key).then(cb);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      set.delete(listener);
+      window.removeEventListener("storage", onStorage);
+    };
   }
 
   close() {

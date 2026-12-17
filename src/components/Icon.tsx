@@ -132,16 +132,39 @@ const ICONS = {
   /** Zvonek (připomínky). */
   bell: <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />,
   logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
-  /** Projektor: tělo s objektivem a nožičkami. */
-  projector: (
+  /** Televize: obrazovka na stojanu. */
+  tv: (
     <>
-      <rect x="2.5" y="7.5" width="19" height="9" rx="2.5" />
-      <circle cx="16" cy="12" r="2.6" />
-      <path d="M6 11h3M6 13.5h3M6 16.5v2.5M18 16.5v2.5" />
+      <rect x="2.5" y="4.5" width="19" height="12.5" rx="2" />
+      <path d="M8 20.5h8M12 17v3.5" />
     </>
   ),
   play: <path d="M7 4.5v15l12-7.5z" />,
   pause: <path d="M8 5v14M16 5v14" />,
+  /** Další / předchozí skladba. */
+  skipNext: <path d="M5 5v14l10-7zM19 5v14" />,
+  skipPrev: <path d="M19 5v14L9 12zM5 5v14" />,
+  /** Hlasitost a ztlumení. */
+  volume: (
+    <>
+      <path d="M11 5 6 9H3v6h3l5 4z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+    </>
+  ),
+  volumeOff: (
+    <>
+      <path d="M11 5 6 9H3v6h3l5 4z" />
+      <path d="M16 9l5 6M21 9l-5 6" />
+    </>
+  ),
+  /** Hudba (obal alba chybí). */
+  music: (
+    <>
+      <path d="M9 18V5l12-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="18" cy="16" r="3" />
+    </>
+  ),
   person: (
     <>
       <circle cx="12" cy="8" r="4" />

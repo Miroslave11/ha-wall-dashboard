@@ -2,7 +2,21 @@ import { describe, expect, it } from "vitest";
 import type { HassEntities } from "home-assistant-js-websocket";
 import { DEFAULT_CONFIG, deepMerge } from "../config/loadConfig";
 import { MockHassClient } from "./mockClient";
-import { activateScene, roomBrightness, setHeaterMode, setHeaterPreset, setHeaterSchedule, setHeaterTemperature, toggleRoom } from "./actions";
+import {
+  activateScene,
+  mediaMute,
+  mediaNext,
+  mediaPlayPause,
+  mediaPlayPlaylist,
+  mediaSeek,
+  mediaVolume,
+  roomBrightness,
+  setHeaterMode,
+  setHeaterPreset,
+  setHeaterSchedule,
+  setHeaterTemperature,
+  toggleRoom,
+} from "./actions";
 
 const cfg = deepMerge(DEFAULT_CONFIG, {
   demo: true,
@@ -20,6 +34,18 @@ describe("MockHassClient – nastavení a oblasti", () => {
     expect(await client.loadUserData("test")).toEqual({ a: 1 });
     await client.saveUserData("test", null);
     expect(await client.loadUserData("test")).toBeNull();
+    client.close();
+  });
+
+  it("odběr uživatelských dat pošle aktuální hodnotu a pak každou změnu", async () => {
+    const client = new MockHassClient(cfg);
+    const seen: unknown[] = [];
+    const unsub = client.subscribeUserData("sub", (v) => seen.push(v));
+    await flush();
+    await client.saveUserData("sub", { x: 1 });
+    unsub();
+    await client.saveUserData("sub", null);
+    expect(seen).toEqual([null, { x: 1 }]);
     client.close();
   });
 
@@ -49,6 +75,52 @@ describe("MockHassClient – projektor", () => {
     await client.callService("homeassistant", "turn_on", {}, { entity_id: "switch.zapni_kino" });
     await flush();
     expect(ents["switch.zapni_kino"].state).toBe("on");
+    client.close();
+  });
+});
+
+describe("MockHassClient – přehrávač na televizi", () => {
+  const mediaCfg = deepMerge(DEFAULT_CONFIG, {
+    demo: true,
+    floorplan: { rooms: [{ id: "r", name: "R", x: 0, y: 0, w: 100, h: 100, lights: ["light.a"] }] },
+    media: {
+      entity: "media_player.tv",
+      playlistEntity: "media_player.tv_ma",
+      playlists: [{ name: "Ráno", uri: "spotify:playlist:rano" }],
+    },
+  });
+
+  it("hraje skladbu a reaguje na pauzu, další skladbu, hlasitost, ztlumení, posun a playlist", async () => {
+    const client = new MockHassClient(mediaCfg);
+    let ents: HassEntities = {};
+    client.subscribeEntities((e) => (ents = e));
+    const tv = () => ents["media_player.tv"];
+    expect(tv().state).toBe("playing");
+    const first = tv().attributes.media_title;
+    expect(typeof first).toBe("string");
+    expect(ents["media_player.tv_ma"].state).toBe("idle");
+
+    await mediaPlayPause(client, "media_player.tv", true);
+    await flush();
+    expect(tv().state).toBe("paused");
+    await mediaPlayPause(client, "media_player.tv", false);
+    await flush();
+    expect(tv().state).toBe("playing");
+
+    await mediaNext(client, "media_player.tv");
+    await flush();
+    expect(tv().attributes.media_title).not.toBe(first);
+
+    await mediaVolume(client, "media_player.tv", 40);
+    await mediaMute(client, "media_player.tv", true);
+    await mediaSeek(client, "media_player.tv", 61.4);
+    await flush();
+    expect(tv().attributes).toMatchObject({ volume_level: 0.4, is_volume_muted: true, media_position: 61 });
+
+    // playlist se pouští na Music Assistantu, v demu ho přehraje televize
+    await mediaPlayPlaylist(client, "media_player.tv_ma", "spotify:playlist:rano");
+    await flush();
+    expect(tv().attributes.media_playlist).toBe("Ráno");
     client.close();
   });
 });

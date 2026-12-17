@@ -70,7 +70,7 @@
           { "entity": "light.koupelna_svetlo_2", "name": "Světlo vpravo", "x": 579, "y": 375 }
         ] }
     ],
-    "projector": { "entity": "switch.zapni_kino", "name": "Domácí kino", "x": 398, "y": 68, "screen": { "x1": 637, "y1": 10, "x2": 637, "y2": 128 } },
+    "projector": { "entity": "switch.zapni_kino", "name": "Domácí kino", "x": 612, "y": 69, "screen": { "x1": 630, "y1": 24, "x2": 630, "y2": 114 } },
     "passages": [ { "x": 300, "y": 195, "length": 40 }, { "x": 210, "y": 342, "length": 40 }, { "x": 300, "y": 344, "length": 40 }, { "x": 420, "y": 392, "length": 40 }, { "x": 313, "y": 300, "length": 80, "horizontal": true } ]
   },
   "radar": { "lat": 50.0755, "lon": 14.4378, "zoom": 7, "name": "Praha" },
@@ -102,6 +102,15 @@
     "roomMap": { "1": "obyvak", "2": "loznice", "3": "pokoj", "4": "wc", "5": "chodba", "6": "koupelna" }
   },
   "blinds": { "entity": "cover.zaluzie_obyvak", "name": "Žaluzie" },
+  "media": {
+    "entity": "media_player.televize",
+    "name": "Televize",
+    "playlistEntity": "media_player.televize_music_assistant",
+    "playlists": [
+      { "name": "Ranní pohoda", "uri": "spotify:playlist:demo-rano" },
+      { "name": "Večer u filmu", "uri": "spotify:playlist:demo-vecer" }
+    ]
+  },
   "garden": {
     "auto": "switch.zalevani_automaticky",
     "sequence": "switch.zalevani_postupne",

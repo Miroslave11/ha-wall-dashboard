@@ -153,6 +153,33 @@ class RealHassClient implements HassClient {
     await this.conn.sendMessagePromise({ type: "frontend/set_user_data", key, value });
   }
 
+  subscribeUserData<T>(key: string, cb: (value: T | null) => void): () => void {
+    let closed = false;
+    let unsub: (() => void) | null = null;
+    let poll: number | undefined;
+    const load = () =>
+      this.loadUserData<T>(key)
+        .then((v) => !closed && cb(v))
+        .catch(() => {});
+    this.conn
+      .subscribeMessage<{ value: T | null }>((msg) => !closed && cb(msg?.value ?? null), { type: "frontend/subscribe_user_data", key })
+      .then((u) => {
+        if (closed) Promise.resolve(u()).catch(() => {});
+        else unsub = () => Promise.resolve(u()).catch(() => {});
+      })
+      .catch(() => {
+        // HA bez frontend/subscribe_user_data → načíst hned a pak pravidelně
+        if (closed) return;
+        void load();
+        poll = window.setInterval(load, 60_000);
+      });
+    return () => {
+      closed = true;
+      unsub?.();
+      clearInterval(poll);
+    };
+  }
+
   close() {
     this.conn.close();
   }

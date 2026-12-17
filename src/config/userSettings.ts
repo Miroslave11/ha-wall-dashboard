@@ -22,6 +22,7 @@ export function extractUserSettings(cfg: DashboardConfig): UserSettings {
     garden: cfg.garden,
     webcams: cfg.webcams ?? [],
     alerts: cfg.alerts,
+    media: cfg.media,
     photoFrame: {
       enabled: cfg.photoFrame.enabled,
       idleSeconds: cfg.photoFrame.idleSeconds,
@@ -80,6 +81,8 @@ export function applyUserSettings(cfg: DashboardConfig, s: UserSettings | null):
     webcams: s.webcams ?? cfg.webcams,
     // chybí-li upozornění v (starším) uloženém nastavení, platí ta ze souboru
     alerts: s.alerts ?? cfg.alerts,
+    // chybí-li přehrávač v (starším) uloženém nastavení, platí ten ze souboru; null = vypnutý v aplikaci
+    media: s.media === undefined ? cfg.media : (s.media ?? undefined),
     // zdroj fotek (source) zůstává ze souboru; bez noční černé (blackout) v nastavení se noční okno vypne
     photoFrame: s.photoFrame ? { ...cfg.photoFrame, ...s.photoFrame, blackout: s.photoFrame.blackout } : cfg.photoFrame,
   };
@@ -98,6 +101,7 @@ export function parseUserSettings(raw: unknown): UserSettings | null {
   if (raw.webcams !== undefined && (!Array.isArray(raw.webcams) || !raw.webcams.every((w) => isObj(w) && typeof w.id === "string"))) return null;
   if (raw.alerts !== undefined && !isObj(raw.alerts)) return null;
   if (raw.garden !== undefined && (!isObj(raw.garden) || !Array.isArray(raw.garden.zones))) return null;
+  if (raw.media !== undefined && raw.media !== null && (!isObj(raw.media) || typeof raw.media.entity !== "string")) return null;
   if (raw.photoFrame !== undefined) {
     const p = raw.photoFrame;
     if (!isObj(p) || typeof p.enabled !== "boolean" || typeof p.idleSeconds !== "number" || typeof p.slideSeconds !== "number") return null;

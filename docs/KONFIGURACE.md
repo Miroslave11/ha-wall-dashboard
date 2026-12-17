@@ -55,7 +55,7 @@ Okna a dveře jsou v `header.alerts`. Slabé baterie, nedostupná zařízení a 
 | `todos` | `[]` | seznamy úkolů (`todo.*`, např. nákupní seznam): počet nesplněných položek |
 | `reminders` | `[]` | vlastní připomínky: `{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }`, entita ve stavu `on` = připomínka (bez `text` se ukáže název entity) |
 
-Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlásí, až trvá hodinu. Upozornění se počítají v tabletu ze stavů entit a hodinové předpovědi, nic se nikam neposílá.
+Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlásí, až trvá hodinu. Upozornění se počítají v tabletu ze stavů entit a hodinové předpovědi. Do HA se ukládá jen seznam upozornění zavřených křížkem (data uživatele, klíč `ha-wall-dashboard-dismissed-alerts`), aby zmizela na všech zařízeních přihlášených stejným uživatelem.
 
 ## `floorplan` (půdorys)
 
@@ -82,7 +82,7 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
 - `lights` – `light.*` i `switch.*`. **Klepnutí na samotnou místnost nic nedělá.** Světla se ovládají klepnutím na jejich svítidla v půdorysu (`fixtures`); u místnosti bez zakreslených svítidel je „svítidlem“ ikona žárovky v rohu, která přepne všechna světla místnosti (když cokoli svítí, zhasne se vše, jinak se vše rozsvítí). Jas místnosti = nejvyšší jas jejích světel.
   - **Panel světel (jas a barva):** otevře se dlouhým stiskem na zakreslené svítidlo, např. na LED pásek (rovnou se vybere ono), u místnosti bez svítidel dlouhým stiskem na ikonu žárovky. Pro každé `light.*` nabídne jen to, co umí podle `supported_color_modes` z HA: jas, rychlé barvy, posuvníky odstínu a sytosti, teplotu bílé a efekty (`effect_list`). Barevné světlo září v půdorysu svou skutečnou barvou. Nic se nenastavuje, vše plyne z entity. V demu umí barvu světla s „led“ v názvu.
 - `area` – nepovinné ID oblasti v HA (např. `"pracovna"`). V Nastavení se pak entity této oblasti nabízejí jako první a tlačítko *Doplnit z oblasti* vyplní světla, teploměr, vlhkoměr, pohyb a hlavici topení samo.
-- `heater` – nepovinná hlavice topení (`climate.*`). V místnosti se ukáže ikona plamínku s cílovou teplotou (oranžová, když hlavice právě topí; „Vyp.“ = vypnuto). Klepnutím se otevře okno s ovladačem hlavice, stejným jako na stránce Topení. Je-li stejná hlavice i v `heating`, převezme se odtud ventil, plán, baterie a okno; jinak se ukáže jen teplota, režim a předvolby. Nastavuje se i v Nastavení → Místnosti → Topení.
+- `heater` – nepovinná hlavice topení (`climate.*`). V místnosti se ukáže ikona plamínku s cílovou teplotou (oranžová, když hlavice právě topí; „Vyp.“ = vypnuto). Klepnutím se otevře okno s ovladačem hlavice (karta popsaná u [`heating`](#heating-topení)). Je-li stejná hlavice i v `heating`, převezme se odtud ventil, plán, baterie a okno; jinak se ukáže jen teplota, režim a předvolby. Nastavuje se i v Nastavení → Místnosti → Topení.
 - `glow` – odkud v místnosti světlo září (CSS pozice). Nepoužije se, když má místnost `fixtures`.
 - `labelPos` – poloha názvu místnosti spolu s teplotou a vlhkostí: `"top-left"` (výchozí), `"top-right"`, `"bottom-left"`, `"bottom-right"`, `"center"` (uvnitř dlaždice; ikona žárovky přejde do protilehlého rohu, u `"center"` se nekreslí) nebo `"above"` / `"below"` (mimo dlaždici nad / pod místností, takže se v ní uvolní místo). Nastavuje se i v Nastavení → Místnosti → Poloha názvu a teploty.
 - `hideName` – `true` skryje název místnosti na půdorysu (teplota a vlhkost zůstanou, čtečka obrazovky název dál čte). Nastavuje se v Nastavení → Místnosti → *Skrýt název místnosti na půdorysu*.
@@ -102,16 +102,16 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
 - `furniture` – obrysová kresba nábytku z `src/components/FloorplanFurniture.tsx` (pro výchozí půdorys).
 - `background` + `backgroundOpacity` – místo kresby vlastní obrázek půdorysu (PNG/SVG, stejné proporce), např. `/floorplan.png` v `public/`.
 
-- `projector` – projektor domácího kina (na úrovni `floorplan`, ne v místnosti; není v Nastavení, upravuje se v souboru). Ikona projektoru v půdorysu se klepnutím přepne a zapnutý projektor promítá na plátno: světelný kužel s mihotáním, zářící plátno, zrnka prachu v paprsku a nápis „KINO“, barva se pomalu střídá jako při filmu. Vypnutý nemá žádný paprsek ani animaci.
+- `projector` – domácí kino s televizí (na úrovni `floorplan`, ne v místnosti; není v Nastavení, upravuje se v souboru; název klíče zůstal z doby projektoru). Ikona televize v půdorysu se klepnutím přepne. Zapnutá televize září do místnosti: obrazovka svítí, světlo se rozlévá na stranu ikony, mění barvu ve střizích jako při filmu a jemně mihotá. Vypnutá je jen tmavá obrazovka bez animace.
 
   ```json
   "projector": { "entity": "switch.zapni_kino", "name": "Domácí kino",
-    "x": 398, "y": 68, "screen": { "x1": 637, "y1": 10, "x2": 637, "y2": 128 } }
+    "x": 612, "y": 69, "screen": { "x1": 630, "y1": 24, "x2": 630, "y2": 114 } }
   ```
 
-  - `entity` – `switch.*` (nebo `input_boolean.*`), jehož stav `on` znamená, že se promítá.
-  - `x`, `y` – poloha projektoru (střed ikony) v souřadnicích půdorysu.
-  - `screen` – promítací plocha jako úsečka `x1, y1` → `x2, y2` ve stejných souřadnicích.
+  - `entity` – `switch.*` (nebo `input_boolean.*`), jehož stav `on` znamená, že televize běží.
+  - `x`, `y` – poloha ikony televize (střed) v souřadnicích půdorysu. Záře míří na tuto stranu obrazovky, ikona tedy patří před televizi (do místnosti).
+  - `screen` – obrazovka televize při pohledu shora jako úsečka `x1, y1` → `x2, y2` ve stejných souřadnicích.
 
 - `passages` – průchody mezi místnostmi (dveře, otvory). Zeď (okraj dlaždic) se v nich přeruší a přes otvor vede jemná čárkovaná čára. Jako značka dveří s křídlem a obloukem by to ve floorplánu rušilo, proto jen tohle. Není v Nastavení, upravuje se v souboru.
 
@@ -190,7 +190,32 @@ Polohu dávají senzory integrace **Xiaomi Cloud Map Extractor v3** (HACS / Mark
 Tečka se ukazuje mimo dok (úklid, návrat, pauza, chyba) a plynule se posouvá. Kreslí se vždy uvnitř místnosti, kde vysavač je, podle jeho relativní polohy v obdélníku té místnosti. Půdorys je schematický, takže přesný přepočet celé mapy by tečku posouval přes zdi. Otočení a zrcadlení mapy se pozná ze spárování samo, potřeba jsou aspoň 3 spárované místnosti (jinak se předpokládá mapa bez otočení). V aplikaci: Nastavení → Ostatní → Poloha vysavače v půdorysu (tlačítko *Najít senzory mapy* vyplní senzory podle jejich názvů).
 - Žaluzie: `cover.open_cover` / `cover.set_cover_position` 50 / `cover.close_cover`. Poloha se čte z `current_position`.
 
-## `heating` (stránka Topení)
+## `media` (televize a hudba)
+
+Ovládání toho, co hraje na televizi (Spotify, YouTube…): karta **Právě hraje** v pravém sloupci (jen když něco hraje nebo je pozastavené) a panel přehrávače po dlouhém stisku na ikonu televize v půdorysu nebo klepnutím na kartu. Nastavuje se i v aplikaci (Nastavení → Ostatní entity → Televize a hudba).
+
+```json
+"media": {
+  "entity": "media_player.televize",
+  "name": "Televize",
+  "playlistEntity": "media_player.televize_music_assistant",
+  "playlists": [{ "name": "Ranní pohoda", "uri": "https://open.spotify.com/playlist/ID_PLAYLISTU" }]
+}
+```
+
+| klíč | význam |
+|---|---|
+| `entity` | přehrávač, který se ovládá: přehrát / pozastavit, předchozí a další skladba, posun ve skladbě, hlasitost, ztlumení. Nejlépe přehrávač z integrace **Google Cast** (vidí i Spotify spuštěné přímo na televizi, obal alba a reaguje nejrychleji) |
+| `name` | název v panelu, např. „Televize“ |
+| `playlistEntity` | nepovinný přehrávač pro spouštění playlistů, typicky **Music Assistant** (`media_player.*` z integrace Music Assistant). Bez něj se playlisty posílají na `entity` |
+| `playlists` | tlačítka oblíbených playlistů v panelu: `name` = text tlačítka, `uri` = odkaz ze Spotify (`https://open.spotify.com/playlist/…` nebo `spotify:playlist:…`) nebo název playlistu v Music Assistantu |
+
+- Volané služby: `media_player.media_play` / `media_pause`, `media_next_track`, `media_previous_track`, `media_seek`, `volume_set`, `volume_mute`; playlist `media_player.play_media` (`media_content_type: "playlist"`).
+- Playlisty potřebují Music Assistant se Spotify jako zdrojem (to obvykle vyžaduje Spotify Premium). Přehrávač Google Cast sám odkaz na Spotify přehrát neumí.
+- Ovládání ukazuje jen to, co přehrávač umí (`supported_features`). Stav (ikona pauzy, skladba) je vždy skutečný stav z HA, tlačítko po klepnutí jen krátce pulzuje, než ho televize potvrdí. Průběh skladby a posuvník hlasitosti se počítají v tabletu, takže se nezasekávají.
+- Obal alba se stahuje přímo z tabletu (u Spotify z jeho serverů, potřebuje internet). Když se nenačte, ukáže se ikona hudby.
+
+## `heating` (topení)
 
 Jedna karta na radiátorovou hlavici (termostatický ventil): kruhový ovladač cílové teploty, otevření ventilu, režim, předvolby a editor týdenního plánu.
 

@@ -1,36 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useConfig, useHass } from "../ha/HassContext";
-import { alertKey, applyDelays, collectAlerts, parseDismissed, splitDismissed, type Alert, type DismissedAlerts } from "../utils/alerts";
+import { alertKey, applyDelays, collectAlerts, parseDismissed, pruneDismissed, visibleAlerts, type Alert, type DismissedAlerts } from "../utils/alerts";
 import { useForecast } from "./useForecast";
 
-/** Klíč v localStorage: zavřená upozornění se pamatují v tabletu (i po obnovení stránky). */
-const DISMISSED_KEY = "ha-wall-dashboard:dismissed-alerts";
-
-function loadDismissed(): DismissedAlerts {
-  try {
-    return parseDismissed(localStorage.getItem(DISMISSED_KEY));
-  } catch {
-    return {};
-  }
-}
-
-function saveDismissed(d: DismissedAlerts) {
-  try {
-    if (Object.keys(d).length) localStorage.setItem(DISMISSED_KEY, JSON.stringify(d));
-    else localStorage.removeItem(DISMISSED_KEY);
-  } catch {
-    /* bez localStorage platí zavření jen do obnovení stránky */
-  }
-}
+/**
+ * Klíč dat uživatele v HA (frontend/set_user_data): zavřená upozornění jsou společná
+ * pro všechna zařízení přihlášená stejným uživatelem HA (v demu localStorage).
+ */
+export const DISMISSED_ALERTS_KEY = "ha-wall-dashboard-dismissed-alerts";
+/** Dřívější uložení jen v tabletu (do verze 1.5.0), po startu se smaže. */
+const LEGACY_LOCAL_KEY = "ha-wall-dashboard:dismissed-alerts";
 
 export interface AlertsState {
-  /** Aktivní upozornění, která uživatel nezavřel. */
+  /** Aktivní upozornění, která nikdo nezavřel. */
   alerts: Alert[];
-  /** Aktivní, ale zavřená upozornění. */
-  hidden: Alert[];
+  /** Zavře upozornění na všech zařízeních. */
   dismiss: (a: Alert) => void;
-  /** Znovu ukáže všechna zavřená upozornění. */
-  restoreAll: () => void;
 }
 
 /**
@@ -40,35 +25,58 @@ export interface AlertsState {
  */
 export function useAlerts(now: Date): AlertsState {
   const cfg = useConfig();
-  const { entities } = useHass();
+  const { entities, client } = useHass();
   const forecastOn = cfg.alerts?.forecast !== false;
   const hourly = useForecast(forecastOn ? cfg.weather?.entity : undefined, "hourly");
   const firstSeen = useRef(new Map<string, number>());
-  const [dismissed, setDismissed] = useState<DismissedAlerts>(loadDismissed);
+  const lastSeen = useRef(new Map<string, number>());
+  const since = useRef(Date.now());
+  const [dismissed, setDismissed] = useState<DismissedAlerts>({});
+  const [loaded, setLoaded] = useState(false);
+  const dismissedRef = useRef(dismissed);
+  dismissedRef.current = dismissed;
   const minute = Math.floor(now.getTime() / 60_000);
+
+  // zavřená upozornění z HA, včetně změn z ostatních zařízení
+  useEffect(() => {
+    if (!client) return;
+    try {
+      localStorage.removeItem(LEGACY_LOCAL_KEY);
+    } catch {
+      /* bez localStorage nic */
+    }
+    return client.subscribeUserData<unknown>(DISMISSED_ALERTS_KEY, (v) => {
+      setDismissed(parseDismissed(v));
+      setLoaded(true);
+    });
+  }, [client]);
+
+  const save = useCallback(
+    (next: DismissedAlerts) => {
+      dismissedRef.current = next;
+      setDismissed(next);
+      client?.saveUserData(DISMISSED_ALERTS_KEY, Object.keys(next).length ? next : null).catch((err) => {
+        console.warn("Zavřená upozornění se nepodařilo uložit do HA", err);
+      });
+    },
+    [client],
+  );
 
   const all = useMemo(() => {
     const t = minute * 60_000;
     return applyDelays(collectAlerts(cfg, entities, hourly, t), firstSeen.current, t);
   }, [cfg, entities, hourly, minute]);
 
-  const split = useMemo(() => splitDismissed(all, dismissed, minute * 60_000), [all, dismissed, minute]);
+  const visible = useMemo(() => visibleAlerts(all, dismissed), [all, dismissed]);
 
-  // obnovené časy posledního výskytu ukládat nejvýš jednou za minutu (při přepočtu)
-  useEffect(() => saveDismissed(split.next), [split.next]);
+  // zapomenout zavřená, která už dlouho nejsou aktivní (ukládá se jen při změně)
+  useEffect(() => {
+    if (!loaded) return;
+    const next = pruneDismissed(dismissed, new Set(all.map(alertKey)), lastSeen.current, since.current, minute * 60_000);
+    if (next) save(next);
+  }, [all, dismissed, loaded, minute, save]);
 
-  const dismiss = useCallback((a: Alert) => {
-    setDismissed((d) => {
-      const next = { ...d, [alertKey(a)]: Date.now() };
-      saveDismissed(next);
-      return next;
-    });
-  }, []);
+  const dismiss = useCallback((a: Alert) => save({ ...dismissedRef.current, [alertKey(a)]: Date.now() }), [save]);
 
-  const restoreAll = useCallback(() => {
-    saveDismissed({});
-    setDismissed({});
-  }, []);
-
-  return { alerts: split.visible, hidden: split.hidden, dismiss, restoreAll };
+  return { alerts: visible, dismiss };
 }

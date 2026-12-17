@@ -40,9 +40,8 @@ export function FloorplanFurniture({ width, height }: { width: number; height: n
       <rect x="325" y="10" width="52" height="54" rx="8" />
       <rect x="325" y="70" width="52" height="54" rx="8" />
       <rect x="415" y="20" width="36" height="68" rx="3" />
-      {/* TV stolek u pravé stěny v rohu u horní stěny, naproti gauči, a nad ním promítací plocha projektoru (domácí kino) */}
+      {/* TV stolek u pravé stěny v rohu u horní stěny, naproti gauči; televizi na něm kreslí TvGlow z floorplan.projector */}
       <rect x="601" y="8" width="33" height="122" rx="2" />
-      <rect x="636" y="8" width="3" height="122" rx="1.5" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.35)" />
       {/* jídelní stůl se čtyřmi místy a židlemi */}
       <rect x="419" y="143" width="153" height="51" rx="3" />
       <rect x="445" y="157" width="100" height="22" rx="2" />

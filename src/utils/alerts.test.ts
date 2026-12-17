@@ -15,10 +15,11 @@ import {
   nasAlerts,
   openingAlerts,
   parseDismissed,
+  pruneDismissed,
   reminderAlerts,
-  splitDismissed,
   unavailableAlerts,
   vacuumAlerts,
+  visibleAlerts,
   weatherAlerts,
 } from "./alerts";
 import { formatNumber } from "./format";
@@ -233,25 +234,36 @@ describe("collectAlerts a zpoždění", () => {
 
 describe("zavřená upozornění", () => {
   const a = (id: string, title = id) => ({ id, severity: "warn" as const, icon: "power" as const, title });
-  it("skryje zavřené a obnoví čas jeho posledního výskytu", () => {
+  const START = NOW - 120 * 60_000;
+  it("skryje zavřené", () => {
     const d = { [alertKey(a("x"))]: NOW - 5 * 60_000 };
-    const r = splitDismissed([a("x"), a("y")], d, NOW);
-    expect(r.visible.map((v) => v.id)).toEqual(["y"]);
-    expect(r.hidden.map((v) => v.id)).toEqual(["x"]);
-    expect(r.next).toEqual({ "x|x": NOW });
+    expect(visibleAlerts([a("x"), a("y")], d).map((v) => v.id)).toEqual(["y"]);
   });
   it("změněný nadpis = nové upozornění", () => {
-    const r = splitDismissed([a("battery", "Slabé baterie: 5")], { [alertKey(a("battery", "Slabé baterie: 4"))]: NOW }, NOW);
-    expect(r.visible).toHaveLength(1);
+    expect(visibleAlerts([a("battery", "Slabé baterie: 5")], { [alertKey(a("battery", "Slabé baterie: 4"))]: NOW })).toHaveLength(1);
   });
-  it("neaktivní zavřené si pamatuje 30 min, pak zapomene", () => {
-    const d = { "x|x": NOW - 10 * 60_000, "z|z": NOW - 31 * 60_000 };
-    expect(splitDismissed([], d, NOW).next).toEqual({ "x|x": NOW - 10 * 60_000 });
+  it("aktivní zavřené nezapomene, ani když bylo zavřené dávno", () => {
+    const seen = new Map<string, number>();
+    expect(pruneDismissed({ "x|x": NOW - 300 * 60_000 }, new Set(["x|x"]), seen, START, NOW)).toBeNull();
+    expect(seen.get("x|x")).toBe(NOW);
+  });
+  it("neaktivní zavřené si pamatuje 30 min od posledního výskytu, pak zapomene", () => {
+    const seen = new Map([["x|x", NOW - 10 * 60_000], ["z|z", NOW - 31 * 60_000]]);
+    const d = { "x|x": NOW - 200 * 60_000, "z|z": NOW - 200 * 60_000 };
+    expect(pruneDismissed(d, new Set(), seen, START, NOW)).toEqual({ "x|x": NOW - 200 * 60_000 });
+  });
+  it("po startu zařízení 30 min nic nezapomíná (entity se teprve načítají)", () => {
+    const d = { "x|x": NOW - 200 * 60_000 };
+    expect(pruneDismissed(d, new Set(), new Map(), NOW - 10 * 60_000, NOW)).toBeNull();
+    expect(pruneDismissed(d, new Set(), new Map(), NOW - 31 * 60_000, NOW)).toEqual({});
+  });
+  it("čerstvě zavřené (jinde) nezapomene hned", () => {
+    expect(pruneDismissed({ "x|x": NOW - 60_000 }, new Set(), new Map(), START, NOW)).toBeNull();
   });
   it("parseDismissed snese poškozená data", () => {
     expect(parseDismissed(null)).toEqual({});
     expect(parseDismissed("nesmysl")).toEqual({});
-    expect(parseDismissed("[1]")).toEqual({});
-    expect(parseDismissed('{"a|a":5,"b":"x"}')).toEqual({ "a|a": 5 });
+    expect(parseDismissed([1])).toEqual({});
+    expect(parseDismissed({ "a|a": 5, b: "x" })).toEqual({ "a|a": 5 });
   });
 });

@@ -509,7 +509,10 @@ export function topSeverity(alerts: Alert[]): AlertSeverity | null {
 
 // ---------------------------------------------------------------- zavřená upozornění
 
-/** Zavřená upozornění: klíč (`alertKey`) → kdy bylo upozornění naposledy aktivní (ms). */
+/**
+ * Zavřená upozornění, sdílená mezi zařízeními (uložená v HA): klíč (`alertKey`) → kdy je někdo zavřel (ms).
+ * Ukládá se jen při zavření a při zapomenutí, ne každou minutu.
+ */
 export type DismissedAlerts = Record<string, number>;
 
 /**
@@ -523,38 +526,38 @@ export function alertKey(a: Pick<Alert, "id" | "title">): string {
   return `${a.id}|${a.title}`;
 }
 
-/**
- * Rozdělí upozornění na viditelná a zavřená. `next` = zavřená s obnoveným časem posledního výskytu,
- * bez těch, která nejsou aktivní déle než `DISMISS_FORGET_MS`.
- */
-export function splitDismissed(
-  alerts: Alert[],
-  dismissed: DismissedAlerts,
-  now: number,
-): { visible: Alert[]; hidden: Alert[]; next: DismissedAlerts } {
-  const visible: Alert[] = [];
-  const hidden: Alert[] = [];
-  const next: DismissedAlerts = {};
-  for (const a of alerts) {
-    const k = alertKey(a);
-    if (k in dismissed) {
-      hidden.push(a);
-      next[k] = now;
-    } else visible.push(a);
-  }
-  for (const [k, t] of Object.entries(dismissed)) {
-    if (!(k in next) && now - t < DISMISS_FORGET_MS) next[k] = t;
-  }
-  return { visible, hidden, next };
+/** Odfiltruje zavřená upozornění. */
+export function visibleAlerts(alerts: Alert[], dismissed: DismissedAlerts): Alert[] {
+  return alerts.filter((a) => !(alertKey(a) in dismissed));
 }
 
-/** Načte zavřená upozornění z uloženého JSON (poškozená data → prázdné). */
-export function parseDismissed(raw: string | null): DismissedAlerts {
-  try {
-    const v: unknown = JSON.parse(raw ?? "{}");
-    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
-    return Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === "number" && Number.isFinite(t))) as DismissedAlerts;
-  } catch {
-    return {};
+/**
+ * Zapomene zavřená upozornění, která nejsou aktivní déle než `DISMISS_FORGET_MS`.
+ * `lastSeen` (klíč → kdy bylo naposledy aktivní na tomto zařízení) se tu aktualizuje;
+ * `since` = od kdy zařízení sleduje (po startu se tedy 30 min nic nezapomíná).
+ * Vrací nový seznam, nebo null, když se nic nemění (není co ukládat).
+ */
+export function pruneDismissed(
+  dismissed: DismissedAlerts,
+  activeKeys: ReadonlySet<string>,
+  lastSeen: Map<string, number>,
+  since: number,
+  now: number,
+): DismissedAlerts | null {
+  for (const k of [...lastSeen.keys()]) if (!(k in dismissed)) lastSeen.delete(k);
+  const next: DismissedAlerts = {};
+  let changed = false;
+  for (const [k, t] of Object.entries(dismissed)) {
+    if (activeKeys.has(k)) lastSeen.set(k, now);
+    const last = Math.max(t, lastSeen.get(k) ?? since);
+    if (now - last >= DISMISS_FORGET_MS) changed = true;
+    else next[k] = t;
   }
+  return changed ? next : null;
+}
+
+/** Zavřená upozornění z uložených dat (poškozená data → prázdné). */
+export function parseDismissed(v: unknown): DismissedAlerts {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+  return Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === "number" && Number.isFinite(t))) as DismissedAlerts;
 }

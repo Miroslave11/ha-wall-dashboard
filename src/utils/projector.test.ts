@@ -1,33 +1,30 @@
 import { describe, expect, it } from "vitest";
 import type { ProjectorConfig } from "../config/types";
-import { beamMotes, beamPoints, isProjectorOn, screenCenter, screenLength } from "./projector";
+import { glowPath, isProjectorOn, screenCenter, screenLength } from "./projector";
 
-const p: ProjectorConfig = { entity: "switch.zapni_kino", x: 400, y: 70, screen: { x1: 636, y1: 10, x2: 636, y2: 130 } };
+const p: ProjectorConfig = { entity: "switch.zapni_kino", x: 612, y: 70, screen: { x1: 630, y1: 25, x2: 630, y2: 115 } };
 
-describe("projektor", () => {
-  it("promítá jen ve stavu on", () => {
+describe("domácí kino (televize)", () => {
+  it("běží jen ve stavu on", () => {
     expect(isProjectorOn("on")).toBe(true);
     expect(isProjectorOn("off")).toBe(false);
     expect(isProjectorOn("unavailable")).toBe(false);
     expect(isProjectorOn(undefined)).toBe(false);
   });
 
-  it("paprsek vede z projektoru na oba konce plátna", () => {
-    expect(beamPoints(p)).toBe("400,70 636,10 636,130");
+  it("střed a délka obrazovky", () => {
+    expect(screenCenter(p)).toEqual({ x: 630, y: 70 });
+    expect(screenLength(p)).toBe(90);
   });
 
-  it("střed a délka plátna", () => {
-    expect(screenCenter(p)).toEqual({ x: 636, y: 70 });
-    expect(screenLength(p)).toBe(120);
+  it("záře vede podél obrazovky a míří na stranu tlačítka", () => {
+    // obrazovka shora dolů, tlačítko vlevo → oblouk proti směru hodin (sweep 0)
+    expect(glowPath(p, 45, 80)).toBe("M630 25A45 80 90 0 0 630 115Z");
+    // tlačítko vpravo → opačný směr oblouku
+    expect(glowPath({ ...p, x: 650 }, 45, 80)).toBe("M630 25A45 80 90 0 1 630 115Z");
   });
 
-  it("zrnka prachu leží uvnitř paprsku", () => {
-    for (const m of beamMotes(p)) {
-      expect(m.x).toBeGreaterThan(p.x);
-      expect(m.x).toBeLessThan(636);
-      // šířka paprsku v místě m.x
-      const half = (60 * (m.x - p.x)) / (636 - p.x);
-      expect(Math.abs(m.y - 70)).toBeLessThanOrEqual(half + 1e-9);
-    }
+  it("širší záře přesahuje obrazovku na obě strany", () => {
+    expect(glowPath(p, 70, 150)).toBe("M630 0A70 150 90 0 0 630 140Z");
   });
 });

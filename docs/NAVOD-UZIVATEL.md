@@ -60,9 +60,9 @@ Připojení ke skutečnému Home Assistantu:
 └──────┴──────────────────────────────┴────────────────┘
 ```
 
-**Menu vlevo:** Domů, Zahrádka, Topení, Žaluzie, Kamery, Rámeček (spustí fotorámeček hned)
+**Menu vlevo:** Domů, Zahrádka, Žaluzie, Kamery, Rámeček (spustí fotorámeček hned)
 a dole Nastavení. Stránka Žaluzie se teprve připravuje. Vysavač se ovládá z karty na stránce Domů,
-radar je v detailu počasí.
+radar je v detailu počasí a topení ikonou plamínku v místnosti.
 
 **Horní lišta:**
 
@@ -70,7 +70,7 @@ radar je v detailu počasí.
 |---|---|
 | Hodiny a datum | |
 | Východ / západ slunce | ukazuje nejbližší z nich. Klepnutím se otevře okno **Slunce**: dráha slunce po obloze dnes (svítící tečka = kde je slunce právě teď, barvy = den, zlatá hodinka, soumraky, noc), časy svítání, východu, poledne, západu a soumraku a pod tím délka dne během roku (dnešek, změna proti včerejšku, kdy bude slunovrat). Zavírá se křížkem, klepnutím vedle okna nebo klávesou Esc |
-| Upozornění | počet věcí, které chtějí pozornost (viz níže). Barva podle nejvážnějšího: červená = výpadek internetu, porucha; oranžová = otevřené okno, slabá baterie, nedostupné zařízení; modrá = informace (hotová myčka, připomínky, počasí). Klepnutím se ukáže seznam s podrobnostmi, zavře se klepnutím vedle nebo sám po 20 s. Křížkem u položky se jednotlivé upozornění zavře (skryje): zmizí ze seznamu i z počtu, dokud trvá. Když pomine a později nastane znovu, ukáže se zase. Zavřená jdou vrátit tlačítkem **Znovu zobrazit zavřená** dole v seznamu. „Vše v pořádku“ = nic se neděje (nebo je vše zavřené) |
+| Upozornění | počet věcí, které chtějí pozornost (viz níže). Barva podle nejvážnějšího: červená = výpadek internetu, porucha; oranžová = otevřené okno, slabá baterie, nedostupné zařízení; modrá = informace (hotová myčka, připomínky, počasí). Klepnutím se ukáže seznam s podrobnostmi, zavře se klepnutím vedle nebo sám po 20 s. Křížkem u položky se jednotlivé upozornění zavře: zmizí ze seznamu i z počtu, dokud trvá, a to na všech zařízeních přihlášených stejným uživatelem HA (tablet, telefon, počítač). Zpět ho vrátit nejde. Když pomine (aspoň na půl hodiny) a později nastane znovu, ukáže se zase. „Vše v pořádku“ = nic se neděje (nebo je vše zavřené) |
 | Home Assistant – Odpojeno | spojení s HA vypadlo. Dashboard se připojí sám, jakmile je HA zase dostupný |
 
 **Co se v Upozorněních hlásí** (co z toho se hlídá, se nastavuje v Nastavení → Upozornění):
@@ -99,9 +99,11 @@ radar je v detailu počasí.
 - **Pohyb**: v místnosti s pohybovým čidlem se při pohybu ukáže značka „Pohyb“.
 - **Teplota a vlhkost** v místnosti: klepnutím se otevře graf historie.
 - **Topení**: místnost s hlavicí má dole ikonu plamínku s nastavenou teplotou (oranžová = právě topí,
-  „Vyp.“ = hlavice vypnutá). Klepnutím se otevře ovladač hlavice, stejný jako na stránce Topení. Hlavice se
+  „Vyp.“ = hlavice vypnutá). Klepnutím se otevře ovladač hlavice (viz [Topení](#topení)). Hlavice se
   místnosti přiřazuje v Nastavení → Místnosti → Topení.
-- **Domácí kino**: klepnutím na projektor se zapne nebo vypne.
+- **Domácí kino**: klepnutím na ikonu televize se zapne nebo vypne. Zapnutá televize září do obýváku
+  a světlo mění barvu a jas jako při sledování filmu. **Dlouhým stiskem** na ikonu televize se otevře
+  přehrávač (viz [Právě hraje](#právě-hraje-spotify-na-televizi)).
 - **Vysavač**: při úklidu se po půdorysu pohybuje tečka. Se senzory polohy ukazuje, ve které části
   místnosti vysavač je. Bez nich je to jen animace.
 
@@ -130,11 +132,27 @@ Panel zavřete křížkem nebo klepnutím mimo něj.
   Mapa je skutečná mapa vysavače (s tečkou, kde právě je); bez ní se ukáže schematický půdorys. Dál tam jsou **Uklidit vše**, **Do doku**
   (za běhu úklidu) a **Najít vysavač** (vysavač se ozve). Výběr místností funguje, jen když jsou místnosti vysavače
   spárované s půdorysem (`vacuum.roomMap`) a vysavač má uloženou mapu rozdělenou na místnosti.
+- **Právě hraje**: když na televizi něco hraje nebo je pozastavené (třeba Spotify), ukáže se pod vysavačem obal alba,
+  skladba a interpret (pohyblivé sloupečky = hraje) a tlačítko pauzy. Klepnutím na skladbu se otevře přehrávač.
+
+### Právě hraje (Spotify na televizi)
+
+Přehrávač se otevře klepnutím na kartu Právě hraje nebo dlouhým stiskem na ikonu televize v půdorysu:
+
+- Velký obal alba, název skladby, interpret a album.
+- **Průběh skladby**: posunutím prstu po pruhu se přeskočí v rámci skladby (po puštění prstu).
+- **Předchozí skladba / Přehrát a pozastavit / Další skladba**. Tlačítko po klepnutí krátce pulzuje, dokud televize
+  povel nepotvrdí (obvykle do vteřiny). Přeskočení skladby trvá chvilku i v samotném Spotify.
+- **Hlasitost**: posuvník a vedle něj tlačítko ztlumení.
+- **Oblíbené playlisty**: tlačítka dole. Pustí playlist na televizi (potřebuje Music Assistant se Spotify).
+
+Panel nabízí jen to, co přehrávač televize umí. Když televize nic nehraje, napíše to a nabídne playlisty.
+Přehrávač a playlisty se nastavují v Nastavení → Ostatní entity → Televize a hudba.
 
 ## Topení
 
-Stejný ovladač jako tady se otevře i klepnutím na ikonu plamínku v místnosti na stránce Domů.
-Pro každou termohlavici je jedna karta:
+Ovladač termohlavice se otevře klepnutím na ikonu plamínku v místnosti na stránce Domů
+(samostatná stránka Topení v menu není). Ovladač obsahuje:
 
 - **Kruhový ovladač**: velké číslo je nastavená (cílová) teplota, menší údaj aktuální teplota v místnosti.
   Teplotu změníte tažením prstu po kruhu nebo tlačítky − a +. Když hlavice topí, ovladač se barevně zvýrazní.
@@ -205,8 +223,8 @@ jen do prohlížeče.
 **Kde jsou data a jak o ně nepřijít:**
 - Nastavení z aplikace je v Home Assistantu u uživatele, pod kterým je tablet přihlášený, a je i v zálohách HA.
   Nový nebo vymazaný tablet se po přihlášení stejným uživatelem nastaví sám.
-- V tabletu (v prohlížeči) zůstává jen adresa HA, přihlášení a zavřená upozornění.
-- Půdorys (rozměry místností), stránka Topení, radar a zdroj fotek jsou v souboru `config.local.json` na serveru.
+- V tabletu (v prohlížeči) zůstává jen adresa HA a přihlášení. Zavřená upozornění jsou také v HA u uživatele.
+- Půdorys (rozměry místností), seznam hlavic topení (`heating`), radar a zdroj fotek jsou v souboru `config.local.json` na serveru.
 - Pro jistotu si stáhněte **zálohu nastavení** do souboru (Nastavení → Připojení), hlavně před většími změnami.
 
 ### Připojení
@@ -239,7 +257,8 @@ Entity se vybírají ze seznamu s vyhledáváním. Entity z vybrané oblasti jso
 ### Ostatní entity
 
 Slunce v horní liště, předpověď počasí, grafy teplot (na hlavní stránce
-jsou první dva), vysavač včetně polohy v půdorysu, scény a **Zahrádka**: truhlíky a záhony (název, druh,
+jsou první dva), vysavač včetně polohy v půdorysu, **Televize a hudba** (přehrávač televize, přehrávač pro playlisty
+z Music Assistantu a oblíbené playlisty s odkazem ze Spotify), scény a **Zahrádka**: truhlíky a záhony (název, druh,
 ventil, spínač automatiky), hlavní vypínač automatického zalévání, postupné zalévání a popisek stavby.
 
 ### Upozornění
@@ -295,6 +314,8 @@ verzi zkontrolovat v **Nastavení → Aplikace**.
 | Tablet je pomalý, animace trhají | Přidejte na konec adresy `?lowpower` (vypne rozostření skla). |
 | Fotky se nezobrazují | Fotorámeček neumí HEIC ani video. U Immiche zkontrolujte název alba v konfiguraci. |
 | Radar nebo kamery nejdou | Potřebují internet. |
+| Karta Právě hraje se neukazuje | Ukazuje se, jen když na televizi něco hraje nebo je pozastavené. Zkontrolujte přehrávač v Nastavení → Ostatní entity → Televize a hudba. |
+| Playlist se nespustí | Playlisty jdou přes Music Assistant se Spotify (obvykle potřebuje Spotify Premium). Zkontrolujte odkaz na playlist a přehrávač pro playlisty. |
 
 ### Doporučené nastavení Fully Kiosk Browseru
 
