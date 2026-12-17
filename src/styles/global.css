@@ -4964,6 +4964,31 @@ p.form-error {
   color: var(--text-3);
 }
 
+/* Tlačítko Automaticky vedle polí polohy ikony topení */
+.heat-pos-auto {
+  align-self: end;
+  justify-content: center;
+}
+
+/* Dotaz při odchodu z Nastavení s neuloženými změnami */
+.leave-modal {
+  width: min(520px, 100%);
+  gap: 14px;
+}
+
+.leave-text {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+/* Ikona topení na poloze zadané v Nastavení (heaterPos = střed ikony) */
+.room-heat--placed {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+}
+
 /* Karta hlavice v okně (z půdorysu): bez skla, neprůhledné pozadí jako ostatní okna */
 .heater--modal {
   width: 420px;

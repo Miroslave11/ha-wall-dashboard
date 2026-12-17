@@ -80,6 +80,19 @@ export function RoomTile({
     ...passageMask(passageHoles(room, passages)),
   } as CSSProperties;
 
+  const heaterButton = room.heater && (
+    <button
+      type="button"
+      className={`room-heat${heatingNow ? " room-heat--on" : ""}${heaterOff ? " room-heat--off" : ""}${room.heaterPos ? " room-heat--placed" : ""}`}
+      style={room.heaterPos ? { left: room.heaterPos.x - ox, top: room.heaterPos.y - oy } : undefined}
+      onClick={() => onHeater?.(room)}
+      aria-label={`${room.name}: topení${heaterTarget !== undefined && !heaterOff ? ` nastaveno na ${formatNumber(heaterTarget)} °C` : heater?.state === "off" ? " vypnuto" : ""}${heatingNow ? ", topí" : ""}, otevřít ovládání`}
+    >
+      <Icon name="flame" size={14} strokeWidth={1.8} />
+      {heaterText}
+    </button>
+  );
+
   return (
     <div
       className={`room${on ? " room--on" : ""}${pos.endsWith("right") ? " room--right" : ""}${pos.startsWith("bottom") ? " room--bottom" : ""}${pos === "center" ? " room--center" : ""}${hasLights && !hasFixtures ? " room--bulb" : ""}`}
@@ -146,17 +159,7 @@ export function RoomTile({
             {Math.round(led.b * 100)} %
           </button>
         )}
-        {room.heater && (
-          <button
-            type="button"
-            className={`room-heat${heatingNow ? " room-heat--on" : ""}${heaterOff ? " room-heat--off" : ""}`}
-            onClick={() => onHeater?.(room)}
-            aria-label={`${room.name}: topení${heaterTarget !== undefined && !heaterOff ? ` nastaveno na ${formatNumber(heaterTarget)} °C` : heater?.state === "off" ? " vypnuto" : ""}${heatingNow ? ", topí" : ""}, otevřít ovládání`}
-          >
-            <Icon name="flame" size={14} strokeWidth={1.8} />
-            {heaterText}
-          </button>
-        )}
+        {!room.heaterPos && heaterButton}
         {motion && (
           <span className="motion" title="Pohyb">
             <span className="motion-dot" />
@@ -164,6 +167,8 @@ export function RoomTile({
           </span>
         )}
       </span>
+      {/* Ikona topení na zadané poloze (`heaterPos`), jinak je ve stavovém řádku */}
+      {room.heaterPos && heaterButton}
       {/* Teplota a vlhkost pod sebou v pravém dolním rohu */}
       {!outside && <RoomClimate room={room} onHistory={onHistory} corner />}
     </div>

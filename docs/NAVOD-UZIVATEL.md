@@ -100,7 +100,7 @@ radar je v detailu počasí a topení ikonou plamínku v místnosti.
 - **Teplota a vlhkost** v místnosti: klepnutím se otevře graf historie.
 - **Topení**: místnost s hlavicí má dole ikonu plamínku s nastavenou teplotou (oranžová = právě topí,
   „Vyp.“ = hlavice vypnutá). Klepnutím se otevře ovladač hlavice (viz [Topení](#topení)). Hlavice se
-  místnosti přiřazuje v Nastavení → Místnosti → Topení.
+  místnosti přiřazuje v Nastavení → Místnosti → Topení, tam jde ikonu i přesunout (Poloha ikony topení).
 - **Domácí kino**: klepnutím na ikonu televize se zapne nebo vypne. Zapnutá televize září do obýváku
   a světlo mění barvu a jas jako při sledování filmu. **Dlouhým stiskem** na ikonu televize se otevře
   přehrávač (viz [Právě hraje](#právě-hraje-spotify-na-televizi)).
@@ -240,7 +240,8 @@ a vpravo se přepíná na další. Snímky se samy obnovují. Když kamera nejde
 Nastavení má vlevo sekce. Změny v sekcích Místnosti, Ostatní entity, Webkamery a Fotorámeček se projeví
 až po klepnutí na **Uložit** (dokud nejsou uložené, svítí „Neuložené změny“). Ukládají se přímo do Home
 Assistantu k přihlášenému uživateli, takže je po přeinstalaci tabletu nenastavujete znovu. V demu se ukládají
-jen do prohlížeče.
+jen do prohlížeče. Když z Nastavení odejdete s neuloženými změnami (menu vlevo, rámeček), aplikace se zeptá:
+**Uložit**, **Zahodit změny**, nebo **Zůstat v Nastavení**.
 
 **Kde jsou data a jak o ně nepřijít:**
 - Nastavení z aplikace je v Home Assistantu u uživatele, pod kterým je tablet přihlášený, a je i v zálohách HA.
@@ -270,8 +271,11 @@ Vlevo seznam místností, vpravo podrobnosti vybrané místnosti:
 - **Název**, **Oblast v Home Assistantu**. Tlačítko **Doplnit z oblasti** samo najde světla a čidla z oblasti HA.
 - **Světla** (ikona žárovky přepne všechna), **Další světla** (jen se započítají do jasu místnosti).
 - **Teplota**, **Vlhkost**, **Pohybové čidlo**, **Topení** (hlavice: v místnosti se ukáže ikona plamínku, která otevře její ovladač).
+- **Poloha ikony topení**: Poloha X a Y středu ikony v souřadnicích celého půdorysu (jako u svítidel; pod poli je napsané,
+  na jakých souřadnicích místnost leží). Prázdná pole nebo tlačítko **Automaticky** = ikona je dole vedle názvu a teploty.
 - Svítidla a LED pásky v půdorysu (u pásku poloha, délka a jestli je svislý), poloha názvu a teploty, skrytí názvu.
-- **Poloha v půdorysu (pokročilé)**: souřadnice a velikost místnosti.
+- **Poloha místnosti v půdorysu (pokročilé)**: kde místnost leží a jak je velká. U místností z konfiguračního souboru
+  jen pro informaci (mění se v souboru `config.local.json` na serveru), u nově přidané místnosti jde upravit.
 - **Nová místnost**, **Smazat místnost**.
 
 Entity se vybírají ze seznamu s vyhledáváním. Entity z vybrané oblasti jsou nahoře.

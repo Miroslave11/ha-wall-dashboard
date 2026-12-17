@@ -55,6 +55,16 @@ describe("validateConfig", () => {
     expect(errs.some((e) => e.includes("length"))).toBe(true);
     expect(errs.some((e) => e.includes("mimo místnost"))).toBe(true);
   });
+  it("hlídá polohu ikony topení: čísla uvnitř místnosti", () => {
+    const room = (heaterPos: unknown) =>
+      deepMerge(base(), {
+        floorplan: { rooms: [{ id: "l", name: "L", x: 100, y: 0, w: 200, h: 300, lights: [], heater: "climate.l", heaterPos }] },
+      });
+    expect(validateConfig(room({ x: 150, y: 40 }))).toEqual([]);
+    expect(validateConfig(room({ x: 20, y: 40 })).some((e) => e.includes("ikona topení leží mimo místnost"))).toBe(true);
+    expect(validateConfig(room({ x: "a", y: 40 })).some((e) => e.includes("poloha ikony topení"))).toBe(true);
+  });
+
   it("hlídá volby zobrazení fotek", () => {
     const pf = (photoFrame: unknown) => validateConfig(deepMerge(base(), { photoFrame }));
     expect(pf({ portrait: "pair", landscape: "black", kenBurns: "off" })).toEqual([]);

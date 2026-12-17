@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { DashboardConfig } from "./config/types";
 import { HassProvider, useConfig, useHass } from "./ha/HassContext";
 import { roomBrightness } from "./ha/actions";
@@ -15,7 +15,7 @@ import { Icon } from "./components/Icon";
 import { NavRail, type PageId } from "./components/NavRail";
 import { PhotoFrame } from "./components/PhotoFrame";
 import { PlaceholderPage } from "./components/PlaceholderPage";
-import { SettingsPage } from "./components/SettingsPage";
+import { SettingsPage, type SettingsGuard } from "./components/SettingsPage";
 import { Stage } from "./components/Stage";
 import { TopBar } from "./components/TopBar";
 
@@ -34,6 +34,25 @@ function Dashboard() {
   const startPhotoFrame = () => {
     setPage("home");
     start();
+  };
+
+  // Odchod z Nastavení s neuloženými změnami: nejdřív se zeptat (Uložit / Zahodit / Zůstat)
+  const settingsGuard = useRef<SettingsGuard | null>(null);
+  const [leaveTo, setLeaveTo] = useState<PageId | "frame" | null>(null);
+  const [leaveBusy, setLeaveBusy] = useState(false);
+  const go = (to: PageId | "frame") => (to === "frame" ? startPhotoFrame() : setPage(to));
+  const navigate = (to: PageId | "frame") => {
+    if (page === "settings" && to !== "settings" && settingsGuard.current?.dirty) setLeaveTo(to);
+    else go(to);
+  };
+  const leaveSave = async () => {
+    if (!leaveTo || !settingsGuard.current) return;
+    setLeaveBusy(true);
+    const ok = await settingsGuard.current.save();
+    setLeaveBusy(false);
+    const to = leaveTo;
+    setLeaveTo(null);
+    if (ok) go(to);
   };
 
   // Po návratu z fotorámečku vždy zpět na hlavní stránku
@@ -83,11 +102,11 @@ function Dashboard() {
     <Stage width={cfg.stage.width} height={cfg.stage.height}>
       <div className="app" style={themeVars}>
         <div className="ambient" style={{ opacity: ambient }} aria-hidden="true" />
-        <NavRail page={page} onNavigate={setPage} onPhotoFrame={cfg.photoFrame.enabled ? startPhotoFrame : undefined} />
+        <NavRail page={page} onNavigate={navigate} onPhotoFrame={cfg.photoFrame.enabled ? () => navigate("frame") : undefined} />
         <main className="main">
           <TopBar now={now} />
           {page === "home" && <HomePage />}
-          {page === "settings" && <SettingsPage onPhotoFrame={startPhotoFrame} />}
+          {page === "settings" && <SettingsPage onPhotoFrame={() => navigate("frame")} guard={settingsGuard} />}
           {page === "radar" && (
             <Suspense fallback={null}>
               <RadarPage />
@@ -98,6 +117,36 @@ function Dashboard() {
           {page === "cameras" && <CamerasPage />}
           {page !== "home" && page !== "settings" && page !== "radar" && page !== "heating" && page !== "garden" && page !== "cameras" && <PlaceholderPage page={page} />}
         </main>
+        {leaveTo && (
+          <div className="chart-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="leave-title" onClick={() => !leaveBusy && setLeaveTo(null)}>
+            <div className="chart-modal leave-modal" onClick={(e) => e.stopPropagation()}>
+              <h2 id="leave-title" className="chart-title">
+                Neuložené změny v Nastavení
+              </h2>
+              <p className="leave-text">Změny, které jste v Nastavení udělali, ještě nejsou uložené. Co s nimi?</p>
+              <div className="btn-row">
+                <button type="button" className="btn-pill btn-pill--primary" disabled={leaveBusy} onClick={leaveSave}>
+                  <Icon name="check" size={18} /> {leaveBusy ? "Ukládám…" : "Uložit"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-pill"
+                  disabled={leaveBusy}
+                  onClick={() => {
+                    const to = leaveTo;
+                    setLeaveTo(null);
+                    go(to);
+                  }}
+                >
+                  Zahodit změny
+                </button>
+                <button type="button" className="btn-pill" disabled={leaveBusy} onClick={() => setLeaveTo(null)}>
+                  Zůstat v Nastavení
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {cfg.photoFrame.enabled && <PhotoFrame active={idle} onWake={onWake} now={now} />}
       </div>
     </Stage>

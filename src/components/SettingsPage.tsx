@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { getStoredHassUrl } from "../config/connection";
 import type { UserSettings } from "../config/types";
 import { parseSettingsFile, serializeSettingsFile, settingsFileName } from "../config/settingsFile";
@@ -36,7 +36,14 @@ const TABS: Array<{ id: Tab; label: string }> = [
 /** Záložky bez vlastního uložení (nezobrazují lištu Uložit / Zahodit). */
 const NO_SAVE: Tab[] = ["connection", "app"];
 
-export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
+/** Stav Nastavení pro aplikaci: neuložené změny a jejich uložení (varování při odchodu z Nastavení). */
+export interface SettingsGuard {
+  dirty: boolean;
+  /** Uloží rozpracované změny; false = chyba (zůstane se v Nastavení, chyby jsou vidět). */
+  save: () => Promise<boolean>;
+}
+
+export function SettingsPage({ onPhotoFrame, guard }: { onPhotoFrame: () => void; guard?: MutableRefObject<SettingsGuard | null> }) {
   const { client, config, fileConfig, userSettings, saveUserSettings } = useHass();
   const [tab, setTab] = useState<Tab>(client?.isDemo ? "connection" : "rooms");
   const saved = useMemo(() => extractUserSettings(config), [config]);
@@ -65,13 +72,26 @@ export function SettingsPage({ onPhotoFrame }: { onPhotoFrame: () => void }) {
     setNotice(null);
   };
 
-  const onSave = async () => {
+  const onSave = async (): Promise<boolean> => {
     setBusy(true);
     const errs = await saveUserSettings(draft);
     setBusy(false);
     setErrors(errs);
     if (!errs.length) setNotice(client?.isDemo ? "Uloženo (v demu do tohoto prohlížeče)." : "Uloženo do Home Assistantu.");
+    return !errs.length;
   };
+
+  // aplikace se před odchodem z Nastavení zeptá, co s neuloženými změnami
+  useEffect(() => {
+    if (!guard) return;
+    guard.current = { dirty, save: onSave };
+  });
+  useEffect(() => {
+    if (!guard) return;
+    return () => {
+      guard.current = null;
+    };
+  }, [guard]);
 
   const onReset = async () => {
     setBusy(true);

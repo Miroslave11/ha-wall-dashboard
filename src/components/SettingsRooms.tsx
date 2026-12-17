@@ -105,7 +105,9 @@ function RoomEditor({
   onChange: (fn: (r: RoomConfig) => void) => void;
   onDelete: () => void;
 }) {
-  const { entities } = useHass();
+  const { entities, fileConfig } = useHass();
+  /** Poloha a velikost místnosti ze souboru se v aplikaci neukládá (platí vždy ta ze souboru), jen u nové místnosti. */
+  const geometryFromFile = fileConfig.floorplan.rooms.some((r) => r.id === room.id);
   /** Každá úprava místnosti: svítidla v půdorysu musí zůstat i mezi jejími světly (např. po změně entity jiného svítidla). */
   const onChange = (fn: (r: RoomConfig) => void) =>
     onChangeRoom((r) => {
@@ -139,6 +141,30 @@ function RoomEditor({
     });
     setFillMsg(found ? `Doplněno ${found} entit z oblasti.` : "V této oblasti jsem nenašel světla ani čidla.");
   };
+
+  /** Souřadnice ikony topení; prázdné pole = automaticky, druhá souřadnice se doplní na střed místnosti. */
+  const heatNum = (key: "x" | "y", label: string) => (
+    <label className="field field--num">
+      <span className="field-label">{label}</span>
+      <input
+        className="input"
+        type="number"
+        inputMode="numeric"
+        placeholder="auto"
+        value={room.heaterPos?.[key] ?? ""}
+        onChange={(e) => {
+          const raw = e.target.value;
+          if (raw === "") return onChange((r) => void delete r.heaterPos);
+          const v = Number(raw);
+          if (!Number.isFinite(v)) return;
+          onChange((r) => {
+            const pos = r.heaterPos ?? { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) };
+            r.heaterPos = { ...pos, [key]: v };
+          });
+        }}
+      />
+    </label>
+  );
 
   const num = (key: "x" | "y" | "w" | "h", label: string) => (
     <label className="field field--num">
@@ -338,18 +364,46 @@ function RoomEditor({
         filter={f(["climate"])}
         registry={registry}
         value={room.heater}
-        onChange={(v) => onChange((r) => void (v ? (r.heater = v) : delete r.heater))}
+        onChange={(v) => onChange((r) => void (v ? (r.heater = v) : (delete r.heater, delete r.heaterPos)))}
       />
 
-      <details className="advanced">
-        <summary>Poloha v půdorysu (pokročilé)</summary>
-        <p className="hint">Souřadnice v ploše půdorysu (výchozí 640 × 460). Místnosti se mají dotýkat, stěny se kreslí samy.</p>
-        <div className="form-row form-row--4">
-          {num("x", "Vlevo (x)")}
-          {num("y", "Nahoře (y)")}
-          {num("w", "Šířka")}
-          {num("h", "Výška")}
+      {room.heater && (
+        <div className="field">
+          <span className="field-label">Poloha ikony topení</span>
+          <div className="form-row form-row--4">
+            {heatNum("x", "Poloha X")}
+            {heatNum("y", "Poloha Y")}
+            {room.heaterPos && (
+              <button type="button" className="btn-pill heat-pos-auto" onClick={() => onChange((r) => void delete r.heaterPos)}>
+                Automaticky
+              </button>
+            )}
+          </div>
+          <span className="hint">
+            Prázdné = automaticky vedle názvu a teploty. Střed ikony v souřadnicích celého půdorysu (jako u svítidel): {room.name || "místnost"} leží na X{" "}
+            {room.x}–{room.x + room.w}, Y {room.y}–{room.y + room.h}. Po zadání jedné souřadnice se druhá doplní na střed místnosti.
+          </span>
         </div>
+      )}
+
+      <details className="advanced">
+        <summary>Poloha místnosti v půdorysu (pokročilé)</summary>
+        {geometryFromFile ? (
+          <p className="hint">
+            {room.name || "Místnost"} leží na X {room.x}–{room.x + room.w}, Y {room.y}–{room.y + room.h} (šířka {room.w}, výška {room.h}). Poloha a velikost
+            místností z konfiguračního souboru se mění jen v něm (<code>config.local.json</code>, <code>floorplan.rooms</code>), v aplikaci je jen pro informaci.
+          </p>
+        ) : (
+          <>
+            <p className="hint">Souřadnice v ploše půdorysu (výchozí 640 × 460). Místnosti se mají dotýkat, stěny se kreslí samy.</p>
+            <div className="form-row form-row--4">
+              {num("x", "Vlevo (x)")}
+              {num("y", "Nahoře (y)")}
+              {num("w", "Šířka")}
+              {num("h", "Výška")}
+            </div>
+          </>
+        )}
       </details>
 
       <div className="btn-row">

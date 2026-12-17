@@ -64,6 +64,13 @@ export function validateConfig(cfg: DashboardConfig): string[] {
     if (r.x < 0 || r.y < 0 || r.x + r.w > cfg.floorplan.width || r.y + r.h > cfg.floorplan.height) {
       errors.push(`Místnost ${r.id} přesahuje plochu půdorysu ${cfg.floorplan.width}×${cfg.floorplan.height}`);
     }
+    if (r.heaterPos) {
+      const { x, y } = r.heaterPos;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) errors.push(`Místnost ${r.name || r.id}: poloha ikony topení musí mít čísla x a y`);
+      else if (x < r.x || y < r.y || x > r.x + r.w || y > r.y + r.h) {
+        errors.push(`Místnost ${r.name || r.id}: ikona topení leží mimo místnost (poloha ${x}, ${y}; místnost je na X ${r.x}–${r.x + r.w}, Y ${r.y}–${r.y + r.h})`);
+      }
+    }
     for (const f of r.fixtures ?? []) {
       if (!f.entity) {
         errors.push(`Místnost ${r.name || r.id}: svítidlo ${f.name ?? ""} nemá vybranou entitu`);

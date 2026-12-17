@@ -42,6 +42,11 @@ export interface RoomConfig {
    */
   heater?: string;
   /**
+   * Poloha ikony topení (střed) v souřadnicích půdorysu, stejných jako x/y místnosti a svítidel.
+   * Bez ní je ikona ve stavovém řádku místnosti (vedle procent LED pásku, podle `labelPos`).
+   */
+  heaterPos?: { x: number; y: number };
+  /**
    * ID oblasti (area) v Home Assistantu, např. "pracovna". Nepovinné – v Nastavení podle ní
    * aplikace nabízí entity této místnosti jako první a umí je doplnit automaticky.
    */
