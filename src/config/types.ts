@@ -373,30 +373,6 @@ export interface AlertsConfig {
   reminders?: Array<{ entity: string; text?: string }>;
 }
 
-/** Oblíbený playlist: tlačítko v panelu Právě hraje. */
-export interface MediaPlaylist {
-  /** Text tlačítka, např. "Ranní pohoda". */
-  name: string;
-  /** Co přehrát: odkaz Spotify ("spotify:playlist:…" nebo https://open.spotify.com/playlist/…) nebo název playlistu v Music Assistantu. */
-  uri: string;
-}
-
-/** Hudba a video na televizi (Spotify): karta Právě hraje a panel s ovládáním, viz `media`. */
-export interface MediaConfig {
-  /** Přehrávač, který se ovládá (pauza, skladby, hlasitost), např. "media_player.televize" (Google Cast televize). */
-  entity: string;
-  /** Název v kartě a panelu, např. "Televize". */
-  name?: string;
-  /**
-   * Přehrávač Music Assistantu pro tutéž televizi (`media_player.*`): playlisty, záložky Hledat, Knihovna a Fronta
-   * v panelu přehrávače. Hudbu spuštěnou přes něj panel i ovládá. Bez něj se playlisty pouští na `entity`
-   * a záložky nejsou.
-   */
-  playlistEntity?: string;
-  /** Oblíbené playlisty jako tlačítka v panelu. */
-  playlists?: MediaPlaylist[];
-}
-
 export interface DashboardConfig {
   hass: HassConnectionConfig;
   /** Vynutí demo režim se simulovanými entitami (vývoj bez HA). */
@@ -441,8 +417,6 @@ export interface DashboardConfig {
   garden?: GardenConfig;
   /** Stránka Kamery: webkamery z internetu (hory, města, svět). */
   webcams?: WebcamConfig[];
-  /** Přehrávač na televizi (Spotify): karta Právě hraje a panel (dlouhý stisk na ikonu televize). */
-  media?: MediaConfig;
   photoFrame: PhotoFrameConfig;
 }
 
@@ -473,6 +447,4 @@ export interface UserSettings {
   webcams?: WebcamConfig[];
   /** Chybí-li (starší uložené nastavení), platí upozornění ze souboru. */
   alerts?: AlertsConfig;
-  /** Chybí-li (starší uložené nastavení), platí přehrávač ze souboru; null = v aplikaci vypnutý. */
-  media?: MediaConfig | null;
 }

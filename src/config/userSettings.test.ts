@@ -141,18 +141,4 @@ describe("userSettings", () => {
     b.rooms[0].lights.push("light.b");
     expect(sameSettings(a, b)).toBe(false);
   });
-
-  it("přehrávač: starší nastavení bez něj → ze souboru, null → vypnutý v aplikaci, jinak z nastavení", () => {
-    const c = { ...cfg(), media: { entity: "media_player.tv", playlists: [{ name: "Ráno", uri: "spotify:playlist:x" }] } };
-    const s = extractUserSettings(c);
-    expect(s.media).toEqual(c.media);
-    const { media: _old, ...older } = s;
-    expect(applyUserSettings(c, older).media).toEqual(c.media);
-    expect(applyUserSettings(c, { ...s, media: null }).media).toBeUndefined();
-    expect(applyUserSettings(c, { ...s, media: { entity: "media_player.jina" } }).media).toEqual({ entity: "media_player.jina" });
-    expect(parseUserSettings({ ...s, media: null })).not.toBeNull();
-    expect(parseUserSettings({ ...s, media: { name: "bez entity" } })).toBeNull();
-    // bez přehrávače v souboru se do nastavení nic neuloží (pozdější přidání do souboru se projeví)
-    expect("media" in JSON.parse(JSON.stringify(extractUserSettings(cfg())))).toBe(false);
-  });
 });

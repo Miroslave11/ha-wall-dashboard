@@ -3,34 +3,10 @@ import type { DashboardConfig, HeaterConfig } from "../config/types";
 import { hsToRgb, isTunable, kelvinToRgb, rgbToHs } from "../utils/lightColor";
 import type { HaArea, HaRegistry } from "../utils/registry";
 import { SUN_ALT, sunDay, sunPosition } from "../utils/sun";
-import { MEDIA_FEATURE } from "../utils/media";
-import { DemoMusicLibrary, type DemoTrack } from "./mockMedia";
-import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint, MediaNode } from "./types";
+import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint } from "./types";
 
 /** Prefix v localStorage pro „uživatelská data HA“ v demo režimu. */
 const DEMO_USER_DATA = "ha-wall-dashboard:demo-user-data:";
-
-/** Přehrávač v demu umí totéž co Google Cast televize (pauza, skladby, hlasitost, posun, play_media). */
-const DEMO_MEDIA_FEATURES = 152511;
-/** Přehrávač Music Assistantu v demu navíc umí procházet, hledat a řadit do fronty. */
-const DEMO_MUSIC_FEATURES = DEMO_MEDIA_FEATURES | MEDIA_FEATURE.BROWSE_MEDIA | MEDIA_FEATURE.SEARCH_MEDIA | MEDIA_FEATURE.MEDIA_ENQUEUE;
-/** Odezva knihovny v demu (ms), ať je vidět načítání. */
-const DEMO_MUSIC_DELAY = 150;
-
-/** Atributy přehrávače pro skladbu `t` z demo knihovny: začíná hrát teď. */
-function trackAttrs(t: DemoTrack) {
-  return {
-    media_content_type: "music",
-    media_content_id: t.id,
-    media_title: t.title,
-    media_artist: t.artist,
-    media_album_name: t.album,
-    media_duration: t.duration,
-    media_position: 0,
-    media_position_updated_at: new Date().toISOString(),
-    entity_picture: t.cover,
-  };
-}
 
 /**
  * Demo klient – simuluje entity podle konfigurace, takže UI jde vyvíjet bez Home Assistantu.
@@ -190,12 +166,6 @@ export class MockHassClient implements HassClient {
   private listeners = new Set<(e: HassEntities) => void>();
   private userDataListeners = new Map<string, Set<(v: unknown) => void>>();
   private timers: number[] = [];
-  /** Hudební knihovna a fronta přehrávače v demu (jen s `media`). */
-  private music?: DemoMusicLibrary;
-  private queue: DemoTrack[] = [];
-  private queueIndex = 0;
-  /** Název playlistu, ze kterého hraje fronta (atribut `media_playlist`). */
-  private queuePlaylist?: string;
   private cfg: DashboardConfig;
 
   constructor(cfg: DashboardConfig) {
@@ -278,77 +248,6 @@ export class MockHassClient implements HassClient {
     }
     if (c.blinds) add(makeEntity(c.blinds.entity, "open", { current_position: 100 }));
     for (const s of c.scenes) if (s.entity) add(makeEntity(s.entity, new Date().toISOString()));
-    this.seedMedia();
-  }
-
-  /**
-   * Přehrávač v demu: televize hraje Spotify (vymyšlené skladby, obal jako barevný čtverec bez internetu),
-   * reaguje na pauzu, skladby, hlasitost, posun i playlisty; po konci skladby přejde na další.
-   */
-  private seedMedia() {
-    const m = this.cfg.media;
-    if (!m) return;
-    this.music = new DemoMusicLibrary(m.playlists);
-    this.queue = this.music.initialQueue();
-    this.queueIndex = 0;
-    this.entities[m.entity] = makeEntity(m.entity, "playing", {
-      friendly_name: m.name ?? "Televize",
-      app_name: "Spotify",
-      supported_features: DEMO_MEDIA_FEATURES,
-      volume_level: 0.25,
-      is_volume_muted: false,
-      ...trackAttrs(this.queue[0]),
-    });
-    if (m.playlistEntity && m.playlistEntity !== m.entity) {
-      this.entities[m.playlistEntity] = makeEntity(m.playlistEntity, "idle", { friendly_name: `${m.name ?? "Televize"} (Music Assistant)`, supported_features: DEMO_MUSIC_FEATURES });
-    }
-    this.timers.push(
-      window.setInterval(() => {
-        const e = this.entities[m.entity];
-        if (e?.state === "playing" && this.mediaPos(m.entity) >= Number(e.attributes.media_duration)) this.mediaTrack(m.entity, 1);
-      }, 2000),
-    );
-  }
-
-  /** Další / předchozí skladba fronty v demu (`step` ±1, na konci fronty znovu od začátku). */
-  private mediaTrack(id: string, step: number) {
-    const n = this.queue.length;
-    if (!n) return;
-    this.queueIndex = (this.queueIndex + step + n) % n;
-    this.set(id, "playing", { ...trackAttrs(this.queue[this.queueIndex]), media_playlist: this.queuePlaylist });
-  }
-
-  /**
-   * `play_media` v demu: položka z knihovny (skladba, album, interpret, playlist) nebo odkaz playlistu z configu.
-   * `enqueue` jako Music Assistant: replace (výchozí) = nová fronta, play = hned a fronta zůstane,
-   * next = zařadit jako další, add = na konec. Hraje vždy hlavní přehrávač (televize).
-   */
-  private mediaPlay(data: Record<string, unknown>) {
-    const main = this.cfg.media?.entity;
-    if (!main || !this.music) return;
-    const { tracks, playlist } = this.music.resolve(String(data.media_content_id ?? ""));
-    if (!tracks.length) return;
-    const mode = String(data.enqueue ?? "replace");
-    const after = this.queueIndex + 1;
-    if (mode === "add") this.queue.push(...tracks);
-    else if (mode === "next") this.queue.splice(after, 0, ...tracks);
-    else if (mode === "play") {
-      this.queue.splice(after, 0, ...tracks);
-      this.mediaTrack(main, 1);
-    } else {
-      this.queue = [...tracks];
-      this.queueIndex = -1;
-      this.queuePlaylist = playlist;
-      this.mediaTrack(main, 1);
-    }
-  }
-
-  /** Pozice ve skladbě k teď (při pauze a posunu se uloží, ať ji karta dopočítává správně). */
-  private mediaPos(id: string): number {
-    const a = this.entities[id]?.attributes ?? {};
-    const pos = typeof a.media_position === "number" ? a.media_position : 0;
-    const at = Date.parse(String(a.media_position_updated_at));
-    return this.entities[id]?.state === "playing" && Number.isFinite(at) ? pos + (Date.now() - at) / 1000 : pos;
   }
 
   /**
@@ -615,33 +514,6 @@ export class MockHassClient implements HassClient {
         case "cover.set_cover_position":
           this.animateCover(id, Number(data.position ?? 0));
           break;
-        case "media_player.media_play":
-          this.set(id, "playing", { media_position: this.mediaPos(id), media_position_updated_at: new Date().toISOString() });
-          break;
-        case "media_player.media_pause":
-          this.set(id, "paused", { media_position: this.mediaPos(id), media_position_updated_at: new Date().toISOString() });
-          break;
-        case "media_player.media_next_track":
-          this.mediaTrack(id, 1);
-          break;
-        case "media_player.media_previous_track":
-          // jako na skutečném přehrávači: po pár sekundách skladby se vrací na její začátek
-          if (this.mediaPos(id) > 3) this.set(id, "playing", { media_position: 0, media_position_updated_at: new Date().toISOString() });
-          else this.mediaTrack(id, -1);
-          break;
-        case "media_player.volume_set":
-          this.set(id, this.entities[id]?.state ?? "playing", { volume_level: Number(data.volume_level), is_volume_muted: false });
-          break;
-        case "media_player.volume_mute":
-          this.set(id, this.entities[id]?.state ?? "playing", { is_volume_muted: data.is_volume_muted === true });
-          break;
-        case "media_player.media_seek":
-          this.set(id, this.entities[id]?.state ?? "playing", { media_position: Number(data.seek_position), media_position_updated_at: new Date().toISOString() });
-          break;
-        case "media_player.play_media":
-          // hudba z Music Assistantu se v demu přehraje na televizi (hlavní přehrávač)
-          this.mediaPlay(data);
-          break;
         default:
           console.info("[demo] neobsloužená služba", key, id, data);
       }
@@ -752,51 +624,6 @@ export class MockHassClient implements HassClient {
       set.delete(listener);
       window.removeEventListener("storage", onStorage);
     };
-  }
-
-  async browseMedia(_entityId: string, contentId?: string, _contentType?: string): Promise<MediaNode> {
-    await new Promise((r) => setTimeout(r, DEMO_MUSIC_DELAY));
-    const node = this.music?.browse(contentId);
-    if (!node) throw new Error(`[demo] neznámá položka ${contentId}`);
-    return node;
-  }
-
-  async searchMedia(_entityId: string, query: string): Promise<MediaNode[]> {
-    await new Promise((r) => setTimeout(r, DEMO_MUSIC_DELAY));
-    return this.music?.search(query) ?? [];
-  }
-
-  /** Služby s odpovědí v demu: jen fronta Music Assistantu (`music_assistant.get_queue`). */
-  async callServiceResponse<T>(domain: string, service: string, data: Record<string, unknown> = {}, target?: { entity_id?: string | string[] }): Promise<T> {
-    const main = this.cfg.media?.entity;
-    const e = main ? this.entities[main] : undefined;
-    if (`${domain}.${service}` !== "music_assistant.get_queue") throw new Error(`[demo] služba ${domain}.${service} nevrací data`);
-    if (!main || !e || !["playing", "paused"].includes(e.state) || !this.queue.length) throw new Error("The player is not playing from a Music Assistant queue");
-    const id = [target?.entity_id ?? main].flat()[0];
-    const item = (t: DemoTrack, i: number) => ({
-      queue_item_id: `demo-q${i}`,
-      name: `${t.artist} - ${t.title}`,
-      duration: t.duration,
-      media_item: { media_type: "track", uri: t.id, name: t.title, version: "", artists: [{ name: t.artist }], album: { name: t.album }, image: t.cover },
-    });
-    const n = this.queue.length;
-    const next = (this.queueIndex + 1) % n;
-    const limit = Number(data.limit);
-    const offset = Number(data.offset ?? 0);
-    const queue: Record<string, unknown> = {
-      queue_id: "demo",
-      active: true,
-      name: this.cfg.media?.name ?? "Televize",
-      items: n,
-      shuffle_enabled: false,
-      repeat_mode: "all",
-      current_index: this.queueIndex,
-      elapsed_time: Math.round(this.mediaPos(main)),
-      current_item: item(this.queue[this.queueIndex], this.queueIndex),
-      next_item: item(this.queue[next], next),
-      ...(limit > 0 ? { queue_items: this.queue.slice(offset, offset + limit).map((t, k) => item(t, offset + k)) } : {}),
-    };
-    return { [id]: queue } as T;
   }
 
   close() {

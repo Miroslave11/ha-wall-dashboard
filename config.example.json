@@ -219,14 +219,6 @@
     "entity": "cover.zaluzie_obyvak",
     "name": "Žaluzie"
   },
-  "media": {
-    "entity": "media_player.televize",
-    "name": "Televize",
-    "playlistEntity": "media_player.televize_music_assistant",
-    "playlists": [
-      { "name": "Ranní pohoda", "uri": "https://open.spotify.com/playlist/ID_PLAYLISTU" }
-    ]
-  },
   "webcams": [
     { "id": "snezka", "name": "Sněžka", "group": "Česko", "type": "image", "url": "https://example.cz/webcam/snezka.jpg", "refreshSec": 60, "source": "provozovatel kamery",
       "place": { "name": "Sněžka", "country": "Česko", "lat": 50.7361, "lon": 15.7398, "elevation": 1603 } },

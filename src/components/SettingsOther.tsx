@@ -17,7 +17,6 @@ const SCENE: EntityFilter = { domains: ["scene", "script"] };
 const SUN: EntityFilter = { domains: ["sun"] };
 const SWITCH: EntityFilter = { domains: ["switch", "input_boolean"] };
 const TRIGGER: EntityFilter = { domains: ["switch", "input_boolean", "button", "input_button", "script"] };
-const MEDIA: EntityFilter = { domains: ["media_player"] };
 
 interface Props {
   draft: UserSettings;
@@ -94,8 +93,6 @@ export function SettingsOther({ draft, update, registry }: Props) {
         {draft.vacuum && <VacuumMapSettings draft={draft} update={update} registry={registry} />}
       </section>
 
-      <MediaSettings draft={draft} update={update} registry={registry} />
-
       <GardenSettings draft={draft} update={update} registry={registry} />
 
       <section className="form-section">
@@ -137,62 +134,6 @@ export function SettingsOther({ draft, update, registry }: Props) {
         <p className="hint">Co se hlásí v čipu Upozornění, se nastavuje v záložce Upozornění.</p>
       </section>
     </div>
-  );
-}
-
-/** Nastavení → Ostatní → Televize a hudba: přehrávač (Spotify na televizi) a oblíbené playlisty. */
-function MediaSettings({ draft, update, registry }: Props) {
-  const m = draft.media ?? undefined;
-  const edit = (fn: (m: NonNullable<UserSettings["media"]>) => void) =>
-    update((d) => {
-      if (d.media) fn(d.media);
-    });
-  return (
-    <section className="form-section">
-      <h2 className="form-section-title">Televize a hudba</h2>
-      <p className="hint">
-        Karta Právě hraje (jen když něco hraje) a přehrávač po dlouhém stisku na ikonu televize. Pro ovládání se hodí přehrávač z
-        integrace Google Cast, pro playlisty přehrávač z Music Assistantu (se Spotify jako zdrojem).
-      </p>
-      <div className="form-row">
-        <EntityField
-          label="Přehrávač (pauza, skladby, hlasitost)"
-          filter={MEDIA}
-          registry={registry}
-          value={m?.entity}
-          onChange={(v) => update((d) => void (d.media = v ? { ...d.media, entity: v } : null))}
-        />
-        {m && (
-          <EntityField
-            label="Music Assistant: playlisty, hledání a knihovna (nepovinné)"
-            filter={MEDIA}
-            registry={registry}
-            value={m.playlistEntity}
-            onChange={(v) => edit((x) => void (v ? (x.playlistEntity = v) : delete x.playlistEntity))}
-          />
-        )}
-      </div>
-      {m && (
-        <>
-          <h3 className="form-subtitle">Oblíbené playlisty</h3>
-          <p className="hint">Odkaz ze Spotify (Sdílet → Kopírovat odkaz na playlist) nebo název playlistu v Music Assistantu.</p>
-          {(m.playlists ?? []).map((p, i) => (
-            <div key={i} className="form-row form-row--item">
-              <label className="field">
-                <span className="field-label">Název tlačítka</span>
-                <input className="input" type="text" value={p.name} onChange={(e) => edit((x) => void (x.playlists![i].name = e.target.value))} />
-              </label>
-              <label className="field">
-                <span className="field-label">Odkaz nebo název playlistu</span>
-                <input className="input" type="text" value={p.uri} placeholder="https://open.spotify.com/playlist/…" onChange={(e) => edit((x) => void (x.playlists![i].uri = e.target.value))} />
-              </label>
-              <RemoveButton label={`Odebrat playlist ${p.name}`} onClick={() => edit((x) => void x.playlists!.splice(i, 1))} />
-            </div>
-          ))}
-          <AddButton label="Přidat playlist" onClick={() => edit((x) => void (x.playlists ??= []).push({ name: "Nový playlist", uri: "" }))} />
-        </>
-      )}
-    </section>
   );
 }
 

@@ -4,14 +4,6 @@ import { DEFAULT_CONFIG, deepMerge } from "../config/loadConfig";
 import { MockHassClient } from "./mockClient";
 import {
   activateScene,
-  mediaMute,
-  mediaNext,
-  mediaPlayItem,
-  mediaPlayPause,
-  mediaPlayPlaylist,
-  mediaQueue,
-  mediaSeek,
-  mediaVolume,
   roomBrightness,
   setHeaterMode,
   setHeaterPreset,
@@ -77,90 +69,6 @@ describe("MockHassClient – projektor", () => {
     await client.callService("homeassistant", "turn_on", {}, { entity_id: "switch.zapni_kino" });
     await flush();
     expect(ents["switch.zapni_kino"].state).toBe("on");
-    client.close();
-  });
-});
-
-describe("MockHassClient – přehrávač na televizi", () => {
-  const mediaCfg = deepMerge(DEFAULT_CONFIG, {
-    demo: true,
-    floorplan: { rooms: [{ id: "r", name: "R", x: 0, y: 0, w: 100, h: 100, lights: ["light.a"] }] },
-    media: {
-      entity: "media_player.tv",
-      playlistEntity: "media_player.tv_ma",
-      playlists: [{ name: "Ráno", uri: "spotify:playlist:rano" }],
-    },
-  });
-
-  it("hraje skladbu a reaguje na pauzu, další skladbu, hlasitost, ztlumení, posun a playlist", async () => {
-    const client = new MockHassClient(mediaCfg);
-    let ents: HassEntities = {};
-    client.subscribeEntities((e) => (ents = e));
-    const tv = () => ents["media_player.tv"];
-    expect(tv().state).toBe("playing");
-    const first = tv().attributes.media_title;
-    expect(typeof first).toBe("string");
-    expect(ents["media_player.tv_ma"].state).toBe("idle");
-
-    await mediaPlayPause(client, "media_player.tv", true);
-    await flush();
-    expect(tv().state).toBe("paused");
-    await mediaPlayPause(client, "media_player.tv", false);
-    await flush();
-    expect(tv().state).toBe("playing");
-
-    await mediaNext(client, "media_player.tv");
-    await flush();
-    expect(tv().attributes.media_title).not.toBe(first);
-
-    await mediaVolume(client, "media_player.tv", 40);
-    await mediaMute(client, "media_player.tv", true);
-    await mediaSeek(client, "media_player.tv", 61.4);
-    await flush();
-    expect(tv().attributes).toMatchObject({ volume_level: 0.4, is_volume_muted: true, media_position: 61 });
-
-    // playlist se pouští na Music Assistantu, v demu ho přehraje televize
-    await mediaPlayPlaylist(client, "media_player.tv_ma", "spotify:playlist:rano");
-    await flush();
-    expect(tv().attributes.media_playlist).toBe("Ráno");
-    client.close();
-  });
-
-  it("knihovna, hledání a fronta jako Music Assistant", async () => {
-    const client = new MockHassClient(mediaCfg);
-    let ents: HassEntities = {};
-    client.subscribeEntities((e) => (ents = e));
-    const tv = () => ents["media_player.tv"];
-
-    const root = await client.browseMedia("media_player.tv_ma");
-    expect(root.children?.map((c) => c.contentId)).toContain("albums");
-    const albums = await client.browseMedia("media_player.tv_ma", "albums", "music_assistant");
-    expect(albums.children?.length).toBeGreaterThan(2);
-    const album = await client.browseMedia("media_player.tv_ma", albums.children![0].contentId, "music");
-    expect(album.children?.every((c) => c.mediaClass === "track")).toBe(true);
-    expect((await client.searchMedia("media_player.tv_ma", "petrin")).map((n) => n.title)).toContain("Jarní vítr - Pod Petřínem");
-
-    // album místo fronty, pak skladba jako další a na konec
-    await mediaPlayItem(client, "media_player.tv_ma", albums.children![0], "replace");
-    await flush();
-    expect(tv().attributes.media_title).toBe(album.children![0].title);
-    const track = (await client.searchMedia("media_player.tv_ma", "Peron"))[0];
-    await mediaPlayItem(client, "media_player.tv_ma", track, "next");
-    let q = await mediaQueue(client, "media_player.tv_ma");
-    expect(q?.current?.title).toBe(album.children![0].title);
-    expect(q?.upcoming[0].title).toBe("Peron 3");
-    expect(q?.count).toBe(album.children!.length + 1);
-
-    await mediaNext(client, "media_player.tv");
-    await flush();
-    expect(tv().attributes.media_title).toBe("Peron 3");
-    await mediaPlayItem(client, "media_player.tv_ma", track, "add");
-    q = await mediaQueue(client, "media_player.tv_ma");
-    expect(q?.upcoming.at(-1)?.title).toBe("Peron 3");
-
-    await mediaPlayPause(client, "media_player.tv", true);
-    await flush();
-    await expect(client.callServiceResponse("light", "turn_on")).rejects.toThrow();
     client.close();
   });
 });

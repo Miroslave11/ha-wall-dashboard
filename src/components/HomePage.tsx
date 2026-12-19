@@ -7,7 +7,6 @@ import { DevicesCard } from "./DevicesCard";
 import { FloorplanCard } from "./FloorplanCard";
 import { HeaterModal } from "./HeaterModal";
 import { HistoryModal, type HistorySpec } from "./HistoryModal";
-import { MediaModal } from "./MediaModal";
 import { LightDetailModal, type LightDetailSpec } from "./LightDetailModal";
 import { VacuumRoomsModal } from "./VacuumRoomsModal";
 import { TempCard } from "./TempCard";
@@ -22,7 +21,6 @@ export function HomePage() {
   const [vacuumOpen, setVacuumOpen] = useState(false);
   const [lights, setLights] = useState<LightDetailSpec | null>(null);
   const [heater, setHeater] = useState<HeaterConfig | null>(null);
-  const [mediaOpen, setMediaOpen] = useState(false);
   const sparks = useHistory(
     cfg.temperatures.map((t) => t.entity),
     cfg.historyHours,
@@ -30,7 +28,7 @@ export function HomePage() {
 
   return (
     <div className="content-row">
-      <FloorplanCard onHistory={setHistory} onLights={setLights} onHeater={(room) => setHeater(heaterForRoom(room, cfg.heating))} onMedia={() => setMediaOpen(true)} />
+      <FloorplanCard onHistory={setHistory} onLights={setLights} onHeater={(room) => setHeater(heaterForRoom(room, cfg.heating))} />
       <div className="side-col">
         <WeatherCard onOpen={() => setWeatherOpen(true)} />
         {cfg.temperatures.length > 0 && (
@@ -46,14 +44,13 @@ export function HomePage() {
             ))}
           </div>
         )}
-        <DevicesCard onOpen={() => setVacuumOpen(true)} onMedia={() => setMediaOpen(true)} />
+        <DevicesCard onOpen={() => setVacuumOpen(true)} />
       </div>
       {history && <HistoryModal spec={history} onClose={() => setHistory(null)} />}
       {weatherOpen && <WeatherDetailModal onClose={() => setWeatherOpen(false)} />}
       {vacuumOpen && <VacuumRoomsModal onClose={() => setVacuumOpen(false)} />}
       {lights && <LightDetailModal spec={lights} onClose={() => setLights(null)} />}
       {heater && <HeaterModal heater={heater} onClose={() => setHeater(null)} />}
-      {mediaOpen && <MediaModal onClose={() => setMediaOpen(false)} />}
     </div>
   );
 }

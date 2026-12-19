@@ -102,15 +102,6 @@
     "roomMap": { "1": "obyvak", "2": "loznice", "3": "pokoj", "4": "wc", "5": "chodba", "6": "koupelna" }
   },
   "blinds": { "entity": "cover.zaluzie_obyvak", "name": "Žaluzie" },
-  "media": {
-    "entity": "media_player.televize",
-    "name": "Televize",
-    "playlistEntity": "media_player.televize_music_assistant",
-    "playlists": [
-      { "name": "Ranní pohoda", "uri": "spotify:playlist:demo-rano" },
-      { "name": "Večer u filmu", "uri": "spotify:playlist:demo-vecer" }
-    ]
-  },
   "garden": {
     "auto": "switch.zalevani_automaticky",
     "sequence": "switch.zalevani_postupne",

@@ -97,14 +97,6 @@ export function validateConfig(cfg: DashboardConfig): string[] {
       errors.push("Projektor: vyplňte čísla x, y a screen { x1, y1, x2, y2 }");
     }
   }
-  const media = cfg.media;
-  if (media) {
-    if (!media.entity?.startsWith("media_player.")) errors.push('Přehrávač: "entity" musí být media_player.*');
-    if (media.playlistEntity && !media.playlistEntity.startsWith("media_player.")) errors.push('Přehrávač: "playlistEntity" musí být media_player.*');
-    for (const p of media.playlists ?? []) {
-      if (!p.name?.trim() || !p.uri?.trim()) errors.push("Přehrávač: playlist potřebuje název (name) i odkaz (uri)");
-    }
-  }
   const vac = cfg.vacuum;
   if (vac) {
     if (vac.positionEntity && !vac.roomsEntity) errors.push("Vysavač: k senzoru polohy vyberte i senzor místností (roomsEntity)");

@@ -24,14 +24,11 @@ export function FloorplanCard({
   onHistory,
   onLights,
   onHeater,
-  onMedia,
 }: {
   onHistory: (spec: HistorySpec) => void;
   onLights: (spec: LightDetailSpec) => void;
   /** Klepnutí na ikonu topení v místnosti. */
   onHeater?: (room: RoomConfig) => void;
-  /** Dlouhý stisk na ikonu televize: panel Právě hraje (jen s `media` v configu). */
-  onMedia?: () => void;
 }) {
   const { client, entities } = useHass();
   const cfg = useConfig();
@@ -136,7 +133,7 @@ export function FloorplanCard({
                   <FixtureControl key={`${r.id}:${f.entity}`} fixture={f} onToggle={onFixture} onDetail={(fx) => onLights({ room: r, focus: fx.entity })} />
                 )),
               )}
-              {floorplan.projector && <TvControl projector={floorplan.projector} onToggle={onProjector} onDetail={cfg.media ? onMedia : undefined} />}
+              {floorplan.projector && <TvControl projector={floorplan.projector} onToggle={onProjector} />}
               <VacuumDot cfg={cfg} />
             </div>
           </div>

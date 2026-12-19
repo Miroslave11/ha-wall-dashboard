@@ -1,7 +1,6 @@
 import { useId } from "react";
 import type { ProjectorConfig } from "../config/types";
 import { useHass } from "../ha/HassContext";
-import { useLongPress } from "../hooks/useLongPress";
 import { glowPath, isProjectorOn, screenCenter, screenLength } from "../utils/projector";
 import { Icon } from "./Icon";
 
@@ -49,24 +48,21 @@ export function TvGlow({ projector, width, height }: { projector: ProjectorConfi
 }
 
 /**
- * Ikona televize jako tlačítko v půdorysu: klepnutím se kino zapne / vypne,
- * dlouhým stiskem (je-li `onDetail`) se otevře přehrávač Právě hraje.
+ * Ikona televize jako tlačítko v půdorysu: klepnutím se kino zapne / vypne.
  */
-export function TvControl({ projector, onToggle, onDetail }: { projector: ProjectorConfig; onToggle: (entity: string) => void; onDetail?: () => void }) {
+export function TvControl({ projector, onToggle }: { projector: ProjectorConfig; onToggle: (entity: string) => void }) {
   const { entities } = useHass();
   const on = isProjectorOn(entities[projector.entity]?.state);
   const label = projector.name ?? String(entities[projector.entity]?.attributes.friendly_name ?? "Domácí kino");
-  const lp = useLongPress(() => onDetail?.());
 
   return (
     <button
       type="button"
       className={`fixture tv-btn${on ? " tv-btn--on" : ""}`}
       style={{ left: projector.x - TOUCH / 2, top: projector.y - TOUCH / 2, width: TOUCH, height: TOUCH }}
-      {...(onDetail ? lp.bind : {})}
-      onClick={lp.click(() => onToggle(projector.entity))}
+      onClick={() => onToggle(projector.entity)}
       aria-pressed={on}
-      aria-label={`${label}, ${on ? "zapnuto" : "vypnuto"}${onDetail ? "; dlouhým stiskem přehrávač" : ""}`}
+      aria-label={`${label}, ${on ? "zapnuto" : "vypnuto"}`}
     >
       <span className="tv-ico" aria-hidden="true">
         <Icon name="tv" size={20} strokeWidth={1.7} />
