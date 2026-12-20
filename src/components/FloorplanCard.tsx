@@ -8,6 +8,7 @@ import type { HistorySpec } from "./HistoryModal";
 import type { LightDetailSpec } from "./LightDetailModal";
 import { PassageLines } from "./PassageLines";
 import { TvControl, TvGlow } from "./Projector";
+import { TreeControl } from "./Tree";
 import { RoomClimate } from "./RoomClimate";
 import { RoomTile } from "./RoomTile";
 import { VacuumDot } from "./VacuumDot";
@@ -63,6 +64,11 @@ export function FloorplanCard({
   const onProjector = (entity: string) => {
     if (!client) return;
     toggleLight(client, entity, entities).catch((e) => console.error("Přepnutí kina selhalo", e));
+  };
+
+  const onTree = (entity: string) => {
+    if (!client) return;
+    toggleLight(client, entity, entities).catch((e) => console.error("Přepnutí stromku selhalo", e));
   };
 
   return (
@@ -134,6 +140,7 @@ export function FloorplanCard({
                 )),
               )}
               {floorplan.projector && <TvControl projector={floorplan.projector} onToggle={onProjector} />}
+              {floorplan.tree && <TreeControl tree={floorplan.tree} onToggle={onTree} />}
               <VacuumDot cfg={cfg} />
             </div>
           </div>

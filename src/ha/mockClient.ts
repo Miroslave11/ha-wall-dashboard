@@ -208,6 +208,8 @@ export class MockHassClient implements HassClient {
     }
     const pj = c.floorplan.projector;
     if (pj && !this.entities[pj.entity]) add(makeEntity(pj.entity, "off", { friendly_name: pj.name ?? "Domácí kino" }));
+    const tree = c.floorplan.tree;
+    if (tree && !this.entities[tree.entity]) add(makeEntity(tree.entity, "on", { friendly_name: tree.name ?? "Vánoční stromek" }));
     for (const h of c.heating ?? []) this.seedHeater(h);
     // zahrádka: druhá zóna právě zalévá (3 min), ostatní ne; automatika zapnutá
     (c.garden?.zones ?? []).forEach((z, i) => {

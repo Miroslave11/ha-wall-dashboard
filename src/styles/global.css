@@ -3356,6 +3356,89 @@ p.form-error {
   }
 }
 
+/* ---------- Vánoční stromek (floorplan.tree) ---------- */
+
+.tree-btn {
+  color: rgba(232, 236, 255, 0.58);
+}
+
+.tree-ico {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  transition: background 0.6s ease, color 0.6s ease;
+}
+
+.tree-btn--on {
+  color: rgb(140, 230, 150);
+}
+
+.tree-btn--on .tree-ico {
+  background: rgba(90, 200, 110, 0.26);
+  color: rgb(190, 255, 195);
+}
+
+/* Záře kolem stromku: jen u rozsvíceného */
+.tree-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.4), rgba(120, 230, 140, 0.14) 45%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.tree-btn--on .tree-glow {
+  opacity: 1;
+}
+
+/* Blikající světýlka na stromku */
+.tree-lights i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tree-lights i:nth-child(1) { left: 20px; top: 16px; background: #ff5a5a; }
+.tree-lights i:nth-child(2) { left: 26px; top: 22px; background: #ffd34d; }
+.tree-lights i:nth-child(3) { left: 14px; top: 26px; background: #6aa8ff; }
+.tree-lights i:nth-child(4) { left: 23px; top: 29px; background: #ff8ad8; }
+
+.tree-btn--on .tree-lights i {
+  box-shadow: 0 0 6px currentColor;
+  animation: tree-twinkle 2.4s ease-in-out infinite;
+}
+
+.tree-btn--on .tree-lights i:nth-child(1) { color: #ff5a5a; animation-delay: 0s; }
+.tree-btn--on .tree-lights i:nth-child(2) { color: #ffd34d; animation-delay: 0.6s; }
+.tree-btn--on .tree-lights i:nth-child(3) { color: #6aa8ff; animation-delay: 1.2s; }
+.tree-btn--on .tree-lights i:nth-child(4) { color: #ff8ad8; animation-delay: 1.8s; }
+
+@keyframes tree-twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-btn--on .tree-lights i {
+    animation: none;
+    opacity: 0.9;
+  }
+}
+
 /* ---------- Průchody mezi místnostmi (floorplan.passages) ---------- */
 
 /* Čárkovaná čára přes otvor ve zdi (samotný otvor se vystřihuje v dlaždicích, viz utils/passages.ts) */

@@ -150,6 +150,7 @@
       }
     ],
     "projector": { "entity": "switch.zapni_kino", "name": "Domácí kino", "x": 612, "y": 69, "screen": { "x1": 630, "y1": 24, "x2": 630, "y2": 114 } },
+    "tree": { "entity": "switch.zasuvka_stromek", "name": "Vánoční stromek", "x": 590, "y": 180 },
     "passages": [ { "x": 300, "y": 195, "length": 40 }, { "x": 210, "y": 342, "length": 40 }, { "x": 300, "y": 344, "length": 40 }, { "x": 420, "y": 392, "length": 40 }, { "x": 313, "y": 300, "length": 80, "horizontal": true } ]
   },
   "radar": { "lat": 50.0755, "lon": 14.4378, "zoom": 7, "name": "Praha" },

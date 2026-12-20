@@ -80,6 +80,13 @@ describe("validateConfig", () => {
     expect(pj({ entity: "switch.a", x: 1, y: 1 }).some((e) => e.includes("screen"))).toBe(true);
   });
 
+  it("hlídá vánoční stromek: entita a poloha", () => {
+    const tr = (tree: unknown) => validateConfig(deepMerge(base(), { floorplan: { tree } }));
+    expect(tr({ entity: "switch.zasuvka_stromek", x: 590, y: 180 })).toEqual([]);
+    expect(tr({ entity: "", x: 1, y: 1 }).some((e) => e.includes("entita"))).toBe(true);
+    expect(tr({ entity: "switch.a", x: 1 }).some((e) => e.includes("x a y"))).toBe(true);
+  });
+
   it("hlídá polohu vysavače: senzor místností a spárování s existujícími místnostmi", () => {
     const rooms = [{ id: "obyvak", name: "Obývák", x: 0, y: 0, w: 100, h: 100, lights: [] }];
     const vac = (vacuum: unknown) => validateConfig(deepMerge(base(), { floorplan: { rooms }, vacuum }));

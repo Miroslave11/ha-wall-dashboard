@@ -82,7 +82,7 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
 - `lights` – `light.*` i `switch.*`. **Klepnutí na samotnou místnost nic nedělá.** Světla se ovládají klepnutím na jejich svítidla v půdorysu (`fixtures`); u místnosti bez zakreslených svítidel je „svítidlem“ ikona žárovky v rohu, která přepne všechna světla místnosti (když cokoli svítí, zhasne se vše, jinak se vše rozsvítí). Jas místnosti = nejvyšší jas jejích světel.
   - **Panel světel (jas a barva):** otevře se dlouhým stiskem na zakreslené svítidlo, např. na LED pásek (rovnou se vybere ono), u místnosti bez svítidel dlouhým stiskem na ikonu žárovky. Pro každé `light.*` nabídne jen to, co umí podle `supported_color_modes` z HA: jas, rychlé barvy, posuvníky odstínu a sytosti, teplotu bílé a efekty (`effect_list`). Barevné světlo září v půdorysu svou skutečnou barvou. Nic se nenastavuje, vše plyne z entity. V demu umí barvu světla s „led“ v názvu.
 - `area` – nepovinné ID oblasti v HA (např. `"pracovna"`). V Nastavení se pak entity této oblasti nabízejí jako první a tlačítko *Doplnit z oblasti* vyplní světla, teploměr, vlhkoměr, pohyb a hlavici topení samo.
-- `heater` – nepovinná hlavice topení (`climate.*`). V místnosti se ukáže kruh s plamínkem a pod ním cílová teplota (když hlavice právě topí: oranžový kruh, pulzující plamínek a text „Topí · 23°“; „Vyp.“ = vypnuto). Klepnutím se otevře okno s ovladačem hlavice (karta popsaná u [`heating`](#heating-topení)). Je-li stejná hlavice i v `heating`, převezme se odtud ventil, plán, baterie a okno; jinak se ukáže jen teplota, režim a předvolby. Nastavuje se i v Nastavení → Místnosti → Topení.
+- `heater` – nepovinná hlavice topení (`climate.*`). V místnosti se ukáže kruh s plamínkem a pod ním cílová teplota (když hlavice právě topí: oranžový kruh a pulzující plamínek; „Vyp.“ = vypnuto). Klepnutím se otevře okno s ovladačem hlavice (karta popsaná u [`heating`](#heating-topení)). Je-li stejná hlavice i v `heating`, převezme se odtud ventil, plán, baterie a okno; jinak se ukáže jen teplota, režim a předvolby. Nastavuje se i v Nastavení → Místnosti → Topení.
 - `heaterPos` – nepovinná poloha ikony topení `{ "x": 120, "y": 40 }`: střed ikony v souřadnicích půdorysu (stejných jako `x`/`y` místnosti a svítidel), musí ležet v místnosti. Bez ní je ikona ve stavovém řádku místnosti (podle `labelPos`). Nastavuje se i v Nastavení → Místnosti → Poloha ikony topení.
 - `glow` – odkud v místnosti světlo září (CSS pozice). Nepoužije se, když má místnost `fixtures`.
 - `labelPos` – poloha názvu místnosti spolu s teplotou a vlhkostí: `"top-left"` (výchozí), `"top-right"`, `"bottom-left"`, `"bottom-right"`, `"center"` (uvnitř dlaždice; ikona žárovky přejde do protilehlého rohu, u `"center"` se nekreslí) nebo `"above"` / `"below"` (mimo dlaždici nad / pod místností, takže se v ní uvolní místo). Nastavuje se i v Nastavení → Místnosti → Poloha názvu a teploty.
@@ -113,6 +113,16 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
   - `entity` – `switch.*` (nebo `input_boolean.*`), jehož stav `on` znamená, že televize běží.
   - `x`, `y` – poloha ikony televize (střed) v souřadnicích půdorysu. Záře míří na tuto stranu obrazovky, ikona tedy patří před televizi (do místnosti).
   - `screen` – obrazovka televize při pohledu shora jako úsečka `x1, y1` → `x2, y2` ve stejných souřadnicích.
+
+- `tree` – vánoční stromek (na úrovni `floorplan`, není v Nastavení, upravuje se v souboru). Ikona stromku v půdorysu se klepnutím přepne; rozsvícený zeleně září a blikají na něm barevná světýlka.
+
+  ```json
+  "tree": { "entity": "switch.zasuvka_stromek", "name": "Vánoční stromek", "x": 590, "y": 180 }
+  ```
+
+  - `entity` – `switch.*` (nebo `input_boolean.*`) chytré zásuvky, stav `on` = stromek svítí.
+  - `name` – název pro čtečku obrazovky (nepovinný).
+  - `x`, `y` – poloha ikony (střed) v souřadnicích půdorysu.
 
 - `passages` – průchody mezi místnostmi (dveře, otvory). Zeď (okraj dlaždic) se v nich přeruší a přes otvor vede jemná čárkovaná čára. Jako značka dveří s křídlem a obloukem by to ve floorplánu rušilo, proto jen tohle. Není v Nastavení, upravuje se v souboru.
 

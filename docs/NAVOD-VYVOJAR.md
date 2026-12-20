@@ -4,7 +4,7 @@ Jak aplikace funguje uvnitř, jak ji spustit, rozšířit a vydat. Ovládání z
 [NAVOD-UZIVATEL.md](NAVOD-UZIVATEL.md), všechny konfigurační klíče v [KONFIGURACE.md](KONFIGURACE.md),
 nasazení na NAS v [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md).
 
-> Návod odpovídá verzi **1.8.0**.
+> Návod odpovídá verzi **1.9.0**.
 
 ## Obsah
 
@@ -194,7 +194,7 @@ Demo je hlavní vývojový nástroj a ukázka pro nové uživatele.
 
 | modul | komponenty | logika | konfigurace |
 |---|---|---|---|
-| Půdorys | `FloorplanCard`, `RoomTile`, `FixtureControl`, `FloorplanFurniture`, `PassageLines`, `Projector` (`TvGlow`, `TvControl`: televize domácího kina), `RoomClimate` | `utils/fixtures.ts` (geometrie, `newFixture` a `syncFixtureLights` pro Nastavení), `utils/passages.ts`, `utils/projector.ts`, `ha/actions.ts` | `floorplan` |
+| Půdorys | `FloorplanCard`, `RoomTile`, `FixtureControl`, `FloorplanFurniture`, `PassageLines`, `Projector` (`TvGlow`, `TvControl`: televize domácího kina), `Tree` (`TreeControl`: vánoční stromek, `floorplan.tree`), `RoomClimate` | `utils/fixtures.ts` (geometrie, `newFixture` a `syncFixtureLights` pro Nastavení), `utils/passages.ts`, `utils/projector.ts`, `ha/actions.ts` | `floorplan` |
 | Detail světel | `LightDetailModal`, `LightSlider` | `utils/lightColor.ts` (`lightCaps` z `supported_color_modes`), `setLight*` v `actions.ts` | `fixtures`, `lights` |
 | Vysavač v půdorysu | `VacuumDot` | `utils/vacuumMap.ts` (orientace ze spárovaných místností, poloha relativně v místnosti) | `vacuum` |
 | Horní lišta | `TopBar` | | `header` |

@@ -89,7 +89,7 @@ export function RoomTile({
       aria-label={`${room.name}: topení${heaterTarget !== undefined && !heaterOff ? ` nastaveno na ${formatNumber(heaterTarget)} °C` : heater?.state === "off" ? " vypnuto" : ""}${heatingNow ? ", topí" : ""}, otevřít ovládání`}
     >
       <Icon name="flame" size={18} strokeWidth={1.8} />
-      <span className="room-heat-label">{heatingNow ? `Topí${heaterText ? ` · ${heaterText}` : ""}` : heaterText}</span>
+      <span className="room-heat-label">{heaterText}</span>
     </button>
   );
 

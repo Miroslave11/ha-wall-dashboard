@@ -206,6 +206,17 @@ export interface ProjectorConfig {
   screen: { x1: number; y1: number; x2: number; y2: number };
 }
 
+/** Vánoční stromek v půdorysu, viz `floorplan.tree` (osvětlení řídí chytrá zásuvka). */
+export interface TreeConfig {
+  /** Entita zásuvky (switch.*, input_boolean.*…), např. "switch.zasuvka_stromek". Stav "on" = stromek svítí. */
+  entity: string;
+  /** Název pro čtečku obrazovky, např. "Vánoční stromek". */
+  name?: string;
+  /** Poloha stromku (střed ikony) v souřadnicích půdorysu. */
+  x: number;
+  y: number;
+}
+
 export interface SceneConfig {
   name: string;
   /** Scéna v HA (scene.*) – doporučeno. */
@@ -399,6 +410,8 @@ export interface DashboardConfig {
     rooms: RoomConfig[];
     /** Projektor domácího kina: ikona v půdorysu, klepnutím se přepne, zapnutý promítá paprsek na plátno. */
     projector?: ProjectorConfig;
+    /** Vánoční stromek: ikona v půdorysu, klepnutím se přepne zásuvka, rozsvícený září a blikají na něm světýlka. */
+    tree?: TreeConfig;
     /** Průchody mezi místnostmi: zeď se v nich přeruší a otvor označí jemná čárkovaná čára. */
     passages?: PassageConfig[];
   };

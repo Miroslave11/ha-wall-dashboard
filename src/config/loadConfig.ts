@@ -97,6 +97,11 @@ export function validateConfig(cfg: DashboardConfig): string[] {
       errors.push("Projektor: vyplňte čísla x, y a screen { x1, y1, x2, y2 }");
     }
   }
+  const tree = cfg.floorplan.tree;
+  if (tree) {
+    if (!tree.entity) errors.push("Stromek: chybí entita");
+    else if (![tree.x, tree.y].every((n) => typeof n === "number" && Number.isFinite(n))) errors.push("Stromek: vyplňte čísla x a y");
+  }
   const vac = cfg.vacuum;
   if (vac) {
     if (vac.positionEntity && !vac.roomsEntity) errors.push("Vysavač: k senzoru polohy vyberte i senzor místností (roomsEntity)");

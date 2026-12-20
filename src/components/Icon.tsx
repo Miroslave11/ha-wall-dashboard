@@ -139,6 +139,13 @@ const ICONS = {
       <path d="M8 20.5h8M12 17v3.5" />
     </>
   ),
+  /** Vánoční stromek: tři patra větví, kmen a hvězda. */
+  tree: (
+    <>
+      <path d="M12 3l-4 5h2.5L7 12.5h3L6 18h12l-4-5.5h3L13.5 8H16z" />
+      <path d="M12 18v3" />
+    </>
+  ),
   play: <path d="M7 4.5v15l12-7.5z" />,
   pause: <path d="M8 5v14M16 5v14" />,
   /** Další / předchozí skladba. */

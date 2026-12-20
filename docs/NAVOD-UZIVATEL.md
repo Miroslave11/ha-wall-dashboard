@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.8.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.9.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -99,8 +99,10 @@ radar je v detailu počasí a topení ikonou plamínku v místnosti.
 - **Pohyb**: v místnosti s pohybovým čidlem se při pohybu ukáže značka „Pohyb“.
 - **Teplota a vlhkost** v místnosti: klepnutím se otevře graf historie.
 - **Topení**: místnost s hlavicí má dole kruh s plamínkem a pod ním nastavenou teplotu (když hlavice
-  právě topí, kruh se oranžově orámuje, plamínek pulzuje a pod ním je „Topí · 23°“; „Vyp.“ = hlavice vypnutá). Klepnutím se otevře ovladač hlavice (viz [Topení](#topení)). Hlavice se
+  právě topí, kruh se oranžově orámuje, plamínek pulzuje; „Vyp.“ = hlavice vypnutá). Klepnutím se otevře ovladač hlavice (viz [Topení](#topení)). Hlavice se
   místnosti přiřazuje v Nastavení → Místnosti → Topení, tam jde ikonu i přesunout (Poloha ikony topení).
+- **Vánoční stromek**: klepnutím na ikonu stromku se zapne nebo vypne jeho osvětlení (chytrá zásuvka).
+  Rozsvícený stromek září a blikají na něm barevná světýlka.
 - **Domácí kino**: klepnutím na ikonu televize se zapne nebo vypne. Zapnutá televize září do obýváku
   a světlo mění barvu a jas jako při sledování filmu.
 - **Vysavač**: při úklidu se po půdorysu pohybuje tečka. Se senzory polohy ukazuje, ve které části
