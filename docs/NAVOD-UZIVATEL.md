@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.10.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.11.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -73,6 +73,13 @@ radar je v detailu počasí a topení ikonou plamínku v místnosti.
 | Upozornění | počet věcí, které chtějí pozornost (viz níže). Barva podle nejvážnějšího: červená = výpadek internetu, porucha; oranžová = otevřené okno, slabá baterie, nedostupné zařízení; modrá = informace (hotová myčka, připomínky, počasí). Klepnutím se ukáže seznam s podrobnostmi, zavře se klepnutím vedle nebo sám po 20 s. Křížkem u položky se jednotlivé upozornění zavře: zmizí ze seznamu i z počtu, dokud trvá, a to na všech zařízeních přihlášených stejným uživatelem HA (tablet, telefon, počítač). Zpět ho vrátit nejde. Když pomine (aspoň na půl hodiny) a později nastane znovu, ukáže se zase. „Vše v pořádku“ = nic se neděje (nebo je vše zavřené) |
 | Home Assistant – Odpojeno | spojení s HA vypadlo. Dashboard se připojí sám, jakmile je HA zase dostupný |
 
+**Nové upozornění na celou obrazovku:** když přijde nové varování nebo chyba, ukáže se okno přes celou obrazovku.
+Jedno upozornění je karta s tlačítkem **Rozumím**, víc najednou seznam. **Kritický poplach** (kouř, plyn, únik vody)
+je celá obrazovka v červené barvě s tlačítkem **Potvrdit** a vyskočí i v noci. Okno nemá časovač a nezavře se
+klepnutím mimo: vždy ho zavřete potvrzením. Potvrzené upozornění znovu nevyskočí, dokud nepomine a nenastane
+znovu; v čipu nahoře zůstává dál. V Nastavení a v noční černé obrazovce se běžná upozornění zadrží do návratu.
+Co a od jaké závažnosti vyskakuje, se nastavuje v Nastavení → Upozornění.
+
 **Co se v Upozorněních hlásí** (co z toho se hlídá, se nastavuje v Nastavení → Upozornění):
 
 - **Otevřená okna a dveře**, i s tím, jak dlouho jsou otevřené.
@@ -103,10 +110,8 @@ radar je v detailu počasí a topení ikonou plamínku v místnosti.
   místnosti přiřazuje v Nastavení → Místnosti → Topení, tam jde ikonu i přesunout (Poloha ikony topení).
 - **Vánoční stromek**: klepnutím na ikonu stromku se zapne nebo vypne jeho osvětlení (chytrá zásuvka).
   Rozsvícený stromek září a blikají na něm barevná světýlka. Zásuvku a polohu ikony nastavíte v Nastavení →
-  Místnosti → (místnost) → Vánoční stromek: pod výběrem entity je náhled půdorysu, klepnutím nebo tažením
-  ikonu přesunete a souřadnice se doplní samy.
-- **Domácí kino**: klepnutím na ikonu televize se zapne nebo vypne. Entitu, ikonu a obrazovku televize nastavíte
-  stejně v Nastavení → Místnosti → Domácí kino (vyberte bod, ikona nebo konec obrazovky, a klepněte do náhledu). Zapnutá televize září do obýváku
+  Místnosti → (místnost) → Vánoční stromek, polohu tlačítkem **Upravit polohu** (viz [Místnosti](#místnosti)).
+- **Domácí kino**: klepnutím na ikonu televize se zapne nebo vypne. Entitu, ikonu a obrazovku televize nastavíte stejně v Nastavení → Místnosti → Domácí kino (tlačítko **Upravit polohu**).
   a světlo mění barvu a jas jako při sledování filmu.
 - **Vysavač**: při úklidu se po půdorysu pohybuje tečka. Se senzory polohy ukazuje, ve které části
   místnosti vysavač je. Bez nich je to jen animace.
@@ -237,9 +242,17 @@ Vlevo seznam místností, vpravo podrobnosti vybrané místnosti:
 - **Název**, **Oblast v Home Assistantu**. Tlačítko **Doplnit z oblasti** samo najde světla a čidla z oblasti HA.
 - **Světla** (ikona žárovky přepne všechna), **Další světla** (jen se započítají do jasu místnosti).
 - **Teplota**, **Vlhkost**, **Pohybové čidlo**, **Topení** (hlavice: v místnosti se ukáže ikona plamínku, která otevře její ovladač).
-- **Poloha ikony topení**: Poloha X a Y středu ikony v souřadnicích celého půdorysu (jako u svítidel; pod poli je napsané,
-  na jakých souřadnicích místnost leží). Prázdná pole nebo tlačítko **Automaticky** = ikona je dole vedle názvu a teploty.
+- **Poloha ikony topení**: tlačítko **Upravit polohu** (viz níže). **Automaticky** v okně = ikona je dole vedle názvu a teploty.
 - Svítidla a LED pásky v půdorysu (u pásku poloha, délka a jestli je svislý), poloha názvu a teploty, skrytí názvu.
+- **Vánoční stromek** a **Domácí kino** (televize): entita zásuvky, název a poloha.
+- **Upravit polohu**: každá poloha ikony v půdorysu (svítidlo, LED pásek, topení, stromek, televize) se nastavuje v jednom
+  okně, takže ve formuláři zabírá jediný řádek (souhrn „X 590, Y 180“ a tlačítko). V okně:
+  - **náhled půdorysu**: klepnutím na místo, nebo přetažením se ikona přesune a souřadnice se doplní samy; ikona zůstane
+    uvnitř místnosti. U televize nahoře vyberete, co přesouváte (ikona, začátek či konec obrazovky),
+  - **Poloha X a Y** (u LED pásku i délka a Svisle) jdou zadat i číslem,
+  - **šipky** posunou vybraný bod o 1, 5 nebo 20 (jde to i šipkami na klávesnici),
+  - **Přiblížit na místnost** zvětší náhled na vybranou místnost a ukáže mřížku po 20,
+  - **Použít polohu** změnu převezme (uloží se až tlačítkem Uložit v Nastavení), **Zrušit** nechá původní polohu.
 - **Poloha místnosti v půdorysu (pokročilé)**: kde místnost leží a jak je velká. U místností z konfiguračního souboru
   jen pro informaci (mění se v souboru `config.local.json` na serveru), u nově přidané místnosti jde upravit.
 - **Nová místnost**, **Smazat místnost**.
@@ -258,7 +271,8 @@ Co se hlásí v čipu Upozornění: okna a dveře, spotřebiče (název, stav pr
 baterie a baterie, které nehlásit (např. telefony), po kolika minutách hlásit nedostupná zařízení, spotřební
 díly vysavače, obsazení disků a stav NAS, připojení k internetu, upozornění z předpovědi (mráz, vítr) a výstrahy
 počasí, kalendáře, seznamy úkolů a vlastní připomínky (entita ve stavu „zapnuto“ s vlastním textem).
-Prázdné číselné pole = výchozí hodnota.
+Prázdné číselné pole = výchozí hodnota. V sekci **Vyskakovací okno na celou obrazovku** se zapíná okno s novými
+upozorněními, volí se od jaké závažnosti vyskakuje a vybírají se **kritické poplachy** (čidla kouře, plynu, vody).
 
 ### Webkamery
 

@@ -3,9 +3,13 @@ import type { DashboardConfig } from "./config/types";
 import { HassProvider, useConfig, useHass } from "./ha/HassContext";
 import { roomBrightness } from "./ha/actions";
 import { useClock } from "./hooks/useClock";
+import { useAlertPopup } from "./hooks/useAlertPopup";
+import { useAlerts } from "./hooks/useAlerts";
 import { useAppUpdate } from "./hooks/useAppUpdate";
 import { useIdle } from "./hooks/useIdle";
 import { hexToRgbTriplet } from "./utils/color";
+import { isInTimeWindow } from "./utils/format";
+import { AlertPopup } from "./components/AlertPopup";
 import { CamerasPage } from "./components/CamerasPage";
 import { ConnectForm } from "./components/ConnectForm";
 import { GardenPage } from "./components/GardenPage";
@@ -29,6 +33,10 @@ function Dashboard() {
   const [page, setPage] = useState<PageId>("home");
   // V Nastavení se fotorámeček sám nespouští (rozpracované změny by se ztratily)
   const { idle, wake, start } = useIdle(cfg.photoFrame.idleSeconds * 1000, cfg.photoFrame.enabled && page !== "settings");
+  // upozornění: horní lišta a okno na celou obrazovku (při nastavování a v noční černé obrazovce jen kritické poplachy)
+  const alertsState = useAlerts(now);
+  const blackout = !!cfg.photoFrame.blackout && isInTimeWindow(now, cfg.photoFrame.blackout.from, cfg.photoFrame.blackout.to);
+  const alertPopup = useAlertPopup(alertsState.alerts, now, page === "settings" || blackout);
   // nová verze z NASu → obnovit stránku (ne uprostřed úprav v Nastavení)
   useAppUpdate(page !== "settings");
   const startPhotoFrame = () => {
@@ -104,7 +112,7 @@ function Dashboard() {
         <div className="ambient" style={{ opacity: ambient }} aria-hidden="true" />
         <NavRail page={page} onNavigate={navigate} onPhotoFrame={cfg.photoFrame.enabled ? () => navigate("frame") : undefined} />
         <main className="main">
-          <TopBar now={now} />
+          <TopBar now={now} alerts={alertsState} />
           {page === "home" && <HomePage />}
           {page === "settings" && <SettingsPage onPhotoFrame={() => navigate("frame")} guard={settingsGuard} />}
           {page === "radar" && (
@@ -147,7 +155,8 @@ function Dashboard() {
             </div>
           </div>
         )}
-        {cfg.photoFrame.enabled && <PhotoFrame active={idle} onWake={onWake} now={now} />}
+        {cfg.photoFrame.enabled && <PhotoFrame active={idle} onWake={onWake} now={now} alarm={alertPopup.items.some((a) => a.critical)} />}
+        <AlertPopup items={alertPopup.items} onConfirm={alertPopup.confirm} />
       </div>
     </Stage>
   );

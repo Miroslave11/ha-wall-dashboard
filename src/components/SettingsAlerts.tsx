@@ -16,6 +16,7 @@ const CONNECTIVITY: EntityFilter = { domains: ["binary_sensor"], deviceClasses: 
 const WARNING: EntityFilter = { domains: ["binary_sensor", "sensor"], deviceClasses: ["safety"] };
 const CALENDAR: EntityFilter = { domains: ["calendar"] };
 const TODO: EntityFilter = { domains: ["todo"] };
+const CRITICAL: EntityFilter = { domains: ["binary_sensor"], deviceClasses: ["smoke", "gas", "carbon_monoxide", "moisture", "heat", "safety"] };
 const REMINDER: EntityFilter = { domains: ["input_boolean", "binary_sensor", "switch"] };
 
 interface Props {
@@ -69,6 +70,57 @@ export function SettingsAlerts({ draft, update, registry }: Props) {
         Upozornění se ukazují v čipu Upozornění v horní liště (klepnutím se rozbalí seznam). Barva čipu odpovídá nejvážnějšímu: červená, oranžová, modrá
         (informace). Slabé baterie, nedostupná zařízení a topení se hlídají samy, ostatní zdroje se zapnou výběrem entit.
       </p>
+
+      <section className="form-section">
+        <h2 className="form-section-title">Vyskakovací okno na celou obrazovku</h2>
+        <p className="hint">
+          Nové upozornění (a kritický poplach) se ukáže na celou obrazovku. Okno nemá časovač: zavře se vždy až potvrzením (tlačítko Rozumím, u poplachu Potvrdit).
+          V Nastavení a v noční černé obrazovce vyskočí jen kritický poplach, ostatní se ukážou po návratu.
+        </p>
+        <label className="field field--check">
+          <input
+            type="checkbox"
+            checked={a.popup?.enabled !== false}
+            onChange={(e) =>
+              edit((al) => {
+                const pp = (al.popup ??= {});
+                if (e.target.checked) delete pp.enabled;
+                else pp.enabled = false;
+                if (!Object.keys(pp).length) delete al.popup;
+              })
+            }
+          />
+          <span>Ukazovat nová upozornění na celou obrazovku</span>
+        </label>
+        <label className="field field--narrow">
+          <span className="field-label">Od jaké závažnosti</span>
+          <select
+            className="input"
+            value={a.popup?.minSeverity ?? "warn"}
+            disabled={a.popup?.enabled === false}
+            onChange={(e) =>
+              edit((al) => {
+                const pp = (al.popup ??= {});
+                const v = e.target.value as "danger" | "warn" | "info";
+                if (v === "warn") delete pp.minSeverity;
+                else pp.minSeverity = v;
+                if (!Object.keys(pp).length) delete al.popup;
+              })
+            }
+          >
+            <option value="danger">Jen chyby</option>
+            <option value="warn">Chyby a varování (výchozí)</option>
+            <option value="info">Všechna upozornění</option>
+          </select>
+        </label>
+        <EntityListField
+          label="Kritické poplachy (kouř, plyn, únik vody; stav „zapnuto“ = poplach, okno v barvě, vyskočí i v noci)"
+          filter={CRITICAL}
+          registry={registry}
+          values={a.critical ?? []}
+          onChange={(v) => set("critical", v)}
+        />
+      </section>
 
       <section className="form-section">
         <h2 className="form-section-title">Okna a dveře</h2>

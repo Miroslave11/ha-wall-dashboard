@@ -70,7 +70,8 @@ function Panel({ item, black, motion }: { item: SlideItem; black: boolean; motio
  * Fotky na výšku se podle nastavení (`photoFrame.portrait`) neořezávají: celé na rozostřeném nebo černém
  * pozadí, nebo po dvou vedle sebe. Šipkami se dá listovat vpřed a zpět.
  */
-export function PhotoFrame({ active, onWake, now }: { active: boolean; onWake: () => void; now: Date }) {
+/** `alarm`: je zobrazen kritický poplach, displej se v noci nevypíná (a zapne se). */
+export function PhotoFrame({ active, onWake, now, alarm }: { active: boolean; onWake: () => void; now: Date; alarm?: boolean }) {
   const cfg = useConfig();
   const pf = cfg.photoFrame;
   const modes = photoModes(pf);
@@ -273,9 +274,9 @@ export function PhotoFrame({ active, onWake, now }: { active: boolean; onWake: (
   useEffect(() => {
     if (!pf.blackout?.screenOff) return;
     const f = fully();
-    if (active && blackout) f?.turnScreenOff?.(true);
+    if (active && blackout && !alarm) f?.turnScreenOff?.(true);
     else f?.turnScreenOn?.();
-  }, [active, blackout, pf.blackout?.screenOff]);
+  }, [active, blackout, alarm, pf.blackout?.screenOff]);
 
   const lit = cfg.floorplan.rooms.filter((r) => roomBrightness(r, entities) > 0).length;
   const w = weatherInfo(weather?.state);

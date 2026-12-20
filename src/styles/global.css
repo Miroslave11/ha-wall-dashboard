@@ -1729,24 +1729,10 @@ h2 {
   align-items: end;
 }
 
-/* Svítidlo v Nastavení › Místnosti: entita, X, Y, smazat */
+/* Svítidlo v Nastavení › Místnosti: entita, souhrn polohy s tlačítkem Upravit polohu, smazat */
 .form-row--fixture {
-  grid-template-columns: minmax(0, 1fr) 84px 84px auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: end;
-}
-
-/* LED pásek: entita přes celý řádek, pod ní X, Y, délka, Svisle a smazat */
-.form-row--fixture-strip {
-  grid-template-columns: 84px 84px 84px 1fr auto;
-}
-
-.form-row--fixture-strip > :first-child {
-  grid-column: 1 / -1;
-}
-
-.form-row--fixture-strip .field--check {
-  align-self: center;
-  margin-top: 22px;
 }
 
 .field {
@@ -4777,7 +4763,7 @@ p.form-error {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.extra-box .seg {
+.seg {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -4841,4 +4827,338 @@ p.form-error {
 .plan-picker-handle--active circle {
   stroke: var(--accent);
   stroke-width: 3;
+}
+
+/* ---------- Okno Upravit polohu (PositionDialog) ---------- */
+
+.pos-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pos-summary {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.pos-dialog {
+  width: min(780px, 100%);
+  overflow: hidden;
+}
+
+.pos-dialog .pos-body {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.pos-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pos-ctrl .seg {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pos-plan .field--check input {
+  width: 18px;
+  height: 18px;
+}
+
+.pos-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.pos-plan,
+.pos-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pos-plan .plan-picker {
+  max-width: none;
+}
+
+.pos-xy {
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+}
+
+.pos-vertical {
+  align-self: end;
+  padding-bottom: 12px;
+}
+
+.pos-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 3px;
+}
+
+.pos-up { grid-column: 2; grid-row: 1; }
+.pos-left { grid-column: 1; grid-row: 2; }
+.pos-right { grid-column: 3; grid-row: 2; }
+.pos-down { grid-column: 2; grid-row: 3; }
+
+.pos-pad .icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.pos-help {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.pos-help ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.pos-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pos-foot-gap {
+  flex: 1;
+}
+
+.plan-picker-grid {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.plan-picker-strip {
+  stroke: rgba(255, 220, 150, 0.9);
+  stroke-linecap: round;
+}
+
+/* ---------- Okno na celou obrazovku pro nová upozornění (AlertPopup) ---------- */
+
+.alert-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  background: rgba(4, 7, 15, 0.86);
+}
+
+.alert-popup-card {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 28px 26px;
+  border-radius: 22px;
+  background: #1a2038;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.alert-popup-card--list {
+  width: min(560px, 100%);
+  max-height: 100%;
+  align-items: stretch;
+  text-align: left;
+}
+
+.alert-popup-ic {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.alert-popup-ic--danger {
+  background: rgba(226, 75, 74, 0.2);
+  color: #f09595;
+}
+
+.alert-popup-ic--warn {
+  background: rgba(239, 159, 39, 0.2);
+  color: #fac775;
+}
+
+.alert-popup-ic--info {
+  background: rgba(55, 138, 221, 0.2);
+  color: #85b7eb;
+}
+
+.alert-popup-kicker {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.alert-popup-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.alert-popup-title--list {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.alert-popup-detail {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.alert-popup-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+
+.alert-popup-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.alert-popup-row--danger {
+  background: rgba(226, 75, 74, 0.16);
+  color: #f7c1c1;
+}
+
+.alert-popup-row--warn {
+  background: rgba(239, 159, 39, 0.14);
+  color: #fac775;
+}
+
+.alert-popup-row--info {
+  background: rgba(55, 138, 221, 0.14);
+  color: #b5d4f4;
+}
+
+.alert-popup-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.alert-popup-row-text b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.alert-popup-row-text small {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.alert-popup-btn {
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: center;
+  cursor: pointer;
+}
+
+/* Kritický poplach: celá obrazovka v barvě */
+.alert-popup--alarm {
+  background: #5a1a1a;
+  gap: 10px;
+  animation: alarm-pulse 2.4s ease-in-out infinite;
+}
+
+.alert-popup-ic--alarm {
+  width: 132px;
+  height: 132px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.alert-popup-title--alarm {
+  font-size: 40px;
+  color: #fff;
+}
+
+.alert-popup-detail--alarm {
+  font-size: 20px;
+  color: #ffd6d6;
+  margin-bottom: 8px;
+}
+
+.alert-popup-more {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #ffb3b3;
+}
+
+.alert-popup-btn--alarm {
+  min-height: 60px;
+  padding: 0 64px;
+  font-size: 20px;
+  background: #fff;
+  color: #501313;
+  border-color: #fff;
+}
+
+.alert-popup-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #ffb3b3;
+}
+
+@keyframes alarm-pulse {
+  0%,
+  100% {
+    background: #5a1a1a;
+  }
+  50% {
+    background: #6e2020;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert-popup--alarm {
+    animation: none;
+  }
 }

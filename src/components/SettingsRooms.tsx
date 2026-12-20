@@ -8,12 +8,11 @@ import { LABEL_POSITIONS } from "../utils/labels";
 import type { HaRegistry } from "../utils/registry";
 import { EntityField, EntityListField } from "./EntityPicker";
 import { Icon } from "./Icon";
+import { PositionDialog } from "./PositionDialog";
+import { PositionField } from "./PositionField";
 import { SettingsRoomExtras } from "./SettingsRoomExtras";
 
 const LIGHT_DOMAINS = ["light", "switch"];
-
-/** Popisky číselných polí svítidla. */
-const FIXTURE_NUM_LABELS = { x: "Poloha X", y: "Poloha Y", length: "Délka" } as const;
 
 /** Přidá do místnosti nové svítidlo (žárovku, nebo LED pásek); entitu uživatel vybere. */
 function addFixture(r: RoomConfig, strip: boolean) {
@@ -146,31 +145,7 @@ function RoomEditor({
     setFillMsg(found ? `Doplněno ${found} entit z oblasti.` : "V této oblasti jsem nenašel světla ani čidla.");
   };
 
-  /** Souřadnice ikony topení; prázdné pole = automaticky, druhá souřadnice se doplní na střed místnosti. */
-  const heatNum = (key: "x" | "y", label: string) => (
-    <label className="field field--num">
-      <span className="field-label">{label}</span>
-      <input
-        className="input"
-        type="number"
-        inputMode="numeric"
-        placeholder="auto"
-        value={room.heaterPos?.[key] ?? ""}
-        onChange={(e) => {
-          const raw = e.target.value;
-          if (raw === "") return onChange((r) => void delete r.heaterPos);
-          const v = Number(raw);
-          if (!Number.isFinite(v)) return;
-          onChange((r) => {
-            const pos = r.heaterPos ?? { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) };
-            r.heaterPos = { ...pos, [key]: v };
-          });
-        }}
-      />
-    </label>
-  );
-
-  const num = (key: "x" | "y" | "w" | "h", label: string) => (
+    const num = (key: "x" | "y" | "w" | "h", label: string) => (
     <label className="field field--num">
       <span className="field-label">{label}</span>
       <input
@@ -269,34 +244,33 @@ function RoomEditor({
               })
             }
           />
-          {((fx.type === "strip" ? ["x", "y", "length"] : ["x", "y"]) as Array<"x" | "y" | "length">).map((k) => (
-            <label key={k} className="field field--num">
-              <span className="field-label">{FIXTURE_NUM_LABELS[k]}</span>
-              <input
-                className="input"
-                type="number"
-                inputMode="numeric"
-                value={fx[k] ?? ""}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (Number.isFinite(v)) onChange((r) => void (r.fixtures![i][k] = v));
+          <PositionField summary={fx.type === "strip" ? `X ${fx.x}, Y ${fx.y}, délka ${fx.length ?? 0}${fx.vertical ? ", svisle" : ""}` : `X ${fx.x}, Y ${fx.y}`}>
+            {(close) => (
+              <PositionDialog
+                title={`Poloha: ${fx.name ?? (fx.type === "strip" ? "LED pásek" : "světlo")}`}
+                room={room}
+                rooms={rooms}
+                width={fileConfig.floorplan.width}
+                height={fileConfig.floorplan.height}
+                points={[{ id: "pos", label: fx.type === "strip" ? "Začátek pásku" : "Světlo", x: fx.x, y: fx.y, icon: fx.type === "strip" ? "ledStrip" : "bulb" }]}
+                strip={fx.type === "strip" ? { length: fx.length ?? 0, vertical: !!fx.vertical } : undefined}
+                onClose={close}
+                onApply={(res) => {
+                  onChange((r) => {
+                    const t = r.fixtures![i];
+                    t.x = res.points.pos.x;
+                    t.y = res.points.pos.y;
+                    if (res.strip) {
+                      t.length = res.strip.length;
+                      if (res.strip.vertical) t.vertical = true;
+                      else delete t.vertical;
+                    }
+                  });
+                  close();
                 }}
               />
-            </label>
-          ))}
-          {fx.type === "strip" && (
-            <label className="field field--check">
-              <input
-                type="checkbox"
-                checked={!!fx.vertical}
-                onChange={(e) => {
-                  const vertical = e.target.checked;
-                  onChange((r) => void (vertical ? (r.fixtures![i].vertical = true) : delete r.fixtures![i].vertical));
-                }}
-              />
-              <span>Svisle</span>
-            </label>
-          )}
+            )}
+          </PositionField>
           <button
             type="button"
             className="icon-btn icon-btn--field"
@@ -324,9 +298,8 @@ function RoomEditor({
       </div>
       {fixtures.length > 0 && (
         <span className="hint">
-          Polohu svítidla zadejte v souřadnicích celého půdorysu, ne od rohu místnosti: {room.name || "místnost"} leží na X {room.x}–{room.x + room.w},
-          Y {room.y}–{room.y + room.h}. Každé svítidlo září a přepíná se samostatně. U LED pásku je poloha jeho levý (u svislého horní) konec; pásek
-          na stěně má Y (u svislého X) přímo na vnitřní hraně stěny, tedy 4 od okraje místnosti (u dolní stěny Y {room.y + room.h - 4}).
+          Polohu svítidla nastavíte tlačítkem Upravit polohu: v okně klepnete do náhledu půdorysu a souřadnice se doplní samy. Každé svítidlo září a
+          přepíná se samostatně.
         </span>
       )}
 
@@ -374,19 +347,39 @@ function RoomEditor({
       {room.heater && (
         <div className="field">
           <span className="field-label">Poloha ikony topení</span>
-          <div className="form-row form-row--4">
-            {heatNum("x", "Poloha X")}
-            {heatNum("y", "Poloha Y")}
-            {room.heaterPos && (
-              <button type="button" className="btn-pill heat-pos-auto" onClick={() => onChange((r) => void delete r.heaterPos)}>
-                Automaticky
-              </button>
+          <PositionField summary={room.heaterPos ? `X ${room.heaterPos.x}, Y ${room.heaterPos.y}` : "automaticky vedle názvu a teploty"}>
+            {(close) => (
+              <PositionDialog
+                title="Poloha: ikona topení"
+                room={room}
+                rooms={rooms}
+                width={fileConfig.floorplan.width}
+                height={fileConfig.floorplan.height}
+                points={[
+                  {
+                    id: "pos",
+                    label: "Ikona topení",
+                    x: room.heaterPos?.x ?? Math.round(room.x + room.w / 2),
+                    y: room.heaterPos?.y ?? Math.round(room.y + room.h / 2),
+                    icon: "flame",
+                  },
+                ]}
+                onAuto={
+                  room.heaterPos
+                    ? () => {
+                        onChange((r) => void delete r.heaterPos);
+                        close();
+                      }
+                    : undefined
+                }
+                onClose={close}
+                onApply={(res) => {
+                  onChange((r) => void (r.heaterPos = res.points.pos));
+                  close();
+                }}
+              />
             )}
-          </div>
-          <span className="hint">
-            Prázdné = automaticky vedle názvu a teploty. Střed ikony v souřadnicích celého půdorysu (jako u svítidel): {room.name || "místnost"} leží na X{" "}
-            {room.x}–{room.x + room.w}, Y {room.y}–{room.y + room.h}. Po zadání jedné souřadnice se druhá doplní na střed místnosti.
-          </span>
+          </PositionField>
         </div>
       )}
 

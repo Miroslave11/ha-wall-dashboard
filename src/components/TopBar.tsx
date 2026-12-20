@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useConfig, useHass } from "../ha/HassContext";
-import { useAlerts } from "../hooks/useAlerts";
+import type { AlertsState } from "../hooks/useAlerts";
 import { topSeverity } from "../utils/alerts";
 import { czPlural, formatClock, formatDate, formatWeekday, relativeFuture } from "../utils/format";
 import { geoFromAttributes } from "../utils/sun";
@@ -29,7 +29,7 @@ function Chip({ icon, label, value, variant, onClick, expanded }: { icon: IconNa
   );
 }
 
-export function TopBar({ now }: { now: Date }) {
+export function TopBar({ now, alerts: alertsState }: { now: Date; alerts: AlertsState }) {
   const { entities, status } = useHass();
   const { header, radar } = useConfig();
   const [showAlerts, setShowAlerts] = useState(false);
@@ -58,7 +58,7 @@ export function TopBar({ now }: { now: Date }) {
   const sunUp = sun?.state === "above_horizon";
   // poloha domova pro okno Slunce: zone.home z HA, jinak střed mapy radaru
   const geo = geoFromAttributes(entities["zone.home"]?.attributes) ?? (radar ? { lat: radar.lat, lon: radar.lon } : null);
-  const { alerts, dismiss } = useAlerts(now);
+  const { alerts, dismiss } = alertsState;
   const top = topSeverity(alerts);
   // seznam se zavře sám, když upozornění zmizí nebo jsou všechna zavřená (i na jiném zařízení)
   const listOpen = showAlerts && alerts.length > 0;

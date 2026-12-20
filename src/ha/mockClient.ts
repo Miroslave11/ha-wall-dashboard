@@ -265,6 +265,9 @@ export class MockHassClient implements HassClient {
     add(makeEntity("sensor.teplomer_balkon_baterie", "64", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Teploměr balkon Baterie" }));
     add(makeEntity("sensor.telefon_baterie", "8", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Telefon Baterie" }));
     if (!a) return;
+    // kritická čidla jsou v klidu; s ?poplach v adrese se v demu spustí poplach (okno na celou obrazovku)
+    const alarm = typeof location !== "undefined" && new URLSearchParams(location.search).has("poplach");
+    for (const id of a.critical ?? []) add(makeEntity(id, alarm ? "on" : "off", { device_class: "smoke", friendly_name: "Hlásič kouře v kuchyni" }));
     for (const ap of a.appliances ?? []) {
       add(changedAgo(makeEntity(ap.entity, "finished", { device_class: "enum", friendly_name: `${ap.name} Provozní stav` }), 18));
       if (ap.door) add(makeEntity(ap.door, "closed", { friendly_name: `${ap.name} Dveře` }));

@@ -8,6 +8,9 @@ import {
   applyDelays,
   batteryAlerts,
   collectAlerts,
+  criticalAlerts,
+  mergePopup,
+  popupEligible,
   dashboardEntityIds,
   formatSince,
   heatingAlerts,
@@ -265,5 +268,39 @@ describe("zavřená upozornění", () => {
     expect(parseDismissed("nesmysl")).toEqual({});
     expect(parseDismissed([1])).toEqual({});
     expect(parseDismissed({ "a|a": 5, b: "x" })).toEqual({ "a|a": 5 });
+  });
+});
+
+describe("vyskakovací okno", () => {
+  const ent = (state: string, attrs: Record<string, unknown> = {}) => ({ state, attributes: attrs, last_changed: "" }) as unknown as HassEntity;
+  const al = (id: string, severity: "danger" | "warn" | "info", critical?: boolean) => ({ id, severity, icon: "bell" as const, title: id, critical });
+
+  it("kritická čidla ve stavu zapnuto dají poplach s popisem podle druhu", () => {
+    const out = criticalAlerts(["binary_sensor.kour", "binary_sensor.voda", "binary_sensor.klid"], {
+      "binary_sensor.kour": ent("on", { device_class: "smoke", friendly_name: "Hlásič kouře" }),
+      "binary_sensor.voda": ent("on", { device_class: "moisture" }),
+      "binary_sensor.klid": ent("off", { device_class: "smoke" }),
+    });
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ id: "crit:binary_sensor.kour", severity: "danger", critical: true, icon: "flame", title: "Hlásič kouře", detail: "poplach kouře" });
+    expect(out[1]).toMatchObject({ icon: "drop", detail: "únik vody" });
+  });
+
+  it("popupEligible: výchozí chyby a varování, kritické vždy, vypnuté jen kritické", () => {
+    expect(popupEligible(al("a", "danger"), undefined)).toBe(true);
+    expect(popupEligible(al("a", "warn"), undefined)).toBe(true);
+    expect(popupEligible(al("a", "info"), undefined)).toBe(false);
+    expect(popupEligible(al("a", "warn"), { minSeverity: "danger" })).toBe(false);
+    expect(popupEligible(al("a", "info"), { minSeverity: "info" })).toBe(true);
+    expect(popupEligible(al("a", "warn"), { enabled: false })).toBe(false);
+    expect(popupEligible(al("k", "danger", true), { enabled: false })).toBe(true);
+  });
+
+  it("mergePopup přidá nová, ponechá zobrazená a řadí kritická a závažnější dopředu", () => {
+    const a = al("a", "warn");
+    const merged = mergePopup([a], [al("b", "danger"), al("k", "danger", true), a]);
+    expect(merged.map((x) => x.id)).toEqual(["k", "b", "a"]);
+    const same = [a];
+    expect(mergePopup(same, [a])).toBe(same);
   });
 });

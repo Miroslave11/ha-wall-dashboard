@@ -386,6 +386,18 @@ export interface AlertsConfig {
   todos?: string[];
   /** Vlastní připomínky: entita ve stavu "on" (input_boolean, binary_sensor…) s vlastním textem. */
   reminders?: Array<{ entity: string; text?: string }>;
+  /**
+   * Kritické poplachy (kouř, plyn, únik vody…): binary_sensor ve stavu "on". Ukážou se jako poplach
+   * na celou obrazovku (v barvě), který jde zavřít jen potvrzením, a to i v noci.
+   */
+  critical?: string[];
+  /** Vyskakovací okno na celou obrazovku při novém upozornění. Zavře se vždy až potvrzením uživatele (žádný časovač). */
+  popup?: {
+    /** Vypnout (false) vyskakování běžných upozornění; kritické poplachy se ukážou vždy. Výchozí zapnuto. */
+    enabled?: boolean;
+    /** Od jaké závažnosti okno vyskakuje: "danger" jen chyby, "warn" chyby i varování (výchozí), "info" všechno. */
+    minSeverity?: "danger" | "warn" | "info";
+  };
 }
 
 export interface DashboardConfig {

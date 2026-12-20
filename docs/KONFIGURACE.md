@@ -55,6 +55,11 @@ Okna a dveře jsou v `header.alerts`. Slabé baterie, nedostupná zařízení a 
 | `todos` | `[]` | seznamy úkolů (`todo.*`, např. nákupní seznam): počet nesplněných položek |
 | `reminders` | `[]` | vlastní připomínky: `{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }`, entita ve stavu `on` = připomínka (bez `text` se ukáže název entity) |
 
+| `critical` | `[]` | kritické poplachy: `binary_sensor.*` (kouř, plyn, oxid uhelnatý, únik vody) ve stavu `on` = poplach na celou obrazovku v barvě, který vyskočí i v noci a zavře se jen potvrzením |
+| `popup` | `{}` | vyskakovací okno na celou obrazovku při novém upozornění: `enabled` (výchozí `true`, `false` vypne běžná upozornění, kritické poplachy vyskočí vždy), `minSeverity` (`"danger"` jen chyby, `"warn"` chyby a varování = výchozí, `"info"` všechna) |
+
+**Vyskakovací okno** nemá časovač: zavře se vždy až potvrzením (Rozumím, u poplachu Potvrdit), ne klepnutím mimo ani klávesou Escape. Jedno nové upozornění se ukáže jako karta, víc jich jako seznam a kritický poplach jako celá obrazovka v barvě. Potvrzení se pamatuje v tabletu: stejné upozornění znovu nevyskočí, dokud nepomine a nenastane znovu (nejdřív po 30 minutách). V Nastavení a v noční černé obrazovce se běžná upozornění zadrží do návratu, kritický poplach vyskočí vždy (displej ve Fully Kiosk se pro něj zapne).
+
 Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlásí, až trvá hodinu. Upozornění se počítají v tabletu ze stavů entit a hodinové předpovědi. Do HA se ukládá jen seznam upozornění zavřených křížkem (data uživatele, klíč `ha-wall-dashboard-dismissed-alerts`), aby zmizela na všech zařízeních přihlášených stejným uživatelem.
 
 ## `floorplan` (půdorys)
@@ -103,7 +108,7 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
 - `furniture` – obrysová kresba nábytku z `src/components/FloorplanFurniture.tsx` (pro výchozí půdorys).
 - `background` + `backgroundOpacity` – místo kresby vlastní obrázek půdorysu (PNG/SVG, stejné proporce), např. `/floorplan.png` v `public/`.
 
-- `tree` a `projector` – vánoční stromek a domácí kino (televize). **Jsou vlastností místnosti** (`rooms[].tree`, `rooms[].projector`) a nastavují se v Nastavení → Místnosti (výběr entity, název a poloha s náhledem půdorysu: klepnutím nebo tažením se ikona přesune, souřadnice se doplní samy a drží se uvnitř místnosti). Zápis v souboru:
+- `tree` a `projector` – vánoční stromek a domácí kino (televize). **Jsou vlastností místnosti** (`rooms[].tree`, `rooms[].projector`) a nastavují se v Nastavení → Místnosti (výběr entity, název a poloha). Polohu všech ikon (i svítidel a topení) upravuje okno **Upravit polohu**: náhled půdorysu (klepnutí / tažení doplní souřadnice, drží se uvnitř místnosti), čísla, šipky pro posun o 1, 5 nebo 20 a přiblížení na místnost s mřížkou. Zápis v souboru:
 
   ```json
   "tree": { "entity": "switch.zasuvka_stromek", "name": "Vánoční stromek", "x": 590, "y": 180 },

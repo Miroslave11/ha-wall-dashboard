@@ -36,6 +36,8 @@ export interface Alert {
   detail?: string;
   /** Ukázat až poté, co upozornění trvá tolik minut (hlídá hook useAlerts). */
   delayMin?: number;
+  /** Kritický poplach (kouř, voda…): ukáže se na celou obrazovku v barvě, i když jsou jinak okna vypnutá. */
+  critical?: boolean;
 }
 
 export const ALERT_DEFAULTS = {
@@ -100,6 +102,28 @@ function grouped(
   const shown = items.slice(0, 6).map((i) => `${i.name} (${i.value})`);
   const more = items.length - shown.length;
   return [{ ...base, title: summary(items.length), detail: shown.join(", ") + (more > 0 ? ` a ${more} další` : "") }];
+}
+
+// ---------------------------------------------------------------- kritické poplachy
+
+/** Druhy kritických čidel: ikona a popis poplachu podle device_class. */
+const CRITICAL_KINDS: Record<string, { icon: AlertIcon; detail: string }> = {
+  smoke: { icon: "flame", detail: "poplach kouře" },
+  gas: { icon: "storm", detail: "únik plynu" },
+  carbon_monoxide: { icon: "storm", detail: "oxid uhelnatý" },
+  moisture: { icon: "drop", detail: "únik vody" },
+  heat: { icon: "flame", detail: "vysoká teplota" },
+};
+
+/** Kritická čidla (`alerts.critical`) ve stavu "on" → poplach na celou obrazovku. */
+export function criticalAlerts(ids: string[] | undefined, entities: HassEntities): Alert[] {
+  return (ids ?? [])
+    .map((id) => ({ id, e: entities[id] }))
+    .filter(({ e }) => e?.state === "on")
+    .map(({ id, e }) => {
+      const kind = CRITICAL_KINDS[String(e!.attributes.device_class ?? "")] ?? { icon: "bell" as const, detail: "poplach" };
+      return { id: `crit:${id}`, severity: "danger" as const, icon: kind.icon, title: entityName(e, id), detail: kind.detail, critical: true };
+    });
 }
 
 // ---------------------------------------------------------------- 1. okna a dveře
@@ -474,6 +498,7 @@ export function reminderAlerts(cfg: AlertsConfig, entities: HassEntities, now: n
 export function collectAlerts(cfg: DashboardConfig, entities: HassEntities, hourly: ForecastItem[], now: number): Alert[] {
   const a = cfg.alerts ?? {};
   const list = [
+    ...criticalAlerts(a.critical, entities),
     ...internetAlerts(a, entities, now),
     ...openingAlerts(cfg.header.alerts, entities, now),
     ...applianceAlerts(a, entities, now),
@@ -560,4 +585,25 @@ export function pruneDismissed(
 export function parseDismissed(v: unknown): DismissedAlerts {
   if (!v || typeof v !== "object" || Array.isArray(v)) return {};
   return Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === "number" && Number.isFinite(t))) as DismissedAlerts;
+}
+
+// ---------------------------------------------------------------- vyskakovací okno
+
+/** Může upozornění vyskočit na celou obrazovku? Kritické vždy, ostatní podle nastavení (výchozí varování a chyby). */
+export function popupEligible(a: Alert, popup: NonNullable<AlertsConfig["popup"]> | undefined): boolean {
+  if (a.critical) return true;
+  if (popup?.enabled === false) return false;
+  return SEVERITY_ORDER[a.severity] <= SEVERITY_ORDER[popup?.minSeverity ?? "warn"];
+}
+
+/**
+ * Přidá k otevřenému oknu nová upozornění. Už zobrazená zůstanou (i když mezitím pominula),
+ * dokud je uživatel nepotvrdí. Pořadí: kritická, pak podle závažnosti. Nic nového → vrací stejné pole.
+ */
+export function mergePopup(open: Alert[], incoming: Alert[]): Alert[] {
+  const have = new Set(open.map(alertKey));
+  const fresh = incoming.filter((a) => !have.has(alertKey(a)));
+  if (!fresh.length) return open;
+  const rank = (a: Alert) => (a.critical ? -1 : SEVERITY_ORDER[a.severity]);
+  return [...open, ...fresh].map((x, i) => ({ x, i })).sort((p, q) => rank(p.x) - rank(q.x) || p.i - q.i).map((p) => p.x);
 }

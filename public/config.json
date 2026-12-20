@@ -33,7 +33,9 @@
     "forecast": true,
     "calendars": ["calendar.svoz_odpadu"],
     "todos": ["todo.nakupni_seznam"],
-    "reminders": [{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }]
+    "reminders": [{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }],
+    "critical": ["binary_sensor.kourim_kuchyn"],
+    "popup": { "enabled": true, "minSeverity": "warn" }
   },
   "floorplan": {
     "title": "Domov",
