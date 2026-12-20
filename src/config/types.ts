@@ -68,6 +68,10 @@ export interface RoomConfig {
    * zmizí ikona žárovky v rohu místnosti.
    */
   fixtures?: FixtureConfig[];
+  /** Vánoční stromek v této místnosti (ikona v půdorysu, zásuvka). Nastavuje se v Nastavení → Místnosti. */
+  tree?: TreeConfig;
+  /** Domácí kino (televize) v této místnosti. Nastavuje se v Nastavení → Místnosti. */
+  projector?: ProjectorConfig;
 }
 
 /** Poloha popisku místnosti (název + teplota + vlhkost), viz `RoomConfig.labelPos`. */
@@ -408,9 +412,12 @@ export interface DashboardConfig {
     background?: string;
     backgroundOpacity?: number;
     rooms: RoomConfig[];
-    /** Projektor domácího kina: ikona v půdorysu, klepnutím se přepne, zapnutý promítá paprsek na plátno. */
+    /**
+     * Domácí kino (televize) v souboru. Novější způsob je `rooms[].projector` (Nastavení → Místnosti);
+     * tohle se při prvním uložení nastavení převede do místnosti, ve které leží.
+     */
     projector?: ProjectorConfig;
-    /** Vánoční stromek: ikona v půdorysu, klepnutím se přepne zásuvka, rozsvícený září a blikají na něm světýlka. */
+    /** Vánoční stromek v souboru, stejně jako `projector` se převede do `rooms[].tree`. */
     tree?: TreeConfig;
     /** Průchody mezi místnostmi: zeď se v nich přeruší a otvor označí jemná čárkovaná čára. */
     passages?: PassageConfig[];
@@ -445,6 +452,8 @@ export type PhotoFrameSettings = Pick<PhotoFrameConfig, "enabled" | "idleSeconds
 
 export interface UserSettings {
   version: 1;
+  /** Stromek a televize jsou už v místnostech (`rooms[].tree` / `projector`), ze souboru se nepřebírají. */
+  extrasInRooms?: boolean;
   /** Chybí-li (starší uložené nastavení), platí fotorámeček ze souboru. */
   photoFrame?: PhotoFrameSettings;
   rooms: RoomConfig[];

@@ -1,4 +1,5 @@
 import type { DashboardConfig, RoomConfig, UserSettings } from "./types";
+import { attachFileExtras } from "../utils/roomExtras";
 
 /** Klíč, pod kterým se nastavení ukládá v HA (frontend/set_user_data) a v demu v localStorage. */
 export const USER_SETTINGS_KEY = "ha-wall-dashboard";
@@ -10,9 +11,12 @@ function clone<T>(v: T): T {
 
 /** Vytáhne z konfigurace část upravitelnou v aplikaci (výchozí hodnota pro formulář Nastavení). */
 export function extractUserSettings(cfg: DashboardConfig): UserSettings {
+  // stromek a televize ze souboru (floorplan.tree / projector) patří do místnosti, ve které leží
+  const { rooms } = attachFileExtras(cfg.floorplan.rooms, cfg.floorplan);
   return clone({
     version: 1,
-    rooms: cfg.floorplan.rooms,
+    extrasInRooms: true,
+    rooms,
     header: cfg.header,
     scenes: cfg.scenes,
     weather: cfg.weather,
@@ -45,6 +49,16 @@ function withFileGeometry(r: RoomConfig, cfg: DashboardConfig): RoomConfig {
   return f ? { ...r, x: f.x, y: f.y, w: f.w, h: f.h } : r;
 }
 
+/**
+ * Místnosti z nastavení a stromek / televize ze souboru, které se do nich ještě nepřevedly
+ * (starší uložené nastavení bez `extrasInRooms`). Uložené nastavení z této verze už má vše v místnostech.
+ */
+function withExtras(s: UserSettings, cfg: DashboardConfig): Pick<DashboardConfig["floorplan"], "rooms" | "tree" | "projector"> {
+  const rooms = s.rooms.map((r) => withFileGeometry(r, cfg));
+  if (s.extrasInRooms) return { rooms, tree: undefined, projector: undefined };
+  return attachFileExtras(rooms, cfg.floorplan);
+}
+
 /** Volby mapy vysavače (skutečná poloha), které starší uložené nastavení ještě neznalo. */
 const VACUUM_MAP_KEYS = ["positionEntity", "roomsEntity", "roomEntity", "mapEntity", "roomMap"] as const;
 
@@ -67,7 +81,7 @@ export function applyUserSettings(cfg: DashboardConfig, s: UserSettings | null):
     ...cfg,
     // poloha a velikost místností jsou vždy ze souboru (v aplikaci se neupravují), jinak by uložené
     // nastavení přebilo opravu půdorysu v configu
-    floorplan: { ...cfg.floorplan, rooms: s.rooms.map((r) => withFileGeometry(r, cfg)) },
+    floorplan: { ...cfg.floorplan, ...withExtras(s, cfg) },
     header: s.header,
     scenes: s.scenes,
     weather: s.weather,

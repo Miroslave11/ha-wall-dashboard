@@ -8,6 +8,7 @@ import { LABEL_POSITIONS } from "../utils/labels";
 import type { HaRegistry } from "../utils/registry";
 import { EntityField, EntityListField } from "./EntityPicker";
 import { Icon } from "./Icon";
+import { SettingsRoomExtras } from "./SettingsRoomExtras";
 
 const LIGHT_DOMAINS = ["light", "switch"];
 
@@ -78,6 +79,7 @@ export function SettingsRooms({ draft, update, registry }: Props) {
             key={room.id}
             room={room}
             registry={registry}
+            rooms={draft.rooms}
             onChange={(fn) => update((d) => fn(d.rooms[index]))}
             onDelete={() => {
               update((d) => {
@@ -96,11 +98,13 @@ export function SettingsRooms({ draft, update, registry }: Props) {
 
 function RoomEditor({
   room,
+  rooms,
   registry,
   onChange: onChangeRoom,
   onDelete,
 }: {
   room: RoomConfig;
+  rooms: RoomConfig[];
   registry: HaRegistry;
   onChange: (fn: (r: RoomConfig) => void) => void;
   onDelete: () => void;
@@ -385,6 +389,8 @@ function RoomEditor({
           </span>
         </div>
       )}
+
+      <SettingsRoomExtras room={room} rooms={rooms} registry={registry} onChange={onChange} />
 
       <details className="advanced">
         <summary>Poloha místnosti v půdorysu (pokročilé)</summary>

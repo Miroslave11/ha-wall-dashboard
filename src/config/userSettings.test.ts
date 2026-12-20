@@ -33,6 +33,22 @@ describe("userSettings", () => {
     expect(applyUserSettings(c, null)).toBe(c);
   });
 
+  it("stromek a televize ze souboru se převedou do místnosti a po uložení se ze souboru už nepřebírají", () => {
+    const tree = { entity: "switch.strom", x: 50, y: 50 };
+    const c = deepMerge(cfg(), { floorplan: { tree } });
+    const s = extractUserSettings(c);
+    expect(s.rooms[0].tree).toEqual(tree);
+    expect(s.extrasInRooms).toBe(true);
+    // uložené v této verzi: soubor se ignoruje, smazání stromku v nastavení platí
+    delete s.rooms[0].tree;
+    expect(applyUserSettings(c, s).floorplan.rooms[0].tree).toBeUndefined();
+    expect(applyUserSettings(c, s).floorplan.tree).toBeUndefined();
+    // starší uložené nastavení bez příznaku: stromek ze souboru se doplní do místnosti
+    const old = extractUserSettings(cfg());
+    delete old.extrasInRooms;
+    expect(applyUserSettings(c, old).floorplan.rooms[0].tree).toEqual(tree);
+  });
+
   it("vysavač: starší nastavení bez voleb mapy je převezme ze souboru, smazané (prázdné) ne", () => {
     const c = deepMerge(cfg(), { vacuum: { entity: "vacuum.r", positionEntity: "sensor.p", roomsEntity: "sensor.r", roomMap: { "1": "a" } } });
     const s = extractUserSettings(c);

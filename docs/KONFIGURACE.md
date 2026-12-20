@@ -103,26 +103,19 @@ Nedotápění u topení (cílová teplota o 3 °C a víc nad aktuální) se hlá
 - `furniture` – obrysová kresba nábytku z `src/components/FloorplanFurniture.tsx` (pro výchozí půdorys).
 - `background` + `backgroundOpacity` – místo kresby vlastní obrázek půdorysu (PNG/SVG, stejné proporce), např. `/floorplan.png` v `public/`.
 
-- `projector` – domácí kino s televizí (na úrovni `floorplan`, ne v místnosti; není v Nastavení, upravuje se v souboru; název klíče zůstal z doby projektoru). Ikona televize v půdorysu se klepnutím přepne. Zapnutá televize září do místnosti: obrazovka svítí, světlo se rozlévá na stranu ikony, mění barvu ve střizích jako při filmu a jemně mihotá. Vypnutá je jen tmavá obrazovka bez animace.
+- `tree` a `projector` – vánoční stromek a domácí kino (televize). **Jsou vlastností místnosti** (`rooms[].tree`, `rooms[].projector`) a nastavují se v Nastavení → Místnosti (výběr entity, název a poloha s náhledem půdorysu: klepnutím nebo tažením se ikona přesune, souřadnice se doplní samy a drží se uvnitř místnosti). Zápis v souboru:
 
   ```json
+  "tree": { "entity": "switch.zasuvka_stromek", "name": "Vánoční stromek", "x": 590, "y": 180 },
   "projector": { "entity": "switch.zapni_kino", "name": "Domácí kino",
     "x": 612, "y": 69, "screen": { "x1": 630, "y1": 24, "x2": 630, "y2": 114 } }
   ```
 
-  - `entity` – `switch.*` (nebo `input_boolean.*`), jehož stav `on` znamená, že televize běží.
-  - `x`, `y` – poloha ikony televize (střed) v souřadnicích půdorysu. Záře míří na tuto stranu obrazovky, ikona tedy patří před televizi (do místnosti).
-  - `screen` – obrazovka televize při pohledu shora jako úsečka `x1, y1` → `x2, y2` ve stejných souřadnicích.
-
-- `tree` – vánoční stromek (na úrovni `floorplan`, není v Nastavení, upravuje se v souboru). Ikona stromku v půdorysu se klepnutím přepne; rozsvícený zeleně září a blikají na něm barevná světýlka.
-
-  ```json
-  "tree": { "entity": "switch.zasuvka_stromek", "name": "Vánoční stromek", "x": 590, "y": 180 }
-  ```
-
-  - `entity` – `switch.*` (nebo `input_boolean.*`) chytré zásuvky, stav `on` = stromek svítí.
-  - `name` – název pro čtečku obrazovky (nepovinný).
+  - `entity` – `switch.*` (nebo `input_boolean.*`); stav `on` = stromek svítí, televize běží.
   - `x`, `y` – poloha ikony (střed) v souřadnicích půdorysu.
+  - `screen` (jen televize) – obrazovka při pohledu shora jako úsečka `x1, y1` → `x2, y2`. Záře míří na tu stranu obrazovky, kde je ikona, ikona tedy patří před televizi.
+  - **Stromek:** ikona se klepnutím přepne, rozsvícený zeleně září a blikají na něm barevná světýlka. **Televize:** zapnutá září do místnosti, světlo mění barvu ve střizích jako při filmu a jemně mihotá; vypnutá je jen tmavá obrazovka.
+  - **Zápis na úrovni `floorplan`** (`floorplan.tree`, `floorplan.projector`) ze starších verzí dál funguje. Při prvním uložení Nastavení se převede do místnosti, ve které ikona leží; od té doby platí uložené nastavení.
 
 - `passages` – průchody mezi místnostmi (dveře, otvory). Zeď (okraj dlaždic) se v nich přeruší a přes otvor vede jemná čárkovaná čára. Jako značka dveří s křídlem a obloukem by to ve floorplánu rušilo, proto jen tohle. Není v Nastavení, upravuje se v souboru.
 

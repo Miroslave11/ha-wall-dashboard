@@ -89,18 +89,19 @@ export function validateConfig(cfg: DashboardConfig): string[] {
       }
     }
   }
-  const pj = cfg.floorplan.projector;
-  if (pj) {
+  const finite = (n: unknown) => typeof n === "number" && Number.isFinite(n);
+  for (const pj of [cfg.floorplan.projector, ...cfg.floorplan.rooms.map((r) => r.projector)]) {
+    if (!pj) continue;
     const nums = pj.screen ? [pj.x, pj.y, pj.screen.x1, pj.screen.y1, pj.screen.x2, pj.screen.y2] : [];
     if (!pj.entity) errors.push("Projektor: chybí entita");
-    else if (nums.length !== 6 || !nums.every((n) => typeof n === "number" && Number.isFinite(n))) {
+    else if (nums.length !== 6 || !nums.every(finite)) {
       errors.push("Projektor: vyplňte čísla x, y a screen { x1, y1, x2, y2 }");
     }
   }
-  const tree = cfg.floorplan.tree;
-  if (tree) {
+  for (const tree of [cfg.floorplan.tree, ...cfg.floorplan.rooms.map((r) => r.tree)]) {
+    if (!tree) continue;
     if (!tree.entity) errors.push("Stromek: chybí entita");
-    else if (![tree.x, tree.y].every((n) => typeof n === "number" && Number.isFinite(n))) errors.push("Stromek: vyplňte čísla x a y");
+    else if (![tree.x, tree.y].every(finite)) errors.push("Stromek: vyplňte čísla x a y");
   }
   const vac = cfg.vacuum;
   if (vac) {

@@ -9,6 +9,7 @@ import type { LightDetailSpec } from "./LightDetailModal";
 import { PassageLines } from "./PassageLines";
 import { TvControl, TvGlow } from "./Projector";
 import { TreeControl } from "./Tree";
+import { planProjector, planTree } from "../utils/roomExtras";
 import { RoomClimate } from "./RoomClimate";
 import { RoomTile } from "./RoomTile";
 import { VacuumDot } from "./VacuumDot";
@@ -70,6 +71,9 @@ export function FloorplanCard({
     if (!client) return;
     toggleLight(client, entity, entities).catch((e) => console.error("Přepnutí stromku selhalo", e));
   };
+
+  const projector = planProjector(floorplan);
+  const tree = planTree(floorplan);
 
   return (
     <section className="plan-card glass" aria-label="Půdorys domu">
@@ -133,14 +137,14 @@ export function FloorplanCard({
               {floorplan.passages && floorplan.passages.length > 0 && (
                 <PassageLines passages={floorplan.passages} width={floorplan.width} height={floorplan.height} />
               )}
-              {floorplan.projector && <TvGlow projector={floorplan.projector} width={floorplan.width} height={floorplan.height} />}
+              {projector && <TvGlow projector={projector} width={floorplan.width} height={floorplan.height} />}
               {floorplan.rooms.flatMap((r) =>
                 (r.fixtures ?? []).map((f) => (
                   <FixtureControl key={`${r.id}:${f.entity}`} fixture={f} onToggle={onFixture} onDetail={(fx) => onLights({ room: r, focus: fx.entity })} />
                 )),
               )}
-              {floorplan.projector && <TvControl projector={floorplan.projector} onToggle={onProjector} />}
-              {floorplan.tree && <TreeControl tree={floorplan.tree} onToggle={onTree} />}
+              {projector && <TvControl projector={projector} onToggle={onProjector} />}
+              {tree && <TreeControl tree={tree} onToggle={onTree} />}
               <VacuumDot cfg={cfg} />
             </div>
           </div>

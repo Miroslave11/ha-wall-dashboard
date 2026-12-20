@@ -4769,3 +4769,76 @@ p.form-error {
   transform: translateX(20px);
   background: #04212b;
 }
+
+/* ---------- Nastavení: náhled půdorysu pro polohu stromku a televize ---------- */
+
+.extra-box {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.extra-box .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plan-picker {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.plan-picker-room rect {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.5;
+}
+
+.plan-picker-room text {
+  fill: rgba(232, 236, 255, 0.4);
+  font-size: 13px;
+}
+
+.plan-picker-room--active rect {
+  fill: rgba(var(--light-rgb), 0.08);
+  stroke: rgba(var(--light-rgb), 0.55);
+}
+
+.plan-picker-room--active text {
+  fill: rgba(232, 236, 255, 0.85);
+}
+
+.plan-picker-fixture {
+  fill: rgba(255, 220, 150, 0.7);
+}
+
+.plan-picker-glow {
+  fill: rgba(170, 200, 255, 0.12);
+}
+
+.plan-picker-glow--on {
+  fill: rgba(170, 200, 255, 0.3);
+}
+
+.plan-picker-screen {
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.plan-picker-handle circle {
+  fill: rgba(40, 46, 80, 0.9);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2;
+}
+
+.plan-picker-handle--active circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}

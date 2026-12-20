@@ -2,6 +2,7 @@ import type { HassEntities, HassEntity } from "home-assistant-js-websocket";
 import type { DashboardConfig, HeaterConfig } from "../config/types";
 import { hsToRgb, isTunable, kelvinToRgb, rgbToHs } from "../utils/lightColor";
 import type { HaArea, HaRegistry } from "../utils/registry";
+import { planProjector, planTree } from "../utils/roomExtras";
 import { SUN_ALT, sunDay, sunPosition } from "../utils/sun";
 import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint } from "./types";
 
@@ -206,9 +207,9 @@ export class MockHassClient implements HassClient {
       if (r.humidity) add(makeEntity(r.humidity, sensorValue(r.humidity, 55 + Math.random() * 10), { unit_of_measurement: "%", device_class: "humidity" }));
       if (r.motion) add(makeEntity(r.motion, "on", { device_class: "motion" }));
     }
-    const pj = c.floorplan.projector;
+    const pj = planProjector(c.floorplan);
     if (pj && !this.entities[pj.entity]) add(makeEntity(pj.entity, "off", { friendly_name: pj.name ?? "Domácí kino" }));
-    const tree = c.floorplan.tree;
+    const tree = planTree(c.floorplan);
     if (tree && !this.entities[tree.entity]) add(makeEntity(tree.entity, "on", { friendly_name: tree.name ?? "Vánoční stromek" }));
     for (const h of c.heating ?? []) this.seedHeater(h);
     // zahrádka: druhá zóna právě zalévá (3 min), ostatní ne; automatika zapnutá
