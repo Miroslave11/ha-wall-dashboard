@@ -1,7 +1,7 @@
 import type { HassEntities } from "home-assistant-js-websocket";
 import { describe, expect, it, vi } from "vitest";
 import type { RoomConfig } from "../config/types";
-import { activateScene, lightBrightness, roomBrightness, setLightColor, setLightEffect, setLightKelvin, setLightPercent, toggleLight, vacuumCleanRooms } from "./actions";
+import { activateScene, lightBrightness, roomBrightness, setLightColor, setLightEffect, setLightKelvin, setLightPercent, toggleLight, turnOffAlarmHelpers, vacuumCleanRooms } from "./actions";
 import type { HassClient } from "./types";
 
 const ent = (state: string, brightness?: number) =>
@@ -81,5 +81,13 @@ describe("toggleLight", () => {
     await toggleLight(client, "light.b", entities);
     expect(callService).toHaveBeenNthCalledWith(1, "homeassistant", "turn_off", {}, { entity_id: "light.a" });
     expect(callService).toHaveBeenNthCalledWith(2, "homeassistant", "turn_on", {}, { entity_id: "light.b" });
+  });
+});
+
+describe("turnOffAlarmHelpers", () => {
+  it("vypne pomocníky poplachu jednou službou", async () => {
+    const callService = vi.fn().mockResolvedValue(null);
+    await turnOffAlarmHelpers({ callService } as unknown as HassClient, ["input_boolean.a", "input_boolean.b"]);
+    expect(callService).toHaveBeenCalledWith("input_boolean", "turn_off", {}, { entity_id: ["input_boolean.a", "input_boolean.b"] });
   });
 });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useConfig } from "../ha/HassContext";
-import { alertKey, mergePopup, parseDismissed, popupEligible, pruneDismissed, type Alert, type DismissedAlerts } from "../utils/alerts";
+import { turnOffAlarmHelpers } from "../ha/actions";
+import { useConfig, useHass } from "../ha/HassContext";
+import { alarmHelper, alertKey, mergePopup, parseDismissed, popupEligible, pruneDismissed, type Alert, type DismissedAlerts } from "../utils/alerts";
 
 /** Potvrzená upozornění jsou jen v tomto zařízení (každý tablet potvrzuje sám). */
 const ACKED_KEY = "ha-wall-dashboard:acked-alerts";
@@ -36,6 +37,7 @@ export interface AlertPopupState {
  */
 export function useAlertPopup(alerts: Alert[], now: Date, quiet: boolean): AlertPopupState {
   const popup = useConfig().alerts?.popup;
+  const { client } = useHass();
   const [open, setOpen] = useState<Alert[]>([]);
   const [acked, setAcked] = useState<DismissedAlerts>(loadAcked);
   const ackedRef = useRef(acked);
@@ -52,7 +54,8 @@ export function useAlertPopup(alerts: Alert[], now: Date, quiet: boolean): Alert
 
   // potvrzení pominulých upozornění se po čase zapomenou, aby vyskočila znovu, až nastanou znovu
   useEffect(() => {
-    const next = pruneDismissed(acked, new Set(alerts.map(alertKey)), lastSeen.current, since.current, minute * 60_000);
+    // poplach z pomocníka (klíč crit:input_boolean.…) se po vypnutí zapomene hned, další zapnutí vyskočí znovu
+    const next = pruneDismissed(acked, new Set(alerts.map(alertKey)), lastSeen.current, since.current, minute * 60_000, (k) => alarmHelper({ id: k }) !== null);
     if (next) {
       setAcked(next);
       storeAcked(next);
@@ -66,7 +69,19 @@ export function useAlertPopup(alerts: Alert[], now: Date, quiet: boolean): Alert
     setAcked(next);
     storeAcked(next);
     setOpen([]);
-  }, [open]);
+
+    const helpers = open.filter((a) => alarmHelper(a) !== null);
+    if (!helpers.length || !client) return;
+    turnOffAlarmHelpers(client, helpers.map((a) => alarmHelper(a)!)).catch((err) => {
+      // nevypnuto (výpadek spojení): potvrzení zrušit, ať okno vyskočí znovu
+      console.warn("Pomocníka poplachu se nepodařilo vypnout", err);
+      const rest = { ...ackedRef.current };
+      for (const a of helpers) delete rest[alertKey(a)];
+      ackedRef.current = rest;
+      setAcked(rest);
+      storeAcked(rest);
+    });
+  }, [open, client]);
 
   return { items: open, confirm };
 }

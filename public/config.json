@@ -34,7 +34,7 @@
     "calendars": ["calendar.svoz_odpadu"],
     "todos": ["todo.nakupni_seznam"],
     "reminders": [{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }],
-    "critical": ["binary_sensor.kourim_kuchyn"],
+    "critical": ["binary_sensor.kourim_kuchyn", "input_boolean.poplach_okno_loznice"],
     "popup": { "enabled": true, "minSeverity": "warn" }
   },
   "floorplan": {

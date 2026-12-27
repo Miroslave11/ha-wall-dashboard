@@ -3,6 +3,11 @@ import type { RoomConfig, SceneConfig } from "../config/types";
 import type { HassClient } from "./types";
 import { triggerService } from "../utils/garden";
 
+/** Potvrzení poplachu: vypne pomocníky (input_boolean), které ho vyvolaly. */
+export function turnOffAlarmHelpers(client: HassClient, ids: string[]) {
+  return client.callService("input_boolean", "turn_off", {}, { entity_id: ids });
+}
+
 /** Jas místnosti 0–1: nejvyšší jas ze všech jejích světel (switch = 1). */
 /** Jas jednoho světla 0–1 (0 = nesvítí; switch bez jasu = 1). */
 export function lightBrightness(id: string, entities: HassEntities): number {

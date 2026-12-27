@@ -115,6 +115,14 @@ const CRITICAL_KINDS: Record<string, { icon: AlertIcon; detail: string }> = {
   heat: { icon: "flame", detail: "vysoká teplota" },
 };
 
+/**
+ * Pomocník (input_boolean) za kritickým poplachem, který má potvrzení vypnout; jinak null.
+ * Skutečná čidla (kouř, voda…) vypnout nejde, jen se potvrzují.
+ */
+export function alarmHelper(a: Pick<Alert, "id">): string | null {
+  return a.id.startsWith("crit:input_boolean.") ? a.id.slice("crit:".length) : null;
+}
+
 /** Kritická čidla (`alerts.critical`) ve stavu "on" → poplach na celou obrazovku. */
 export function criticalAlerts(ids: string[] | undefined, entities: HassEntities): Alert[] {
   return (ids ?? [])
@@ -561,6 +569,7 @@ export function visibleAlerts(alerts: Alert[], dismissed: DismissedAlerts): Aler
  * `lastSeen` (klíč → kdy bylo naposledy aktivní na tomto zařízení) se tu aktualizuje;
  * `since` = od kdy zařízení sleduje (po startu se tedy 30 min nic nezapomíná).
  * Vrací nový seznam, nebo null, když se nic nemění (není co ukládat).
+ * Klíče, pro které platí `forgetNow`, se zapomenou hned, jak přestanou být aktivní.
  */
 export function pruneDismissed(
   dismissed: DismissedAlerts,
@@ -568,6 +577,7 @@ export function pruneDismissed(
   lastSeen: Map<string, number>,
   since: number,
   now: number,
+  forgetNow: (key: string) => boolean = () => false,
 ): DismissedAlerts | null {
   for (const k of [...lastSeen.keys()]) if (!(k in dismissed)) lastSeen.delete(k);
   const next: DismissedAlerts = {};
@@ -575,7 +585,7 @@ export function pruneDismissed(
   for (const [k, t] of Object.entries(dismissed)) {
     if (activeKeys.has(k)) lastSeen.set(k, now);
     const last = Math.max(t, lastSeen.get(k) ?? since);
-    if (now - last >= DISMISS_FORGET_MS) changed = true;
+    if (now - last >= DISMISS_FORGET_MS || (!activeKeys.has(k) && forgetNow(k))) changed = true;
     else next[k] = t;
   }
   return changed ? next : null;

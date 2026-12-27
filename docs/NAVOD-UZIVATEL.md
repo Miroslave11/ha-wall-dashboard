@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.11.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.12.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -76,7 +76,9 @@ radar je v detailu počasí a topení ikonou plamínku v místnosti.
 **Nové upozornění na celou obrazovku:** když přijde nové varování nebo chyba, ukáže se okno přes celou obrazovku.
 Jedno upozornění je karta s tlačítkem **Rozumím**, víc najednou seznam. **Kritický poplach** (kouř, plyn, únik vody)
 je celá obrazovka v červené barvě s tlačítkem **Potvrdit** a vyskočí i v noci. Okno nemá časovač a nezavře se
-klepnutím mimo: vždy ho zavřete potvrzením. Potvrzené upozornění znovu nevyskočí, dokud nepomine a nenastane
+klepnutím mimo: vždy ho zavřete potvrzením. Kritickým poplachem může být i **pomocník** (přepínač v Home
+Assistantu), který zapne vaše automatizace, například při otevřeném okně v zimě: **Potvrdit** ho zároveň vypne
+a při dalším zapnutí poplach vyskočí znovu. Potvrzené upozornění znovu nevyskočí, dokud nepomine a nenastane
 znovu; v čipu nahoře zůstává dál. V Nastavení a v noční černé obrazovce se běžná upozornění zadrží do návratu.
 Co a od jaké závažnosti vyskakuje, se nastavuje v Nastavení → Upozornění.
 

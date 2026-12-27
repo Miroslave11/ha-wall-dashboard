@@ -16,7 +16,7 @@ const CONNECTIVITY: EntityFilter = { domains: ["binary_sensor"], deviceClasses: 
 const WARNING: EntityFilter = { domains: ["binary_sensor", "sensor"], deviceClasses: ["safety"] };
 const CALENDAR: EntityFilter = { domains: ["calendar"] };
 const TODO: EntityFilter = { domains: ["todo"] };
-const CRITICAL: EntityFilter = { domains: ["binary_sensor"], deviceClasses: ["smoke", "gas", "carbon_monoxide", "moisture", "heat", "safety"] };
+const CRITICAL: EntityFilter = { domains: ["binary_sensor", "input_boolean"], deviceClasses: ["smoke", "gas", "carbon_monoxide", "moisture", "heat", "safety"] };
 const REMINDER: EntityFilter = { domains: ["input_boolean", "binary_sensor", "switch"] };
 
 interface Props {
@@ -114,7 +114,7 @@ export function SettingsAlerts({ draft, update, registry }: Props) {
           </select>
         </label>
         <EntityListField
-          label="Kritické poplachy (kouř, plyn, únik vody; stav „zapnuto“ = poplach, okno v barvě, vyskočí i v noci)"
+          label="Kritické poplachy (kouř, plyn, únik vody nebo pomocník; stav „zapnuto“ = poplach, vyskočí i v noci, potvrzení pomocníka vypne)"
           filter={CRITICAL}
           registry={registry}
           values={a.critical ?? []}

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { DashboardConfig } from "../config/types";
 import type { ForecastItem } from "../ha/types";
 import {
+  alarmHelper,
   applianceAlerts,
   alertKey,
   applyDelays,
@@ -262,6 +263,17 @@ describe("zavřená upozornění", () => {
   });
   it("čerstvě zavřené (jinde) nezapomene hned", () => {
     expect(pruneDismissed({ "x|x": NOW - 60_000 }, new Set(), new Map(), START, NOW)).toBeNull();
+  });
+  it("klíč s forgetNow zapomene hned, jak pomine, aktivní nechá", () => {
+    const d = { "crit:input_boolean.a|A": NOW - 1000, "x|x": NOW - 1000 };
+    const helper = (k: string) => alarmHelper({ id: k }) !== null;
+    expect(pruneDismissed(d, new Set(["crit:input_boolean.a|A"]), new Map(), NOW - 1000, NOW, helper)).toBeNull();
+    expect(pruneDismissed(d, new Set(), new Map(), NOW - 1000, NOW, helper)).toEqual({ "x|x": NOW - 1000 });
+  });
+  it("vypnout jde jen poplach z input_boolean", () => {
+    expect(alarmHelper({ id: "crit:input_boolean.poplach" })).toBe("input_boolean.poplach");
+    expect(alarmHelper({ id: "crit:binary_sensor.kour" })).toBeNull();
+    expect(alarmHelper({ id: "open:input_boolean.x" })).toBeNull();
   });
   it("parseDismissed snese poškozená data", () => {
     expect(parseDismissed(null)).toEqual({});

@@ -267,7 +267,10 @@ export class MockHassClient implements HassClient {
     if (!a) return;
     // kritická čidla jsou v klidu; s ?poplach v adrese se v demu spustí poplach (okno na celou obrazovku)
     const alarm = typeof location !== "undefined" && new URLSearchParams(location.search).has("poplach");
-    for (const id of a.critical ?? []) add(makeEntity(id, alarm ? "on" : "off", { device_class: "smoke", friendly_name: "Hlásič kouře v kuchyni" }));
+    for (const id of a.critical ?? []) {
+      const attrs = id.startsWith("input_boolean.") ? { friendly_name: "Otevřené okno – ložnice" } : { device_class: "smoke", friendly_name: "Hlásič kouře v kuchyni" };
+      add(makeEntity(id, alarm ? "on" : "off", attrs));
+    }
     for (const ap of a.appliances ?? []) {
       add(changedAgo(makeEntity(ap.entity, "finished", { device_class: "enum", friendly_name: `${ap.name} Provozní stav` }), 18));
       if (ap.door) add(makeEntity(ap.door, "closed", { friendly_name: `${ap.name} Dveře` }));
@@ -471,6 +474,9 @@ export class MockHassClient implements HassClient {
           this.set(id, new Date().toISOString());
           break;
         }
+        case "input_boolean.turn_off":
+          this.set(id, "off");
+          break;
         case "climate.set_temperature":
           this.set(id, this.entities[id]?.state ?? "auto", { temperature: Number(data.temperature) });
           this.updateHeater(id);
