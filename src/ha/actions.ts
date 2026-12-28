@@ -3,6 +3,11 @@ import type { RoomConfig, SceneConfig } from "../config/types";
 import type { HassClient } from "./types";
 import { triggerService } from "../utils/garden";
 
+/** Nastaví pomocníka input_number. */
+export function setNumber(client: HassClient, entityId: string, value: number) {
+  return client.callService("input_number", "set_value", { value }, { entity_id: entityId });
+}
+
 /** Potvrzení poplachu: vypne pomocníky (input_boolean), které ho vyvolaly. */
 export function turnOffAlarmHelpers(client: HassClient, ids: string[]) {
   return client.callService("input_boolean", "turn_off", {}, { entity_id: ids });

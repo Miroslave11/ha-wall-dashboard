@@ -391,6 +391,11 @@ export interface AlertsConfig {
    * na celou obrazovku (v barvě), který jde zavřít jen potvrzením, a to i v noci.
    */
   critical?: string[];
+  /**
+   * Meze hlídání otevřeného okna: pomocníci input_number, které čte Node-RED (nebo automatizace).
+   * Dashboard je jen nastavuje. Výchozí input_number.okno_pokles, okno_minuty a okno_venku_pod.
+   */
+  windowGuard?: { drop?: string; minutes?: string; outdoorBelow?: string };
   /** Vyskakovací okno na celou obrazovku při novém upozornění. Zavře se vždy až potvrzením uživatele (žádný časovač). */
   popup?: {
     /** Vypnout (false) vyskakování běžných upozornění; kritické poplachy se ukážou vždy. Výchozí zapnuto. */

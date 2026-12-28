@@ -4,6 +4,7 @@ import type { EntityFilter } from "../utils/entityOptions";
 import type { HaRegistry } from "../utils/registry";
 import { EntityField, EntityListField } from "./EntityPicker";
 import { AddButton, RemoveButton } from "./SettingsOther";
+import { SettingsWindowGuard } from "./SettingsWindowGuard";
 
 const OPENINGS: EntityFilter = { domains: ["binary_sensor"], deviceClasses: ["window", "door", "opening", "garage_door", "moisture", "smoke", "gas"] };
 const APPLIANCE: EntityFilter = { domains: ["sensor", "select", "binary_sensor"], deviceClasses: ["enum"] };
@@ -121,6 +122,8 @@ export function SettingsAlerts({ draft, update, registry }: Props) {
           onChange={(v) => set("critical", v)}
         />
       </section>
+
+      <SettingsWindowGuard />
 
       <section className="form-section">
         <h2 className="form-section-title">Okna a dveře</h2>

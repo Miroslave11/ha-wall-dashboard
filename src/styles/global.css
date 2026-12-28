@@ -1742,6 +1742,38 @@ h2 {
   min-width: 0;
 }
 
+.guard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 48px;
+}
+.guard-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guard-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.guard-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.guard-value {
+  min-width: 90px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .field--narrow {
   width: 170px;
 }

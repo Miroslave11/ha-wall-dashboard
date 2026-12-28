@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.12.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.13.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -81,6 +81,19 @@ Assistantu), který zapne vaše automatizace, například při otevřeném okně
 a při dalším zapnutí poplach vyskočí znovu. Potvrzené upozornění znovu nevyskočí, dokud nepomine a nenastane
 znovu; v čipu nahoře zůstává dál. V Nastavení a v noční černé obrazovce se běžná upozornění zadrží do návratu.
 Co a od jaké závažnosti vyskakuje, se nastavuje v Nastavení → Upozornění.
+
+**Hlídání otevřeného okna.** V Nastavení → Upozornění → *Hlídání otevřeného okna* nastavíte tlačítky − a +,
+o kolik stupňů musí teplota spadnout, během kolika minut a pod jakou venkovní teplotou se hlídá. Změna platí hned
+(bez tlačítka Uložit) a pro všechny tablety. Samotné hlídání běží v Home Assistantu (Node-RED), takže funguje
+i s vypnutým tabletem. Potřebuje tři pomocníky typu Číslo (Nastavení HA → Zařízení a služby → Pomocníci):
+
+| Název | Rozsah | Krok |
+|---|---|---|
+| Okno pokles | 0,5 až 10 | 0,5 |
+| Okno minuty | 5 až 30 | 1 |
+| Okno venku pod | −10 až 25 | 1 |
+
+Nový pomocník začíná na nejnižší hodnotě, proto po vytvoření nastavte hodnoty v dashboardu (výchozí: pokles 2 °C, během 15 min, venku pod 12 °C).
 
 **Co se v Upozorněních hlásí** (co z toho se hlídá, se nastavuje v Nastavení → Upozornění):
 

@@ -5,6 +5,7 @@ import type { HaArea, HaRegistry } from "../utils/registry";
 import { planProjector, planTree } from "../utils/roomExtras";
 import { SUN_ALT, sunDay, sunPosition } from "../utils/sun";
 import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint } from "./types";
+import { WINDOW_GUARD_FIELDS } from "../utils/windowGuard";
 
 /** Prefix v localStorage pro „uživatelská data HA“ v demo režimu. */
 const DEMO_USER_DATA = "ha-wall-dashboard:demo-user-data:";
@@ -261,6 +262,11 @@ export class MockHassClient implements HassClient {
     const a = this.cfg.alerts;
     const add = (e: HassEntity) => (this.entities[e.entity_id] = e);
     // baterie se hledají ve všech entitách, nejen v konfiguraci
+    // meze hlídání otevřeného okna (Nastavení → Upozornění)
+    for (const f of WINDOW_GUARD_FIELDS) {
+      const id = a?.windowGuard?.[f.key] ?? f.entity;
+      add(makeEntity(id, String(f.initial), { min: f.min, max: f.max, step: f.step, unit_of_measurement: f.unit }));
+    }
     add(makeEntity("sensor.pohyb_chodba_baterie", "12", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Pohyb chodba Baterie" }));
     add(makeEntity("sensor.teplomer_balkon_baterie", "64", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Teploměr balkon Baterie" }));
     add(makeEntity("sensor.telefon_baterie", "8", { device_class: "battery", unit_of_measurement: "%", friendly_name: "Telefon Baterie" }));
@@ -474,6 +480,9 @@ export class MockHassClient implements HassClient {
           this.set(id, new Date().toISOString());
           break;
         }
+        case "input_number.set_value":
+          this.set(id, String(data.value));
+          break;
         case "input_boolean.turn_off":
           this.set(id, "off");
           break;

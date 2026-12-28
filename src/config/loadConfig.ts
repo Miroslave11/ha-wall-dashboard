@@ -140,6 +140,7 @@ export function validateConfig(cfg: DashboardConfig): string[] {
     if (al.internet && !al.internet.startsWith("binary_sensor.")) errors.push("Upozornění: internet musí být binary_sensor.*");
     if ((al.calendars ?? []).some((c) => !c.startsWith("calendar."))) errors.push("Upozornění: calendars musí být calendar.*");
     if ((al.todos ?? []).some((c) => !c.startsWith("todo."))) errors.push("Upozornění: todos musí být todo.*");
+    if (Object.values(al.windowGuard ?? {}).some((c) => !c.startsWith("input_number."))) errors.push("Upozornění: windowGuard musí být input_number.*");
     for (const r of al.reminders ?? []) if (!r.entity) errors.push("Upozornění: připomínka nemá vybranou entitu");
   }
   errors.push(...validateWebcams(cfg.webcams));

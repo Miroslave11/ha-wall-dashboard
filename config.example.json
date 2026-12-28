@@ -41,6 +41,7 @@
     "calendars": ["calendar.svoz_odpadu"],
     "todos": ["todo.nakupni_seznam"],
     "reminders": [{ "entity": "input_boolean.zalit_kytky", "text": "Zalít kytky" }],
+    "windowGuard": { "drop": "input_number.okno_pokles", "minutes": "input_number.okno_minuty", "outdoorBelow": "input_number.okno_venku_pod" },
     "critical": ["binary_sensor.kourim_kuchyn", "input_boolean.poplach_okno_loznice"],
     "popup": { "enabled": true, "minSeverity": "warn" }
   },
