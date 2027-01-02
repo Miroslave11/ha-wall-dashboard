@@ -207,6 +207,8 @@ const ICONS = {
       <path d="M14.5 5.2l4.6 14.4" />
     </>
   ),
+  /** Posuvníky (jas a barva světla). */
+  sliders: <path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" />,
   /** Další možnosti (tři tečky). */
   more: (
     <>

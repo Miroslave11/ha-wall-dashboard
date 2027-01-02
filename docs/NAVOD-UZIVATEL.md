@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.13.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.14.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -18,8 +18,9 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 8. [Kamery](#kamery)
 9. [Fotorámeček](#fotorámeček)
 10. [Nastavení](#nastavení)
-11. [Aktualizace](#aktualizace)
-12. [Řešení potíží](#řešení-potíží)
+11. [Mobilní aplikace](#mobilní-aplikace)
+12. [Aktualizace](#aktualizace)
+13. [Řešení potíží](#řešení-potíží)
 
 ## Co dashboard umí
 
@@ -316,6 +317,37 @@ ve fotorámečku (volitelně bez evropských kamer po západu slunce, aby se nez
 - Když je na GitHubu novější vydání, než má NAS, stáhne ho NAS při příští automatické aktualizaci. Hned to jde
   v DSM: Ovládací panel → Plánovač úloh → úloha aktualizace → **Spustit**. Pak v tabletu znovu Zkontrolovat
   aktualizace a Aktualizovat. Samotný tablet novou verzi na NAS stáhnout neumí.
+
+## Mobilní aplikace
+
+Pro telefon mají stejná data vlastní obrazovky na výšku. Otevřou se na adrese dashboardu s `/mobil.html` na konci
+(např. `http://<IP-NASu>:8099/mobil.html`). Instalovatelná aplikace pro Android se připravuje.
+
+| obrazovka | co na ní je |
+|---|---|
+| Domů | teploty, počet rozsvícených světel se **Zhasnout vše** a místnosti. Klepnutí na dlaždici přepne světlo, televizi nebo stromek, ikona posuvníků otevře jas a barvu, plamínek topení, teplota a vlhkost graf historie. |
+| Topení | hlavice: cílová teplota, režim, předvolby, plán |
+| Zahrádka | výběr truhlíku nebo záhonu v nákresu, pod ním zalévání a automatika |
+| Zařízení | vysavač (klepnutí na název = úklid vybraných místností), spotřebiče, okna a dveře |
+| Nastavení | připojení, místnosti, ostatní entity a upozornění |
+
+- **Zvonek** vpravo nahoře ukazuje upozornění. Zavření křížkem platí i na dashboardu na zdi. Přes celou obrazovku
+  se na telefonu ukáže jen kritický poplach, a to při otevřené aplikaci.
+- **Tlačítko Zpět** zavře okno, pak se vrátí na Domů.
+- **Nastavení je společné** s dashboardem na zdi, pokud je v obou přihlášený stejný uživatel HA. Úprava místnosti
+  v telefonu se tedy projeví i na zdi.
+- Počasí, kamery a fotorámeček v mobilní aplikaci nejsou.
+
+### Aktualizace aplikace v telefonu
+
+Platí pro aplikaci nainstalovanou ze souboru `ha-dashboard.apk` z vydání na GitHubu. Aplikace přibližně každých
+6 hodin (na pozadí jen přes Wi-Fi) a při otevření zkontroluje nové vydání, stáhne ho a nainstaluje, až ji opustíte.
+Nastavení i přihlášení zůstávají.
+
+- **Jednou je potřeba ji povolit:** na Domů klepněte na **Povolit aktualizace** a v systému zapněte instalaci
+  z tohoto zdroje.
+- Pokud telefon chce instalaci potvrdit (Android 11 a starší vždy, novější někdy), ukáže se to na Domů.
+- Stav a ruční kontrola jsou v **Nastavení → Připojení → Aktualizace aplikace**.
 
 ## Aktualizace
 

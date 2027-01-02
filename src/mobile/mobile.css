@@ -1,0 +1,656 @@
+/* =========================================================================
+   Mobilní aplikace (mobil.html): obrazovky na výšku, okna vysunutá zespodu.
+   Načítá se jen v mobilním vstupu, nástěnný dashboard tyto styly nemá.
+   ========================================================================= */
+
+.m-app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  background:
+    radial-gradient(520px 420px at 10% 0%, rgba(70, 110, 255, 0.22), rgba(70, 110, 255, 0) 65%),
+    var(--bg);
+}
+
+/* rozostření skla je na dlouhém posouvaném seznamu drahé a dělalo by z karet kotvu pro okna */
+.m-app .glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: 22px;
+}
+
+.m-top {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 8px;
+}
+
+.m-top h1 {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.m-demo {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.m-bell {
+  position: relative;
+  padding: 0;
+}
+
+.m-bell b {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #0a0f1c;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.m-bell--warn b {
+  background: #fac775;
+}
+
+.m-bell--danger b {
+  background: #f09595;
+}
+
+.m-offline {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(226, 75, 74, 0.18);
+  color: #f7c1c1;
+  font-size: 13px;
+}
+
+.m-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.m-app .tabs,
+.m-app .settings-menu {
+  scrollbar-width: none;
+}
+
+.m-main > * {
+  flex: none;
+}
+
+.m-empty {
+  margin: 0;
+  padding: 24px 4px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.m-nav {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  background: #0b1020;
+}
+
+.m-nav-btn {
+  min-height: 54px;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.m-nav-btn--active {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+/* ---------- Domů ---------- */
+
+.m-main .temps {
+  gap: 12px;
+}
+
+.m-lights-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-left: 4px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.m-room {
+  position: relative;
+  padding: 12px;
+  overflow: hidden;
+}
+
+/* záře rozsvícené místnosti, sílí s jasem */
+.m-room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(90% 120% at 50% 0%, rgba(var(--light-rgb), 0.2), rgba(var(--light-rgb), 0) 75%);
+  opacity: var(--glow-op);
+  transition: opacity 0.8s ease;
+}
+
+.m-room > * {
+  position: relative;
+}
+
+.m-room-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-left: 4px;
+}
+
+.m-room-head h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.m-room-head .room-climate {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+}
+
+.m-room-head .climate-btn {
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.m-heat {
+  min-height: 44px;
+  padding: 0 12px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.m-heat--on {
+  border-color: rgba(255, 150, 70, 0.4);
+  background: rgba(255, 150, 70, 0.18);
+  color: #ffb784;
+}
+
+.m-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* lichá poslední dlaždice vyplní řádek */
+.m-tile:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
+.m-tiles:empty {
+  display: none;
+}
+
+.m-tile {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-2);
+}
+
+.m-tile--on {
+  border-color: rgba(var(--light-rgb), 0.45);
+  background: rgba(var(--light-rgb), 0.16);
+  color: var(--light);
+}
+
+.m-tile--na {
+  opacity: 0.5;
+}
+
+.m-tile-main {
+  width: 100%;
+  height: 100%;
+  min-height: 92px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  text-align: left;
+}
+
+.m-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m-tile-text b {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.m-tile-text small {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.m-tile-more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--text-2);
+}
+
+/* ---------- Zařízení ---------- */
+
+.m-main .devices {
+  padding: 16px;
+}
+
+.m-list {
+  padding: 14px 16px 6px;
+}
+
+.m-list h2 {
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.m-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.m-row span {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+
+.m-row b {
+  font-size: 14px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.m-row--active,
+.m-row--active b {
+  color: var(--accent);
+}
+
+.m-row--warn,
+.m-row--warn b {
+  color: #fac775;
+}
+
+/* ---------- Zahrádka: nákres nahoře, ovládání pod ním ---------- */
+
+.m-main .page {
+  padding: 16px;
+}
+
+.m-main .garden-page .card-title,
+.m-main .garden-hint {
+  display: none;
+}
+
+.m-main .garden-body {
+  flex-direction: column;
+}
+
+.m-main .garden-plan {
+  flex: none;
+  padding: 12px 12px 28px;
+}
+
+.m-main .garden-label {
+  font-size: 11px;
+}
+
+/* stav zóny je v ovládání pod nákresem, do úzkého popisku se nevejde */
+.m-main .garden-label small {
+  display: none;
+}
+
+.m-main .garden-panel {
+  width: 100%;
+}
+
+/* ---------- Okna: vysunutá zespodu přes celou šířku ---------- */
+
+.m-app .chart-backdrop,
+.m-app .picker-backdrop {
+  position: fixed;
+  z-index: 40;
+  align-items: flex-end;
+  padding: calc(env(safe-area-inset-top) + 28px) 0 0;
+  border-radius: 0;
+}
+
+.m-app .chart-modal,
+.m-app .picker,
+.m-app .heater--modal {
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+  padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-width: 1px 0 0;
+  border-radius: 24px 24px 0 0;
+  animation: m-sheet 0.22s ease-out;
+}
+
+@keyframes m-sheet {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-app .chart-modal,
+  .m-app .picker,
+  .m-app .heater--modal {
+    animation: none;
+  }
+}
+
+.m-app .alert-popup {
+  position: fixed;
+}
+
+.m-app .chart-head {
+  flex-wrap: wrap;
+}
+
+/* záložky v hlavičce okna na vlastní řádek pod název a křížek */
+.m-app .chart-head .tabs {
+  order: 1;
+  width: 100%;
+}
+
+.m-app .chart-head .tab {
+  flex: 1 0 auto;
+}
+
+.m-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m-alerts .alert-item-close {
+  width: 44px;
+  height: 44px;
+}
+
+/* světla: všechna na očích, bez posouvání záložek do strany */
+.m-app .light-tabs {
+  flex-wrap: wrap;
+  border-radius: 22px;
+}
+
+.m-app .light-body {
+  overflow-y: visible;
+}
+
+.m-app .light-fine {
+  grid-template-columns: 1fr;
+}
+
+/* vysavač */
+.m-app .vac-actions .btn-pill {
+  flex: 1 1 40%;
+  justify-content: center;
+}
+
+/* plán topení: každý bod má čas a teplotu pod sebou ve stejných sloupcích */
+.m-app .heater-modal > * {
+  flex: none;
+}
+
+.m-app .sched-rows {
+  overflow: visible;
+}
+
+.m-app .sched-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 44px 120px 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.m-app .sched-gap {
+  display: none;
+}
+
+.m-app .sched-no {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* druhý řádek: − teplota + (pořadí prvků viz HeaterScheduleModal) */
+.m-app .sched-row > :nth-child(6) {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.m-app .sched-row > :nth-child(7) {
+  grid-column: 4;
+  grid-row: 2;
+}
+
+.m-app .sched-row > :nth-child(8) {
+  grid-column: 5;
+  grid-row: 2;
+}
+
+.m-app .sched-row::before,
+.m-app .sched-row::after {
+  grid-column: 2;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.m-app .sched-row::before {
+  content: "Od";
+  grid-row: 1;
+}
+
+.m-app .sched-row::after {
+  content: "Teplota";
+  grid-row: 2;
+}
+
+.m-app .sched-time {
+  width: 100%;
+}
+
+.m-app .sched-temp {
+  text-align: center;
+}
+
+/* ---------- Nastavení: sekce jako vodorovné záložky nahoře ---------- */
+
+.m-main--settings {
+  overflow: hidden;
+  padding: 0;
+}
+
+.m-main--settings > .settings {
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.m-app .settings-nav {
+  width: 100%;
+  padding: 0 16px 10px;
+  border: 0;
+}
+
+.m-app .settings-nav .card-title {
+  display: none;
+}
+
+.m-app .settings-menu {
+  flex-direction: row;
+  overflow-x: auto;
+}
+
+.m-app .settings-menu-item {
+  flex: none;
+}
+
+.m-app .settings-main {
+  padding: 0 16px;
+}
+
+.m-app .kv {
+  grid-template-columns: 120px minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.m-app .form-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* místnosti: seznam jako řada nad editorem */
+.m-app .rooms-settings {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.m-app .room-list {
+  position: static;
+  flex-direction: row;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.m-app .room-list > * {
+  flex: none;
+}
+
+.m-app .room-list-add {
+  margin-top: 0;
+}
+
+.m-app .save-bar {
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+
+.m-app .save-msg {
+  flex: 1 0 100%;
+}
+
+.m-app .pos-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.m-app .input {
+  font-size: 16px;
+}
+
+.m-center {
+  overflow-y: auto;
+}
+
+/* aktualizace aplikace čeká na uživatele */
+.m-update {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px;
+}
+
+.m-update p {
+  margin: 0;
+}

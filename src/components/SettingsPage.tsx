@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { getStoredHassUrl } from "../config/connection";
 import type { UserSettings } from "../config/types";
 import { parseSettingsFile, serializeSettingsFile, settingsFileName } from "../config/settingsFile";
@@ -36,6 +36,9 @@ const TABS: Array<{ id: Tab; label: string }> = [
 /** Záložky bez vlastního uložení (nezobrazují lištu Uložit / Zahodit). */
 const NO_SAVE: Tab[] = ["connection", "app"];
 
+/** Sekce jen pro nástěnný dashboard (v mobilní aplikaci se nenabízejí). */
+const WALL_ONLY: Tab[] = ["webcams", "photoframe", "app"];
+
 /** Stav Nastavení pro aplikaci: neuložené změny a jejich uložení (varování při odchodu z Nastavení). */
 export interface SettingsGuard {
   dirty: boolean;
@@ -43,7 +46,20 @@ export interface SettingsGuard {
   save: () => Promise<boolean>;
 }
 
-export function SettingsPage({ onPhotoFrame, guard }: { onPhotoFrame: () => void; guard?: MutableRefObject<SettingsGuard | null> }) {
+export function SettingsPage({
+  onPhotoFrame,
+  guard,
+  mobile = false,
+  extra,
+}: {
+  /** Spuštění fotorámečku (jen nástěnný dashboard). */
+  onPhotoFrame?: () => void;
+  guard?: MutableRefObject<SettingsGuard | null>;
+  /** Mobilní aplikace: bez sekcí, které se týkají jen dashboardu na zdi. */
+  mobile?: boolean;
+  /** Další část záložky Připojení (aktualizace aplikace v telefonu). */
+  extra?: ReactNode;
+}) {
   const { client, config, fileConfig, userSettings, saveUserSettings } = useHass();
   const [tab, setTab] = useState<Tab>(client?.isDemo ? "connection" : "rooms");
   const saved = useMemo(() => extractUserSettings(config), [config]);
@@ -121,7 +137,7 @@ export function SettingsPage({ onPhotoFrame, guard }: { onPhotoFrame: () => void
       <nav className="settings-nav" aria-label="Sekce nastavení">
         <h1 className="card-title">Nastavení</h1>
         <div className="settings-menu" role="tablist" aria-orientation="vertical">
-          {TABS.map((t) => (
+          {TABS.filter((t) => !mobile || !WALL_ONLY.includes(t.id)).map((t) => (
             <button
               key={t.id}
               type="button"
@@ -141,6 +157,8 @@ export function SettingsPage({ onPhotoFrame, guard }: { onPhotoFrame: () => void
         {tab === "connection" && (
           <ConnectionTab
             onPhotoFrame={onPhotoFrame}
+            mobile={mobile}
+            extra={extra}
             onReset={userSettings ? onReset : undefined}
             onImport={onImport}
             saved={saved}
@@ -204,12 +222,16 @@ export function SettingsPage({ onPhotoFrame, guard }: { onPhotoFrame: () => void
 
 function ConnectionTab({
   onPhotoFrame,
+  mobile,
+  extra,
   onReset,
   onImport,
   saved,
   busy,
 }: {
-  onPhotoFrame: () => void;
+  onPhotoFrame?: () => void;
+  mobile: boolean;
+  extra?: ReactNode;
   onReset?: () => void;
   onImport: (s: UserSettings) => Promise<boolean>;
   saved: UserSettings;
@@ -242,15 +264,28 @@ function ConnectionTab({
         <dd>{Object.keys(entities).length}</dd>
         <dt>Nastavení entit</dt>
         <dd>{userSettings ? (client?.isDemo ? "uložené v aplikaci (demo – v prohlížeči)" : "uložené v Home Assistantu") : "ze souboru config.json"}</dd>
-        <dt>Fotorámeček</dt>
-        <dd>
-          {config.photoFrame.enabled ? `po ${config.photoFrame.idleSeconds} s nečinnosti, fotka ${config.photoFrame.slideSeconds} s` : "vypnut"}
-        </dd>
-        <dt>Rozlišení displeje</dt>
-        <dd>
-          {window.innerWidth} × {window.innerHeight} (návrh {config.stage.width} × {config.stage.height})
-        </dd>
+        {mobile ? (
+          <>
+            <dt>Verze aplikace</dt>
+            <dd>{APP_VERSION}</dd>
+          </>
+        ) : (
+          <>
+            <dt>Fotorámeček</dt>
+            <dd>
+              {config.photoFrame.enabled ? `po ${config.photoFrame.idleSeconds} s nečinnosti, fotka ${config.photoFrame.slideSeconds} s` : "vypnut"}
+            </dd>
+            <dt>Rozlišení displeje</dt>
+            <dd>
+              {window.innerWidth} × {window.innerHeight} (návrh {config.stage.width} × {config.stage.height})
+            </dd>
+          </>
+        )}
       </dl>
+
+      {mobile && <p className="hint">Místnosti, entity a upozornění jsou společné s dashboardem na zdi (stejný uživatel HA): změna se projeví na obou.</p>}
+
+      {extra}
 
       <section className="form-section">
         <h2 className="form-section-title">Připojení k Home Assistantu</h2>
@@ -261,9 +296,11 @@ function ConnectionTab({
         <button className="btn-pill" type="button" onClick={() => location.reload()}>
           <Icon name="refresh" size={18} /> Načíst znovu
         </button>
-        <button className="btn-pill" type="button" onClick={onPhotoFrame}>
-          <Icon name="image" size={18} /> Spustit fotorámeček
-        </button>
+        {onPhotoFrame && (
+          <button className="btn-pill" type="button" onClick={onPhotoFrame}>
+            <Icon name="image" size={18} /> Spustit fotorámeček
+          </button>
+        )}
         {!client?.isDemo && (
           <button
             className="btn-pill"
@@ -273,7 +310,7 @@ function ConnectionTab({
               location.reload();
             }}
           >
-            <Icon name="logout" size={18} /> Odhlásit tablet
+            <Icon name="logout" size={18} /> {mobile ? "Odhlásit telefon" : "Odhlásit tablet"}
           </button>
         )}
       </div>

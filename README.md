@@ -12,6 +12,7 @@ Nástěnný dashboard pro Home Assistant ve skleněném (glassmorphism) stylu. J
 - Robotický vysavač (úklid / do doku, úklid vybraných místností z mapy). Stránka Žaluzie se teprve připravuje.
 - Horní lišta: hodiny, východ/západ slunce (okno Slunce s dráhou slunce a délkou dne), upozornění (otevřená okna, slabé baterie, hotová myčka, vysavač, NAS, výpadek internetu, počasí, kalendář a nákupní seznam).
 - **Fotorámeček**: po nastavené době nečinnosti se spustí prezentace fotek z NASu (Immich nebo složka) s hodinami a počasím. Listování šipkami, volitelně prokládání webkamerami nebo jen webkamery (přepínač přímo na rámečku), u kamery nadpis místa s aktuální teplotou (Open-Meteo). V noci může být černá obrazovka.
+- **Mobilní obrazovky** na výšku na adrese `/mobil.html` (místnosti, topení, zahrádka, zařízení, upozornění, nastavení).
 - **Demo režim** se simulovanými entitami, takže vývoj jde i bez Home Assistantu.
 - Plocha 1280×800 se automaticky škáluje na libovolné rozlišení tabletu.
 
@@ -128,6 +129,7 @@ Kořenový `docker-compose.yml` sestaví image ze zdrojáků: zkopíruj celý pr
 src/
   config/        typy a načítání config.json (+ validace)
   ha/            připojení k HA (realClient), demo simulace (mockClient), akce, React kontext
+  mobile/        mobilní aplikace na výšku (vstup mobil.html)
   components/    UI komponenty (půdorys, karty, fotorámeček, stránky)
   hooks/         hodiny, nečinnost, historie, předpověď, škálování plochy
   utils/         formátování (čeština), historie → graf, fotky, počasí, webkamery, teplota na místě kamery

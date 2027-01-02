@@ -43,7 +43,10 @@ docker compose up -d --build   # nasazení (na NASu)
 ## Architektura
 
 ```
-src/main.tsx               načte config → adresa HA z aplikace (localStorage) → validace → <App>
+src/main.tsx               vstup nástěnného dashboardu (index.html) → startApp(App)
+src/bootstrap.tsx          startApp (společné pro oba vstupy): načte config → adresa HA z aplikace (localStorage) → validace → vykreslí
+src/mobile/                mobilní aplikace na výšku, vlastní vstup `mobil.html` (cíl telefon 406 px; základ pro APK přes Capacitor): `MobileApp` (kostra, okna), `useMobileNav`/`nav.ts` (navigace nad history kvůli tlačítku Zpět), `HomeScreen`, `RoomCard`, `DevicesScreen`, `AlertsSheet`, styly jen v `mobile.css` pod `.m-app`; znovu používá okna a karty z `components/` (změna v nich = ověřit i na mobilu); bez počasí, kamer a fotorámečku (přání uživatele)
+android/                   APK přes Capacitor (`capacitor.config.json`, `npm run android:apk`; JDK 21, SDK 37); automatická aktualizace z vydání na GitHubu (`Updater`, `UpdateJob`, `UpdateReceiver`, `AppUpdaterPlugin` ↔ `src/mobile/appUpdate.ts`, `AppUpdates.tsx`); APK je veřejné: `scripts/build-mobile.mjs` do něj nesmí pustit `config.local.json`; podpisový klíč nikdy do gitu a nikdy ho neměnit
 src/App.tsx                Dashboard: Stage, NavRail, TopBar, stránky, PhotoFrame, idle timer, CSS proměnné motivu
 src/config/
   types.ts                 DashboardConfig + UserSettings – jediný zdroj pravdy o konfiguraci
@@ -144,4 +147,5 @@ src/components/Settings*   Nastavení: Připojení (ConnectForm), Místnosti, Os
 7. **Fotorámeček – zdroje.** ~~Immich~~ – hotovo (album podle názvu). Zbývá: alba podle data („před rokem“), filtr na orientaci na šířku, více alb.
 8. **Noční režim z HA.** Volitelná entita `input_boolean` místo pevného `blackout` okna, ztlumení jasu přes Fully Kiosk API (`fully.setScreenBrightness`).
 9. **PWA / offline.** Service worker, aby se dashboard načetl i při krátkém výpadku NASu.
-10. **ESLint + Prettier.** (GitHub Actions s typecheckem, testy a buildem hotové.)
+10. **Mobilní aplikace pro Android.** Obrazovky hotové (`src/mobile`, demo). APK (demo) běží na telefonu a vydává se s každou verzí, zbývá: ověřit automatickou aktualizaci na telefonu, připojení přes Tailscale (HTTPS, přihlášení OAuth, CORS), oznámení přes oficiální aplikaci HA, widget v Kotlinu.
+11. **ESLint + Prettier.** (GitHub Actions s typecheckem, testy a buildem hotové.)

@@ -4,7 +4,7 @@ Jak aplikace funguje uvnitř, jak ji spustit, rozšířit a vydat. Ovládání z
 [NAVOD-UZIVATEL.md](NAVOD-UZIVATEL.md), všechny konfigurační klíče v [KONFIGURACE.md](KONFIGURACE.md),
 nasazení na NAS v [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md).
 
-> Návod odpovídá verzi **1.13.0**.
+> Návod odpovídá verzi **1.14.0**.
 
 ## Obsah
 
@@ -74,7 +74,9 @@ Nastavení → Připojení. Proxy na Immich čte `.env` (šablona `.env.example`
 
 ```
 src/
-  main.tsx                 načte config → adresa HA z localStorage → validace → <App>
+  main.tsx                 vstup nástěnného dashboardu (index.html) → startApp(App)
+  bootstrap.tsx            startApp: načte config → adresa HA z localStorage → validace → vykreslí aplikaci
+  mobile/                  mobilní aplikace na výšku, vlastní vstup mobil.html (viz Mobilní aplikace)
   App.tsx                  Dashboard: Stage, NavRail, TopBar, stránky, PhotoFrame, idle timer, kontrola verze
   config/
     types.ts               DashboardConfig + UserSettings – jediný zdroj pravdy o konfiguraci (s JSDoc)
@@ -113,7 +115,7 @@ DEFAULT_CONFIG (loadConfig.ts)
   = useConfig()
 ```
 
-1. `main.tsx` zavolá `loadConfig()`. Soubor se stahuje při každém startu (nginx ho necachuje), takže úprava
+1. `startApp` (`bootstrap.tsx`, společný pro oba vstupy) zavolá `loadConfig()`. Soubor se stahuje při každém startu (nginx ho necachuje), takže úprava
    konfigurace na NASu = obnovit stránku.
 2. `applyStoredConnection` dosadí adresu HA zadanou v aplikaci. Před přesměrováním na přihlášení
    `checkHassReachable` ověří, že HA odpovídá (jinak by kiosk uvízl na chybové stránce prohlížeče).
@@ -210,6 +212,54 @@ Demo je hlavní vývojový nástroj a ukázka pro nové uživatele.
 | Fotorámeček | `PhotoFrame`, `WebcamCaption` (nadpis kamery s teplotou) | `utils/photos.ts` (list, autoindex, Immich), `utils/photoLayout.ts` (noc a filtr evropských kamer: `isNightAfterSunset`, `frameWebcams` v `utils/webcams.ts`); přepínač Fotky + kamery / Jen kamery ukládá `photoFrame.webcamsOnly` přes `withWebcamsOnly` (`config/userSettings.ts`) a `saveUserSettings` | `photoFrame` |
 | Nastavení | `SettingsPage` (při odchodu s neuloženými změnami se `App` přes `SettingsGuard` zeptá Uložit / Zahodit / Zůstat), `SettingsRooms` (poloha ikony topení `heaterPos`; poloha místnosti jen u místnosti, která není v souboru), `SettingsOther`, `SettingsAlerts`, `SettingsWebcams` (+ `WebcamPlaceEditor`), `SettingsPhotoFrame`, `SettingsApp` (verze), `ConnectForm`, `EntityPicker`; v záložce Připojení `SettingsBackup` (záloha do souboru, nahrání, smazání s potvrzením) | `config/userSettings.ts`, `config/settingsFile.ts`, `utils/entityOptions.ts`, `utils/registry.ts` | `UserSettings` |
 | Aktualizace | (`App.tsx`), `SettingsApp` (Nastavení → Aplikace) | `utils/appVersion.ts` (`APP_VERSION` z package.json přes `define` `__APP_VERSION__` ve `vite.config.ts`, `fetchServerVersion`, `fetchLatestRelease` z GitHub API `releases/latest`, `updateState`, `cleanNotes`), `hooks/useAppUpdate` | — |
+
+### Mobilní aplikace
+
+Druhý vstup buildu `mobil.html` (`build.rollupOptions.input` ve `vite.config.ts`), takže nástěnný dashboard její kód
+ani styly nenačítá. Sdílí `HassProvider`, `ha/`, `hooks/`, `utils/` a okna z `components/`.
+
+- `mobile/MobileApp.tsx`: kostra (hlavička, spodní lišta), obrazovky a `Sheet` (okno podle stavu navigace).
+  `HomeScreen` + `RoomCard`, `DevicesScreen` (popisy stavů v `devices.ts`), `AlertsSheet`; Topení = `HeaterCard`,
+  Zahrádka = `GardenPage`, Nastavení = `SettingsPage` s `mobile` (bez webkamer, fotorámečku a aktualizací).
+- `mobile/useMobileNav.ts` + `nav.ts`: navigace nad `history`, aby fungovalo tlačítko Zpět v Androidu. Stav okna nese
+  jen ID entit a místností, ne objekty z configu. Odchod z Nastavení s neuloženými změnami se zadrží.
+- `mobile/mobile.css`: vše pod `.m-app`; `.chart-backdrop` a `.picker-backdrop` jsou `fixed` a vysouvají se zespodu.
+  Karty tu nemají `backdrop-filter` (výkon; navíc by se staly kotvou pro `fixed` okna uvnitř).
+- `useAlertPopup` běží v tichém režimu: vyskočí jen kritický poplach.
+- Laděno na šířku 406 px.
+
+### Aplikace pro Android (APK)
+
+Capacitor 9, projekt v `android/`, nastavení v `capacitor.config.json`. Potřebuje Node 24, JDK 21 a Android SDK 37.
+
+```bash
+npm run build:mobile   # webová část → dist-mobile/ (jen mobil.html a demo config.json)
+npm run android:apk    # + cap sync + gradlew assembleRelease → android/app/build/outputs/apk/release/
+```
+
+- **Žádná soukromá data v APK**: režim `android` ve `vite.config.ts` vypíná `public/`, `scripts/build-mobile.mjs`
+  doplní jen demo `config.json` a na nečekaném souboru skončí chybou. Adresa HA se zadává až v telefonu.
+- **Verze** se bere z `package.json` (`versionCode` = 1.14.2 → 11402).
+- **Podpis**: `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`; mimo git) nebo proměnné
+  `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (výchozí `ha-dashboard`).
+  **Klíč se nesmí ztratit ani změnit**: aktualizaci s jiným podpisem Android odmítne a aplikace by se musela odinstalovat.
+- **Chyba `PKIX path building failed`** při stahování: antivirus kontroluje HTTPS svým certifikátem, který zná Windows, ale
+  ne Java. Před sestavením nastavte `JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStoreType=Windows-ROOT`.
+- **Vydání**: úloha `apk` v `release.yml` po sestavení image připojí k vydání `ha-dashboard.apk`. Klíč čte z tajných
+  hodnot repozitáře `ANDROID_KEYSTORE_BASE64` a `ANDROID_KEYSTORE_PASSWORD`; bez nich se přeskočí.
+
+Automatická aktualizace (`android/app/src/main/java/…`):
+
+| třída | úloha |
+|---|---|
+| `Updater` | `releases/latest` z GitHub API → stažení `ha-dashboard.apk` → kontrola SHA-256 (`digest`), balíčku a verze → `PackageInstaller` |
+| `UpdateJob` | `JobScheduler` á 6 h na neúčtované síti, přežije restart |
+| `UpdateReceiver` | výsledek instalace; když systém chce potvrzení, ukáže ho, nebo nastaví `needsUser` |
+| `AppUpdaterPlugin` | most k webu: `src/mobile/appUpdate.ts`, `AppUpdates.tsx` |
+| `MainActivity` | kontrola při otevření, instalace po opuštění aplikace |
+
+Tichá instalace (`USER_ACTION_NOT_REQUIRED`) funguje od Androidu 12, když aplikace aktualizuje sama sebe, má povolenou
+instalaci neznámých aplikací a dost nový `targetSdk`. Tato hranice s verzemi Androidu roste, proto `targetSdk` zvyšovat.
 
 Stránky Vysavač a Žaluzie jsou zatím `PlaceholderPage` (Vysavač není v menu).
 

@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.miroslave11.hadashboard",
+  "appName": "HA Dashboard",
+  "webDir": "dist-mobile",
+  "backgroundColor": "#060912",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

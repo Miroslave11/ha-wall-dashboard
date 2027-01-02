@@ -23,6 +23,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
+    // dva vstupy: nástěnný dashboard a mobilní aplikace na výšku (src/mobile)
+    // (aplikace pro Android obsahuje jen mobilní část a nikdy nic z public/, scripts/build-mobile.mjs)
+    build: { rollupOptions: { input: mode === "android" ? ["mobil.html"] : ["index.html", "mobil.html"] } },
+    publicDir: mode === "android" ? false : "public",
     server: {
       host: true, // dostupné i z tabletu v LAN při vývoji
       port: 5173,

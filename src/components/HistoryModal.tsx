@@ -5,8 +5,8 @@ import { chartPoints, decimate, niceTicks, summarize, timeTicks, valueAt } from 
 import { formatNumber } from "../utils/format";
 import { Icon } from "./Icon";
 
-const W = 900;
-const H = 320;
+/** Plocha grafu; `compact` je pro šířku telefonu (popisky os by se jinak zmenšily k nečitelnosti). */
+const SIZE = { wide: { W: 900, H: 320 }, compact: { W: 380, H: 260 } };
 const PAD = { l: 48, r: 18, t: 16, b: 30 };
 
 const RANGES = [
@@ -46,7 +46,8 @@ const KINDS = {
 } as const;
 
 /** Detail teploty / vlhkosti: graf historie z HA s přepínačem rozsahu a odečtem hodnoty dotykem / myší. */
-export function HistoryModal({ spec, onClose }: { spec: HistorySpec; onClose: () => void }) {
+export function HistoryModal({ spec, onClose, compact = false }: { spec: HistorySpec; onClose: () => void; /** Mobilní aplikace. */ compact?: boolean }) {
+  const { W, H } = compact ? SIZE.compact : SIZE.wide;
   const { client } = useHass();
   const kind = KINDS[spec.kind];
   const fmt = (v: number | string | undefined) => `${formatNumber(v, kind.decimals)} ${kind.unit}`;
@@ -108,7 +109,7 @@ export function HistoryModal({ spec, onClose }: { spec: HistorySpec; onClose: ()
     const first = decimate(pts)[0];
     const area = `${x(first.t).toFixed(1)},${base} ${line} ${x(ready.to).toFixed(1)},${base}`;
     return { pts, stats, ticks, x, y, line, area, xt: timeTicks(ready.from, ready.to) };
-  }, [ready]);
+  }, [ready, W, H]);
 
   const onPointer = (e: PointerEvent<SVGSVGElement>) => {
     if (!ready || !svgRef.current) return;

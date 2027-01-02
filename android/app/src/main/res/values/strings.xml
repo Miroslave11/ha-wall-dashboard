@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HA Dashboard</string>
+    <string name="title_activity_main">HA Dashboard</string>
+    <string name="package_name">io.github.miroslave11.hadashboard</string>
+    <string name="custom_url_scheme">io.github.miroslave11.hadashboard</string>
+</resources>
