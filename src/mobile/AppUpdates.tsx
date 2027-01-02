@@ -7,13 +7,16 @@ import { appUpdater, canSelfUpdate, describeUpdate, needsAttention, type UpdateS
 function useUpdateStatus() {
   const [status, setStatus] = useState<UpdateStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
 
   const run = async (action: () => Promise<UpdateStatus>) => {
     setBusy(true);
+    setFailure(null);
     try {
       setStatus(await action());
     } catch (e) {
       console.error("Aktualizace aplikace selhala", e);
+      setFailure(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -29,11 +32,11 @@ function useUpdateStatus() {
     return () => document.removeEventListener("visibilitychange", load);
   }, []);
 
-  return { status, busy, run };
+  return { status, busy, failure, run };
 }
 
 /** Hlavní tlačítko podle stavu: povolit, nainstalovat, zkontrolovat. */
-function UpdateButton({ status, busy, run }: { status: UpdateStatus } & Omit<ReturnType<typeof useUpdateStatus>, "status">) {
+function UpdateButton({ status, busy, run }: { status: UpdateStatus } & Pick<ReturnType<typeof useUpdateStatus>, "busy" | "run">) {
   const { action } = describeUpdate(status);
   if (action === "allow") {
     return (
@@ -45,7 +48,7 @@ function UpdateButton({ status, busy, run }: { status: UpdateStatus } & Omit<Ret
   if (action === "install") {
     return (
       <button type="button" className="btn-pill btn-pill--primary" disabled={busy} onClick={() => void run(appUpdater.install)}>
-        <Icon name="download" size={18} /> {busy ? "Instaluji…" : "Nainstalovat teď"}
+        <Icon name="download" size={18} /> {busy ? "Otevírám…" : "Nainstalovat"}
       </button>
     );
   }
@@ -58,12 +61,13 @@ function UpdateButton({ status, busy, run }: { status: UpdateStatus } & Omit<Ret
 
 /** Nastavení → Připojení: aktualizace aplikace v telefonu. Ve webovém prohlížeči se neukazuje. */
 export function AppUpdates() {
-  const { status, busy, run } = useUpdateStatus();
+  const { status, busy, failure, run } = useUpdateStatus();
   if (!status) return null;
   return (
     <section className="form-section">
       <h2 className="form-section-title">Aktualizace aplikace</h2>
       <p className="hint">{describeUpdate(status).text}</p>
+      {failure && <p className="form-error">{failure}</p>}
       <div className="btn-row">
         <UpdateButton status={status} busy={busy} run={run} />
         {status.checkedAt > 0 && <span className="hint">Zkontrolováno v {formatClock(new Date(status.checkedAt))}</span>}
@@ -74,11 +78,12 @@ export function AppUpdates() {
 
 /** Domů: upozornění, jen když se aktualizace bez uživatele neobejde. */
 export function UpdateBanner() {
-  const { status, busy, run } = useUpdateStatus();
+  const { status, busy, failure, run } = useUpdateStatus();
   if (!status || !needsAttention(status)) return null;
   return (
     <section className="m-update glass">
       <p>{describeUpdate(status).text}</p>
+      {failure && <p className="form-error">{failure}</p>}
       <UpdateButton status={status} busy={busy} run={run} />
     </section>
   );

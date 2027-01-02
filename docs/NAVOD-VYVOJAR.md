@@ -4,7 +4,7 @@ Jak aplikace funguje uvnitř, jak ji spustit, rozšířit a vydat. Ovládání z
 [NAVOD-UZIVATEL.md](NAVOD-UZIVATEL.md), všechny konfigurační klíče v [KONFIGURACE.md](KONFIGURACE.md),
 nasazení na NAS v [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md).
 
-> Návod odpovídá verzi **1.14.0**.
+> Návod odpovídá verzi **1.14.1**.
 
 ## Obsah
 
@@ -254,7 +254,7 @@ Automatická aktualizace (`android/app/src/main/java/…`):
 |---|---|
 | `Updater` | `releases/latest` z GitHub API → stažení `ha-dashboard.apk` → kontrola SHA-256 (`digest`), balíčku a verze → `PackageInstaller` |
 | `UpdateJob` | `JobScheduler` á 6 h na neúčtované síti, přežije restart |
-| `UpdateReceiver` | výsledek instalace; když systém chce potvrzení, ukáže ho, nebo nastaví `needsUser` |
+| `UpdateReceiver` | výsledek tiché instalace; když neprojde nebo chce potvrzení, nastaví `needsUser` → tlačítko Nainstalovat otevře APK v systémovém instalátoru (`openInstaller`, `FileProvider`), protože potvrzení relace na HyperOS tiše končí |
 | `AppUpdaterPlugin` | most k webu: `src/mobile/appUpdate.ts`, `AppUpdates.tsx` |
 | `MainActivity` | kontrola při otevření, instalace po opuštění aplikace |
 

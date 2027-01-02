@@ -31,11 +31,12 @@ public class AppUpdaterPlugin extends Plugin {
 
     @PluginMethod
     public void install(PluginCall call) {
-        new Thread(() -> {
-            Context c = getContext().getApplicationContext();
-            if (Updater.isReady(c)) Updater.install(c);
+        try {
+            if (Updater.isReady(getContext())) Updater.openInstaller(getActivity());
             call.resolve(status());
-        }).start();
+        } catch (RuntimeException e) {
+            call.reject("Instalátor nejde otevřít: " + e.getMessage(), e);
+        }
     }
 
     @PluginMethod

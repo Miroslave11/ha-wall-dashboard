@@ -147,5 +147,5 @@ src/components/Settings*   Nastavení: Připojení (ConnectForm), Místnosti, Os
 7. **Fotorámeček – zdroje.** ~~Immich~~ – hotovo (album podle názvu). Zbývá: alba podle data („před rokem“), filtr na orientaci na šířku, více alb.
 8. **Noční režim z HA.** Volitelná entita `input_boolean` místo pevného `blackout` okna, ztlumení jasu přes Fully Kiosk API (`fully.setScreenBrightness`).
 9. **PWA / offline.** Service worker, aby se dashboard načetl i při krátkém výpadku NASu.
-10. **Mobilní aplikace pro Android.** Obrazovky hotové (`src/mobile`, demo). APK (demo) běží na telefonu a vydává se s každou verzí, zbývá: ověřit automatickou aktualizaci na telefonu, připojení přes Tailscale (HTTPS, přihlášení OAuth, CORS), oznámení přes oficiální aplikaci HA, widget v Kotlinu.
+10. **Mobilní aplikace pro Android.** Obrazovky hotové (`src/mobile`, demo). APK (demo) běží na telefonu a vydává se s každou verzí, aktualizace na telefonu ověřená, zbývá: připojení přes Tailscale (HTTPS, přihlášení OAuth, CORS), oznámení přes oficiální aplikaci HA, widget v Kotlinu.
 11. **ESLint + Prettier.** (GitHub Actions s typecheckem, testy a buildem hotové.)

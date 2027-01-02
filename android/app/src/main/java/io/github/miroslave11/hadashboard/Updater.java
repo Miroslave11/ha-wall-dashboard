@@ -7,7 +7,9 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
+import androidx.core.content.FileProvider;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -45,7 +47,10 @@ final class Updater {
     }
 
     private static File apkFile(Context c) {
-        return new File(c.getCacheDir(), "update.apk");
+        // jen tuhle složku smí číst systémový instalátor (res/xml/file_paths.xml)
+        File dir = new File(c.getCacheDir(), "update");
+        dir.mkdirs();
+        return new File(dir, "update.apk");
     }
 
     static PackageInfo installed(Context c) throws PackageManager.NameNotFoundException {
@@ -193,11 +198,26 @@ final class Updater {
         boolean recentlyTried = Math.abs(System.currentTimeMillis() - p.getLong("installTriedAt", 0)) < CHECK_MS;
         if (Build.VERSION.SDK_INT < 31 || foreground || recentlyTried || p.getBoolean("needsUser", false)) return;
         if (!isReady(c) || !c.getPackageManager().canRequestPackageInstalls()) return;
-        install(c);
+        installSilently(c);
     }
 
-    /** Předá stažené APK systému. Výsledek přijde do UpdateReceiver, po úspěchu systém aplikaci ukončí. */
-    static synchronized void install(Context c) {
+    /**
+     * Instalace na tlačítko: otevře stažené APK v systémovém instalátoru, stejně jako správce souborů.
+     * Relace PackageInstalleru s potvrzením na HyperOS (Xiaomi) po potvrzení tiše skončí, proto se tu nepoužívá.
+     */
+    static void openInstaller(Context c) {
+        // otevřený instalátor pošle aplikaci na pozadí; tichá instalace se do toho nesmí plést
+        prefs(c).edit().putLong("installTriedAt", System.currentTimeMillis()).remove("error").apply();
+        Uri apk = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", apkFile(c));
+        c.startActivity(
+            new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(apk, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK)
+        );
+    }
+
+    /** Tichá instalace přes relaci. Výsledek přijde do UpdateReceiver, po úspěchu systém aplikaci ukončí. */
+    private static void installSilently(Context c) {
         prefs(c).edit().putLong("installTriedAt", System.currentTimeMillis()).remove("error").apply();
         PackageInstaller installer = c.getPackageManager().getPackageInstaller();
         int id = -1;
@@ -228,7 +248,8 @@ final class Updater {
                     // relace už neexistuje
                 }
             }
-            fail(c, "Instalace se nepovedla: " + e.getMessage());
+            prefs(c).edit().putBoolean("needsUser", true).apply();
+            fail(c, "Instalace na pozadí se nepovedla: " + e.getMessage());
         }
     }
 }

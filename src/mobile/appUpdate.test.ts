@@ -16,7 +16,8 @@ describe("describeUpdate", () => {
   });
   it("když telefon chce potvrzení, řekne o tom na Domů", () => {
     const s = { ...base, ready: true, needsUser: true };
-    expect(describeUpdate(s).text).toContain("potvrdit");
+    expect(describeUpdate(s).text).toContain("potvrďte");
+    expect(describeUpdate({ ...s, error: "INSTALL_FAILED" }).text).toContain("INSTALL_FAILED");
     expect(needsAttention(s)).toBe(true);
   });
   it("chyba, první spuštění a aktuální verze", () => {

@@ -32,7 +32,10 @@ export const canSelfUpdate = (): boolean => Capacitor.isNativePlatform();
 /** Co uživateli říct a které tlačítko nabídnout jako hlavní. */
 export function describeUpdate(s: UpdateStatus): { text: string; action: "allow" | "install" | "check" } {
   if (!s.allowed) return { text: "Aby se aplikace mohla aktualizovat sama, povolte jí instalaci aktualizací.", action: "allow" };
-  if (s.ready && s.needsUser) return { text: `Verze ${s.latest} je stažená. Telefon chce instalaci potvrdit.`, action: "install" };
+  if (s.ready && s.needsUser) {
+    const reason = s.error ? ` (${s.error})` : "";
+    return { text: `Verze ${s.latest} je stažená. Klepněte na Nainstalovat a v telefonu instalaci potvrďte.${reason}`, action: "install" };
+  }
   if (s.ready) return { text: `Verze ${s.latest} je stažená. Nainstaluje se sama, až aplikaci opustíte.`, action: "install" };
   if (s.error) return { text: s.error, action: "check" };
   if (!s.checkedAt) return { text: "Aktualizace se ještě nekontrolovaly.", action: "check" };
