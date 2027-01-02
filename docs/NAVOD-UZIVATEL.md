@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.15.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.16.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -354,6 +354,25 @@ Aplikace se připojuje jen přes `https`. Doma i na cestách k tomu slouží Tai
 - **„Nepodařilo se připojit“:** zapněte Tailscale a klepněte na **Zkusit znovu**.
 - **„Nejste přihlášeni“:** přihlášení se nedokončilo nebo vypršelo. Klepněte na **Připojit a přihlásit**.
 - **Zpět do dema** aplikaci od HA odpojí.
+
+### Widgety na ploše telefonu
+
+Widget ukazuje na ploše dlaždice s tlačítky a čidly, aplikaci kvůli nim otevírat nemusíte. Widgetů může být víc
+a každý má vlastní obsah (nejvýš 12 dlaždic). Aplikace musí být přihlášená k Home Assistantu.
+
+1. **Přidání:** v aplikaci **Nastavení → Připojení → Upravit widgety → Přidat widget na plochu**. Když telefon žádné
+   okno neukáže, podržte prst na prázdném místě plochy, zvolte Widgety a najděte HA Dashboard.
+2. **Obsah:** klepněte na prázdný widget, nebo otevřete **Upravit widgety**, a vyberte tlačítka a čidla. Jdou
+   přejmenovat, posunout dopředu a odebrat. Vše se ukládá hned.
+3. **Velikost:** podržte widget a táhněte za okraj. Dlaždice se přerovnají; co se nevejde, se ukáže po zvětšení.
+
+- **Tlačítka:** světla, zásuvky a přepínače, ventilátory a žaluzie klepnutí přepne, scény, skripty a tlačítka spustí.
+  Vrata a dveře widget jen ukazuje, aby se neotevřely omylem.
+- **Čidla** (teplota, vlhkost, okna, pohyb, hlavice…) se načítají přibližně každých 15 minut, po každém klepnutí na
+  tlačítko a po odchodu z aplikace. Hned je obnoví klepnutí na čidlo nebo na šipku vpravo dole.
+- Dole je čas posledního načtení. **Bez spojení** a šedé hodnoty znamenají, že HA neodpovídá: mimo domov zapněte Tailscale.
+- **Přihlaste se v aplikaci:** přihlášení vypršelo, otevřete aplikaci.
+- Na telefonech Xiaomi může systém obnovování na pozadí omezit. Pomůže povolit aplikaci automatické spouštění.
 
 ### Aktualizace aplikace v telefonu
 

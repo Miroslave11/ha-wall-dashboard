@@ -12,7 +12,8 @@ export type MobileSheet =
   | { kind: "plan"; entity: string }
   | { kind: "history"; spec: HistorySpec }
   | { kind: "vacuum" }
-  | { kind: "alerts" };
+  | { kind: "alerts" }
+  | { kind: "widgets"; focus?: number };
 
 export interface NavState {
   tab: MobileTab;

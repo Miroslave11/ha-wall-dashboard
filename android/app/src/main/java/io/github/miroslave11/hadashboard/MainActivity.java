@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppUpdaterPlugin.class);
         registerPlugin(HaLoginPlugin.class);
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         handleBack();
@@ -56,5 +57,6 @@ public class MainActivity extends BridgeActivity {
         // stažená aktualizace se nainstaluje, až uživatel aplikaci opustí
         Context c = getApplicationContext();
         new Thread(() -> Updater.installIfPossible(c)).start();
+        WidgetSync.refreshSoon(c); // na ploše hned uvidí, co v aplikaci přepnul
     }
 }

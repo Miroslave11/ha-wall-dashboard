@@ -35,7 +35,16 @@ function loadTokens(): Promise<AuthData | null> {
   }
 }
 
+const tokenListeners = new Set<(data: AuthData | null) => void>();
+
+/** Ohlásí uložené přihlášení hned a po každé změně, null = odhlášeno (widgety aplikace v telefonu). */
+export function onStoredTokens(cb: (data: AuthData | null) => void): void {
+  tokenListeners.add(cb);
+  void loadTokens().then(cb);
+}
+
 function saveTokens(data: AuthData | null): void {
+  tokenListeners.forEach((cb) => cb(data));
   try {
     if (data) localStorage.setItem(TOKEN_KEY, JSON.stringify(data));
     else localStorage.removeItem(TOKEN_KEY);

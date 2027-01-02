@@ -21,7 +21,7 @@ interface ModalProps {
  * Výběr entity ze seznamu s hledáním. Překryje stránku Nastavení (rodič musí mít position: relative).
  * Entity z oblasti místnosti a se správnou device_class jsou nahoře.
  */
-function EntityPickerModal({ title, filter, registry, selected, multi, onPick, onClose }: ModalProps) {
+export function EntityPickerModal({ title, filter, registry, selected, multi, onPick, onClose }: ModalProps) {
   const { entities } = useHass();
   const [query, setQuery] = useState("");
   const options = useMemo(() => listEntityOptions(entities, registry, filter, query), [entities, registry, filter, query]);

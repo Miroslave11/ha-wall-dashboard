@@ -654,3 +654,37 @@
 .m-update p {
   margin: 0;
 }
+
+/* ---------- Widgety na ploše ---------- */
+
+.m-app .m-widgets > * {
+  flex: none;
+}
+
+.m-widget-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.m-widget-item label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m-widget-item .input {
+  width: 100%;
+}
+
+.m-widget-item small {
+  padding-left: 4px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.m-widget-item .icon-btn:disabled {
+  opacity: 0.3;
+}

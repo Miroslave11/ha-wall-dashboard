@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AlertPopup } from "../components/AlertPopup";
 import { ConnectForm } from "../components/ConnectForm";
 import { GardenPage } from "../components/GardenPage";
@@ -25,6 +25,8 @@ import { DevicesScreen } from "./DevicesScreen";
 import { HomeScreen } from "./HomeScreen";
 import type { MobileSheet, MobileTab } from "./nav";
 import { useMobileNav } from "./useMobileNav";
+import { homeWidgets } from "./widgets";
+import { WidgetsSection, WidgetsSheet } from "./WidgetsSheet";
 
 const TABS: Array<{ id: MobileTab; label: string; icon: IconName }> = [
   { id: "home", label: "Domů", icon: "home" },
@@ -62,6 +64,14 @@ function Shell() {
     return true;
   }, []);
   const nav = useMobileNav(blockLeave);
+
+  // klepnutí na prázdný widget na ploše otevře rovnou výběr jeho obsahu
+  const openSheet = nav.open;
+  useEffect(() => {
+    const handle = homeWidgets.addListener("open", ({ id }) => openSheet({ kind: "widgets", focus: id }));
+    return () => void handle.then((h) => h.remove());
+  }, [openSheet]);
+
   const leave = async (save: boolean) => {
     const to = leaveTo;
     if (!to) return;
@@ -141,7 +151,12 @@ function Shell() {
           ))}
         {nav.tab === "garden" && <GardenPage />}
         {nav.tab === "devices" && <DevicesScreen onOpen={nav.open} />}
-        {nav.tab === "settings" && <SettingsPage mobile guard={guard} extra={<AppUpdates />} />}
+        {nav.tab === "settings" && <SettingsPage mobile guard={guard} extra={
+              <>
+                <WidgetsSection onOpen={() => nav.open({ kind: "widgets" })} />
+                <AppUpdates />
+              </>
+            } />}
       </main>
 
       <nav className="m-nav" aria-label="Hlavní menu">
@@ -203,6 +218,8 @@ function Sheet({ sheet, alerts, onClose }: { sheet: MobileSheet; alerts: ReturnT
       return <VacuumRoomsModal onClose={onClose} />;
     case "alerts":
       return <AlertsSheet state={alerts} onClose={onClose} />;
+    case "widgets":
+      return <WidgetsSheet focus={sheet.focus} onClose={onClose} />;
   }
 }
 

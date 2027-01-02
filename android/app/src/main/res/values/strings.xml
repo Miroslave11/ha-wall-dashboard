@@ -4,4 +4,12 @@
     <string name="title_activity_main">HA Dashboard</string>
     <string name="package_name">io.github.miroslave11.hadashboard</string>
     <string name="custom_url_scheme">io.github.miroslave11.hadashboard</string>
+    <string name="widget_label">Dům: tlačítka a čidla</string>
+    <string name="widget_description">Tlačítka a hodnoty z Home Assistantu, které si vyberete v aplikaci.</string>
+    <string name="widget_empty">Klepněte a vyberte, co tu má být</string>
+    <string name="widget_login">Otevřete aplikaci a přihlaste se k Home Assistantu</string>
+    <string name="widget_login_short">Přihlaste se v aplikaci</string>
+    <string name="widget_offline">Bez spojení</string>
+    <string name="widget_offline_hint">Home Assistant neodpovídá. Je v telefonu zapnutý Tailscale?</string>
+    <string name="widget_refresh">Obnovit hodnoty</string>
 </resources>

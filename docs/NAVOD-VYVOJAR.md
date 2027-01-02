@@ -4,7 +4,7 @@ Jak aplikace funguje uvnitř, jak ji spustit, rozšířit a vydat. Ovládání z
 [NAVOD-UZIVATEL.md](NAVOD-UZIVATEL.md), všechny konfigurační klíče v [KONFIGURACE.md](KONFIGURACE.md),
 nasazení na NAS v [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md).
 
-> Návod odpovídá verzi **1.15.0**.
+> Návod odpovídá verzi **1.16.0**.
 
 ## Obsah
 
@@ -220,7 +220,7 @@ ani styly nenačítá. Sdílí `HassProvider`, `ha/`, `hooks/`, `utils/` a okna 
 
 - `mobile/MobileApp.tsx`: kostra (hlavička, spodní lišta), obrazovky a `Sheet` (okno podle stavu navigace).
   `HomeScreen` + `RoomCard`, `DevicesScreen` (popisy stavů v `devices.ts`), `AlertsSheet`; Topení = `HeaterCard`,
-  Zahrádka = `GardenPage`, Nastavení = `SettingsPage` s `mobile` (bez webkamer, fotorámečku a aktualizací).
+  Zahrádka = `GardenPage`, Nastavení = `SettingsPage` s `mobile` (bez webkamer, fotorámečku a aktualizací), widgety = `WidgetsSheet`.
 - `mobile/useMobileNav.ts` + `nav.ts`: navigace nad `history`, aby fungovalo tlačítko Zpět v Androidu. Stav okna nese
   jen ID entit a místností, ne objekty z configu. Odchod z Nastavení s neuloženými změnami se zadrží.
 - `mobile/mobile.css`: vše pod `.m-app`; `.chart-backdrop` a `.picker-backdrop` jsou `fixed` a vysouvají se zespodu.
@@ -258,6 +258,23 @@ Přihlášení do HA (OAuth) v aplikaci:
 - `ha/realClient.ts`: aplikace (`utils/native.ts`) přesměruje na přihlášení jen po `requestLogin()` z `ConnectForm`. Bez
   toho by Zpět z přihlašovací stránky vedlo zase na ni.
 - Tlačítko Zpět obsluhuje `MainActivity` (`WebView.goBack()`), Capacitor sám ho neřeší.
+
+Widgety na ploše (jeden typ widgetu, obsah podle ID widgetu, žádná konfigurační aktivita):
+
+| část | úloha |
+|---|---|
+| `src/mobile/widgets.ts` | `widgetItem`: z entity udělá dlaždici (ikona, služba, české popisky stavů), nativní část jen dosadí stav. Nový druh entity = přidat sem a do `WIDGET_FILTER`. Ikony musí znát i `WidgetRenderer.icon`. V prohlížeči běží ukázka `demoPlugin`. |
+| `src/mobile/WidgetsSheet.tsx` | výběr obsahu, vstup v Nastavení → Připojení |
+| `WidgetPlugin` | most k webu (`HomeWidgets`): seznam, uložení, přidání na plochu, přihlášení, událost `open` po klepnutí na prázdný widget |
+| `DashboardWidget` | `AppWidgetProvider`; klepnutí jde přes `goAsync` s limitem 9 s |
+| `WidgetSync`, `WidgetJob` | načtení stavů, volání služby; `JobScheduler` á 15 min (kratší interval Android nedovolí) |
+| `HaApi` | REST API HA (`/api/states/<id>`, `/api/services/…`), jen `https`, bez přesměrování |
+| `WidgetStore` | `SharedPreferences`: dlaždice, přihlášení, poslední stavy |
+| `WidgetRenderer`, `WidgetFormat` | `RemoteViews` a výpočty bez Androidu (test `WidgetFormatTest`: `node scripts/gradle.mjs testDebugUnitTest`) |
+
+Widget běží bez WebView, proto mu `shareLoginWithWidgets` předává obnovovací token z přihlášení (`onStoredTokens`
+v `ha/realClient.ts`), i po změně a odhlášení. Když HA token odmítne, widget to dál nezkouší, dokud se aplikace
+neotevře. Kryty typu `garage`, `gate` a `door` záměrně nemají službu.
 
 Automatická aktualizace (`android/app/src/main/java/…`):
 
