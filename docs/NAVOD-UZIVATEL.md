@@ -4,7 +4,7 @@ Tento návod popisuje, jak dashboard ovládat na tabletu a jak ho nastavit. Inst
 [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md), technický popis pro programátory v
 [NAVOD-VYVOJAR.md](NAVOD-VYVOJAR.md).
 
-> Návod odpovídá verzi **1.14.1**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
+> Návod odpovídá verzi **1.15.0**. Nasazená verze je vidět na adrese `http://<IP-NASu>:8099/version.txt`.
 
 ## Obsah
 
@@ -321,7 +321,8 @@ ve fotorámečku (volitelně bez evropských kamer po západu slunce, aby se nez
 ## Mobilní aplikace
 
 Pro telefon mají stejná data vlastní obrazovky na výšku. Otevřou se na adrese dashboardu s `/mobil.html` na konci
-(např. `http://<IP-NASu>:8099/mobil.html`). Instalovatelná aplikace pro Android se připravuje.
+(např. `http://<IP-NASu>:8099/mobil.html`). Pro Android je i aplikace, soubor
+`ha-dashboard.apk` u vydání na GitHubu. Po instalaci běží v ukázkovém režimu, dokud ji nepřipojíte.
 
 | obrazovka | co na ní je |
 |---|---|
@@ -337,6 +338,22 @@ Pro telefon mají stejná data vlastní obrazovky na výšku. Otevřou se na adr
 - **Nastavení je společné** s dashboardem na zdi, pokud je v obou přihlášený stejný uživatel HA. Úprava místnosti
   v telefonu se tedy projeví i na zdi.
 - Počasí, kamery a fotorámeček v mobilní aplikaci nejsou.
+
+### Připojení aplikace k Home Assistantu
+
+Aplikace se připojuje jen přes `https`. Doma i na cestách k tomu slouží Tailscale, HA se nevystavuje do internetu.
+
+1. V HA nainstalujte doplněk **Tailscale**, nastavte `share_homeassistant: serve`, přihlaste ho ke svému účtu a ve správě
+   Tailscale zapněte MagicDNS a HTTPS Certificates.
+2. V HA v **Nastavení → Systém → Síť → HTTP server** zapněte `Trust X-Forwarded-For` a mezi důvěryhodné proxy přidejte
+   `127.0.0.1`. HA se po uložení restartuje a nové nastavení je potřeba **do 5 minut potvrdit**, jinak se vrátí původní.
+3. V telefonu zapněte Tailscale. V aplikaci otevřete **Nastavení → Připojení**, zadejte adresu
+   (např. `https://homeassistant.nazev-site.ts.net`, bez portu) a klepněte na **Připojit a přihlásit**.
+4. Přihlaste se stejným uživatelem HA jako na zdi. Místnosti a ostatní nastavení se načtou samy.
+
+- **„Nepodařilo se připojit“:** zapněte Tailscale a klepněte na **Zkusit znovu**.
+- **„Nejste přihlášeni“:** přihlášení se nedokončilo nebo vypršelo. Klepněte na **Připojit a přihlásit**.
+- **Zpět do dema** aplikaci od HA odpojí.
 
 ### Aktualizace aplikace v telefonu
 

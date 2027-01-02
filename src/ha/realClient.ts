@@ -4,6 +4,7 @@ import {
   getAuth,
   subscribeEntities,
   callService,
+  ERR_CANNOT_CONNECT,
   ERR_HASS_HOST_REQUIRED,
   ERR_INVALID_AUTH,
   type Auth,
@@ -13,6 +14,7 @@ import {
 } from "home-assistant-js-websocket";
 import type { HassConnectionConfig } from "../config/types";
 import type { ConnectionStatus, ForecastItem, ForecastType, HassClient, HistoryPoint } from "./types";
+import { isNativeApp } from "../utils/native";
 import { parseHistoryResponse, type RawHistoryResponse } from "../utils/history";
 import { buildRegistry, EMPTY_REGISTRY, type HaRegistry, type RawArea, type RawDevice, type RawEntityEntry } from "../utils/registry";
 
@@ -42,23 +44,58 @@ function saveTokens(data: AuthData | null): void {
   }
 }
 
+const LOGIN_KEY = "ha-wall-dashboard:login";
+
+/**
+ * Uživatel sám zadal adresu a chce se přihlásit. Aplikace v telefonu bez toho na přihlášení nepřesměruje:
+ * tlačítko Zpět z přihlašovací stránky by ji hned otevřelo znovu a z aplikace by nešlo nic změnit.
+ */
+export function requestLogin(): void {
+  try {
+    sessionStorage.setItem(LOGIN_KEY, "1");
+  } catch {
+    /* bez sessionStorage se přihlášení spustí až dalším pokusem */
+  }
+}
+
+function takeLoginRequest(): boolean {
+  try {
+    const requested = sessionStorage.getItem(LOGIN_KEY) !== null;
+    sessionStorage.removeItem(LOGIN_KEY);
+    return requested;
+  } catch {
+    return false;
+  }
+}
+
+const isCallback = () => location.search.includes("auth_callback=1");
+
+/** Odstraní z adresy kód z přihlášení (platí jen jednou), aby se po obnovení stránky nepoužil znovu. */
+function clearCallback(): void {
+  if (isCallback()) history.replaceState(null, "", location.pathname);
+}
+
+const LOGIN_NEEDED = "Nejste přihlášeni k Home Assistantu. Klepněte na Připojit a přihlásit.";
+
 async function authenticate(cfg: HassConnectionConfig): Promise<Auth> {
   const hassUrl = cfg.url.replace(/\/+$/, "");
   if (cfg.auth === "token") {
     if (!cfg.token) throw new Error("Chybí hass.token v konfiguraci");
     return createLongLivedTokenAuth(hassUrl, cfg.token);
   }
+  const native = isNativeApp();
+  if (native && !takeLoginRequest() && !isCallback() && (await loadTokens())?.hassUrl !== hassUrl) throw new Error(LOGIN_NEEDED);
   try {
     // Při prvním spuštění přesměruje na přihlašovací stránku HA a vrátí se zpět s ?auth_callback=1&code=…
     const auth = await getAuth({ hassUrl, saveTokens, loadTokens });
-    if (location.search.includes("auth_callback=1")) {
-      history.replaceState(null, "", location.pathname);
-    }
+    clearCallback();
     return auth;
   } catch (err) {
+    clearCallback();
     if (err === ERR_INVALID_AUTH) {
       // uložené tokeny už neplatí → smazat a přihlásit znovu
       saveTokens(null);
+      if (native) throw new Error(LOGIN_NEEDED);
       return getAuth({ hassUrl, saveTokens, loadTokens });
     }
     if (err === ERR_HASS_HOST_REQUIRED) throw new Error("Chybí hass.url v konfiguraci");
@@ -217,6 +254,12 @@ function authenticateOnce(cfg: HassConnectionConfig): Promise<Auth> {
 
 export async function connectHass(cfg: HassConnectionConfig): Promise<HassClient> {
   const auth = await authenticateOnce(cfg);
-  const conn = await createConnection({ auth });
-  return new RealHassClient(conn, auth);
+  try {
+    return new RealHassClient(await createConnection({ auth }), auth);
+  } catch (err) {
+    // knihovna hlásí jen číslo chyby
+    if (err === ERR_CANNOT_CONNECT) throw new Error(`Home Assistant na adrese ${cfg.url} neodpovídá.`);
+    if (err === ERR_INVALID_AUTH) throw new Error("Přihlášení k Home Assistantu už neplatí, přihlaste se znovu.");
+    throw err;
+  }
 }

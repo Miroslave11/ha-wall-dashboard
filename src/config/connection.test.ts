@@ -8,6 +8,10 @@ describe("normalizeHassUrl", () => {
     expect(normalizeHassUrl("http://192.168.1.10:8123/lovelace/0")).toBe("http://192.168.1.10:8123");
     expect(normalizeHassUrl("HTTPS://ha.local")).toBe("https://ha.local");
   });
+  it("na https doplní https:// (aplikace v telefonu), výslovné http:// nechá", () => {
+    expect(normalizeHassUrl("ha.example.ts.net", "https:")).toBe("https://ha.example.ts.net");
+    expect(normalizeHassUrl("http://192.168.1.10:8123", "https:")).toBe("http://192.168.1.10:8123");
+  });
   it("neplatnou adresu odmítne", () => {
     expect(normalizeHassUrl("")).toBeNull();
     expect(normalizeHassUrl("http://")).toBeNull();

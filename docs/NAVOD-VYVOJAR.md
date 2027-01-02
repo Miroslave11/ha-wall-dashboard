@@ -4,7 +4,7 @@ Jak aplikace funguje uvnitř, jak ji spustit, rozšířit a vydat. Ovládání z
 [NAVOD-UZIVATEL.md](NAVOD-UZIVATEL.md), všechny konfigurační klíče v [KONFIGURACE.md](KONFIGURACE.md),
 nasazení na NAS v [deploy/synology/NAVOD.md](../deploy/synology/NAVOD.md).
 
-> Návod odpovídá verzi **1.14.1**.
+> Návod odpovídá verzi **1.15.0**.
 
 ## Obsah
 
@@ -247,6 +247,17 @@ npm run android:apk    # + cap sync + gradlew assembleRelease → android/app/bu
   ne Java. Před sestavením nastavte `JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStoreType=Windows-ROOT`.
 - **Vydání**: úloha `apk` v `release.yml` po sestavení image připojí k vydání `ha-dashboard.apk`. Klíč čte z tajných
   hodnot repozitáře `ANDROID_KEYSTORE_BASE64` a `ANDROID_KEYSTORE_PASSWORD`; bez nich se přeskočí.
+
+Přihlášení do HA (OAuth) v aplikaci:
+
+- Aplikace běží na `https://localhost`, HA tedy musí být na `https` (Tailscale Serve). `/auth/token` povoluje CORS každé
+  adrese, `cors_allowed_origins` se kvůli aplikaci nemění.
+- `HaLoginPlugin` pustí do WebView jen `https://…/auth/authorize` s návratem do aplikace, jinak by Capacitor stránku
+  otevřel v prohlížeči. Nepoužívat `server.allowNavigation`: stránka HA by dostala přístup k nativním funkcím.
+  Po návratu smaže historii WebView, aby Zpět nevedlo na přihlašovací stránku.
+- `ha/realClient.ts`: aplikace (`utils/native.ts`) přesměruje na přihlášení jen po `requestLogin()` z `ConnectForm`. Bez
+  toho by Zpět z přihlašovací stránky vedlo zase na ni.
+- Tlačítko Zpět obsluhuje `MainActivity` (`WebView.goBack()`), Capacitor sám ho neřeší.
 
 Automatická aktualizace (`android/app/src/main/java/…`):
 
